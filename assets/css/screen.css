@@ -199,6 +199,10 @@ header {
 .card h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .card h3 a:hover { color: var(--accent); border: none; }
 .card p { font-size: 14px; color: var(--muted); line-height: 1.45; margin-bottom: 12px; }
+
+/* Cards without an image: title-focused, no empty placeholder box */
+.card--noimage .card-image { display: none; }
+.card--noimage .card-body { border-top: 2px solid var(--border); }
 .card-footer {
   border-top: 1px solid var(--border);
   padding-top: 12px;
@@ -239,6 +243,9 @@ header {
 .featured h2 a:hover { color: var(--accent); }
 .featured p { font-size: 15px; color: var(--muted); line-height: 1.5; }
 .featured .card-footer { margin-top: 16px; }
+
+.featured--noimage .featured-image { display: none; }
+.featured--noimage .featured-body { border-top: 2px solid var(--border); padding-top: 40px; }
 
 .grid-tight { padding-top: 24px; }
 

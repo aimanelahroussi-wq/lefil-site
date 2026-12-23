@@ -87,13 +87,14 @@
     if (p.image) {
       return '<img src="' + esc(p.image) + '" alt="' + esc(p.title) + '" loading="lazy">';
     }
-    return cls === 'article' ? '[IMAGE 16:9]' : '[IMAGE 16:9]';
+    return '';
   }
 
   function cardHTML(p) {
     var lang = (p.lang || 'fr').toLowerCase();
+    var noImg = !p.image ? ' card--noimage' : '';
     return '' +
-      '<article class="card">' +
+      '<article class="card' + noImg + '">' +
         '<div class="card-image">' + imageHTML(p, 'card') + '</div>' +
         '<div class="card-body">' +
           '<div class="card-meta">' +
@@ -109,8 +110,9 @@
 
   function featuredHTML(p) {
     var lang = (p.lang || 'fr').toLowerCase();
+    var noImg = !p.image ? ' featured--noimage' : '';
     return '' +
-      '<article class="featured">' +
+      '<article class="featured' + noImg + '">' +
         '<div class="featured-image">' + imageHTML(p, 'card') + '</div>' +
         '<div class="featured-body">' +
           '<div class="card-meta">' +
@@ -232,12 +234,9 @@
         '<span>' + esc(post.readingTime || '') + '</span>' +
         (post.sourceUrl ? '<span>SOURCE <a href="' + esc(post.sourceUrl) + '" target="_blank" rel="noopener nofollow">' + esc(post.sourceTitle || 'ORIGINALE') + ' ↗</a></span>' : '') +
       '</div>' +
-      '<figure class="article-image">' +
-        (post.image
-          ? '<img src="' + esc(post.image) + '" alt="' + esc(post.title) + '">'
-          : '<div class="ph">[IMAGE 16:9]</div>') +
-        (post.imageCaption ? '<figcaption>' + esc(post.imageCaption) + '</figcaption>' : '') +
-      '</figure>' +
+      (post.image
+        ? '<figure class="article-image"><img src="' + esc(post.image) + '" alt="' + esc(post.title) + '">' + (post.imageCaption ? '<figcaption>' + esc(post.imageCaption) + '</figcaption>' : '') + '</figure>'
+        : '') +
       '<div class="article-body" dir="auto">' + (post.content || '') + '</div>' +
       '<div class="article-footer">' +
         '<div class="share-label">PARTAGER</div>' +

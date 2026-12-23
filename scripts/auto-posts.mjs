@@ -92,25 +92,26 @@ function extractArticleText(html) {
 
 async function enrichBodyText(it) {
   const rssText = String(it.bodyText || '');
-  if (rssText.length >= 900 || !/^https?:\/\//i.test(it.link || '')) return rssText;
-  try {
-    const res = await fetch(it.link, {
-      redirect: 'follow',
-      signal: AbortSignal.timeout(15000),
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
-        'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8,ar;q=0.7'
+  if (/^https?:\/\//i.test(it.link || '') && !it.pageImage) {
+    try {
+      const res = await fetch(it.link, {
+        redirect: 'follow',
+        signal: AbortSignal.timeout(15000),
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
+          'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8,ar;q=0.7'
+        }
+      });
+      if (res.ok) {
+        const pageHtml = (await res.text()).slice(0, 400000);
+        const pageImage = extractPageImage(pageHtml);
+        if (pageImage && isValidImage(pageImage)) it.pageImage = pageImage;
+        const pageText = extractArticleText(pageHtml);
+        if (pageText.length > rssText.length) return pageText;
       }
-    });
-    if (!res.ok) return rssText;
-    const pageHtml = (await res.text()).slice(0, 400000);
-    const pageText = extractArticleText(pageHtml);
-    const pageImage = extractPageImage(pageHtml);
-    if (pageImage && isValidImage(pageImage)) it.pageImage = pageImage;
-    return pageText.length > rssText.length ? pageText : rssText;
-  } catch (e) {
-    return rssText;
+    } catch (e) {}
   }
+  return rssText;
 }
 function cleanTitle(s) {
   return stripHtml(s).replace(/\s+/g, ' ').trim();
