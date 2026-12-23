@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-23T20:26:41.294Z",
+  "at": "2026-12-23T20:46:12.947Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
   "feedsFailed": [
@@ -7,9 +7,9 @@
     "Al Maghrib Today : HTTP 403",
     "Tanja News : Duplicate attribute: xmlns:media\nLine: 8\nColumn: 44\nChar: \""
   ],
-  "itemsRead": 1551,
-  "candidates": 2,
-  "publishedFiles": 6,
+  "itemsRead": 1549,
+  "candidates": 5,
+  "publishedFiles": 15,
   "failed": 0,
   "failures": []
 }
