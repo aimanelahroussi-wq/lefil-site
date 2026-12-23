@@ -1,51 +1,6 @@
 {
   "posts": [
     {
-      "slug": "2027-0f744b-ar",
-      "title": "تقديم موعد الانتخابات الرئاسية الفرنسية لعام 2027",
-      "excerpt": "أعلن قصر الإليزيه تقديم موعد الانتخابات الرئاسية الفرنسية لعام 2027 لمدة أسبوع لتُعقد في 11 و25 أبريل المقبلين بناءً على طلب غالبية المرشحين.",
-      "content": "<p>أعلن قصر الإليزيه أن الانتخابات الرئاسية لعام 2027 قد تم تقديمها لمدة أسبوع واحد، لتُجرى في الحادي والخامس والعشرين من شهر أبريل.</p><h2>قرار رئاسي بعد المشاورات</h2><p>جاء هذا القرار بناءً على مشاورات جديدة أجريت مع القوى السياسية، بحسب بيان صادر عن الرئاسة الفرنسية.</p><p>وقد قرر الرئيس إيمانويل ماكرون الاستجابة لطلب تقدمت به أغلبية المرشحين لمباريات الرئاسة.</p><blockquote>حظي هذا التعديل بدعم واسع شمل أطيافاً سياسية متسعة من اليسار الاشتراكي إلى اليمين القومي.</blockquote><p>وبهذا التغيير، سيكون على الأحزاب السياسية تعديل الجداول الزمنية لحملاتها الانتخابية استعداداً للاستحقاق القادم في أبريل 2027.</p>",
-      "category": "ÉCONOMIE",
-      "lang": "ar",
-      "author": "Rédaction",
-      "date": "2026-12-23T15:20:01.000Z",
-      "readingTime": "2 MIN",
-      "image": "https://i.f1g.fr/media/cms/3000x2001_crop/2026/12/22/11f65940c44cc108aeb3b7aa9a81253f9646617d48f2530cac3f0636b17676cd.jpg",
-      "imageCaption": "",
-      "sourceUrl": "https://www.lefigaro.fr/elections/presidentielles/presidentielle-2027-l-election-avancee-d-une-semaine-aux-11-et-25-avril-prochains-20261223",
-      "sourceTitle": "Le Figaro"
-    },
-    {
-      "slug": "2027-french-presidential-election-brought-forward-to-apr-0f744b-en",
-      "title": "2027 French Presidential Election Brought Forward to April",
-      "excerpt": "The 2027 French presidential election has been brought forward by a week to April 11 and 25 following consultations with political forces.",
-      "content": "<p>The 2027 French presidential election will take place one week earlier than initially planned. Voters will go to the polls on April 11 and April 25.</p><h2>An Elysee Announcement</h2><p>Following a new round of consultations with political forces, the Elysee Palace announced that Emmanuel Macron made the decision to change the dates.</p><p>This adjustment responds to a request made by a majority of candidates across the political spectrum.</p><blockquote>The demand to move the dates forward was supported by politicians ranging from the socialist left to the nationalist right.</blockquote><p>Political parties must now adapt their campaign timelines to accommodate the new election schedule for April 2027.</p>",
-      "category": "ÉCONOMIE",
-      "lang": "en",
-      "author": "Rédaction",
-      "date": "2026-12-23T15:20:01.000Z",
-      "readingTime": "2 MIN",
-      "image": "https://i.f1g.fr/media/cms/3000x2001_crop/2026/12/22/11f65940c44cc108aeb3b7aa9a81253f9646617d48f2530cac3f0636b17676cd.jpg",
-      "imageCaption": "",
-      "sourceUrl": "https://www.lefigaro.fr/elections/presidentielles/presidentielle-2027-l-election-avancee-d-une-semaine-aux-11-et-25-avril-prochains-20261223",
-      "sourceTitle": "Le Figaro"
-    },
-    {
-      "slug": "presidentielle-2027-l-election-avancee-aux-11-et-25-avri-0f744b-fr",
-      "title": "Présidentielle 2027 : l'élection avancée aux 11 et 25 avril",
-      "excerpt": "L'Élysée a annoncé que l'élection présidentielle de 2027 est avancée d'une semaine. Le scrutin se tiendra les 11 et 25 avril prochains.",
-      "content": "<p>L'élection présidentielle de 2027 est avancée d'une semaine. Le premier tour se tiendra le 11 avril et le second tour le 25 avril.</p><h2>Une décision de l'Élysée</h2><p>Après une nouvelle consultation des forces politiques, l'Élysée a officialisé cette modification dans un communiqué publié ce mardi.</p><p>Emmanuel Macron a ainsi décidé d'accéder à la demande formulée par une majorité de candidats.</p><blockquote>Cette modification du calendrier a recueilli un soutien allant de la gauche socialiste jusqu'à la droite nationaliste.</blockquote><p>Les différents partis se préparent donc à abréger leur calendrier de campagne en vue de cette échéance électorale avancée au mois d'avril 2027.</p>",
-      "category": "ÉCONOMIE",
-      "lang": "fr",
-      "author": "Rédaction",
-      "date": "2026-12-23T15:20:01.000Z",
-      "readingTime": "2 MIN",
-      "image": "https://i.f1g.fr/media/cms/3000x2001_crop/2026/12/22/11f65940c44cc108aeb3b7aa9a81253f9646617d48f2530cac3f0636b17676cd.jpg",
-      "imageCaption": "",
-      "sourceUrl": "https://www.lefigaro.fr/elections/presidentielles/presidentielle-2027-l-election-avancee-d-une-semaine-aux-11-et-25-avril-prochains-20261223",
-      "sourceTitle": "Le Figaro"
-    },
-    {
       "slug": "tanger-med-reprend-ses-flux",
       "title": "Le port de Tanger Med reprend ses flux",
       "excerpt": "Après l’arrêt technique, les opérations reprennent. Ce que ça change pour les exportateurs et les transporteurs.",

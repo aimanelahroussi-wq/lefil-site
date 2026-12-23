@@ -71,6 +71,44 @@ function stripHtml(html) {
     .replace(/\s+/g, ' ')
     .trim();
 }
+/* Extrait le texte de l'article source depuis sa page HTML (pour les flux qui ne donnent qu'un court résumé). */
+function extractArticleText(html) {
+  const clean = String(html || '')
+    .replace(/<(script|style|noscript|svg|header|footer|nav|aside|form|figure)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ');
+  const seen = new Set();
+  const paras = [];
+  for (const m of clean.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)) {
+    const t = stripHtml(m[1]);
+    if (t.length < 60) continue;
+    if (/[{}]|font-|function\s*\(|window\.|@media|cookie|newsletter|abonnez-vous|déjà abonné|deja abonne|lisez aussi|sur le même sujet|partager|share on|sign up|sauvegarder un article|consulter sur tous vos appareils|connectez-vous pour/i.test(t)) continue;
+    const k = t.slice(0, 80).toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    paras.push(t);
+  }
+  return paras.join('\n\n').slice(0, 9000);
+}
+
+async function enrichBodyText(it) {
+  const rssText = String(it.bodyText || '');
+  if (rssText.length >= 900 || !/^https?:\/\//i.test(it.link || '')) return rssText;
+  try {
+    const res = await fetch(it.link, {
+      redirect: 'follow',
+      signal: AbortSignal.timeout(15000),
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
+        'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8,ar;q=0.7'
+      }
+    });
+    if (!res.ok) return rssText;
+    const pageText = extractArticleText((await res.text()).slice(0, 400000));
+    return pageText.length > rssText.length ? pageText : rssText;
+  } catch (e) {
+    return rssText;
+  }
+}
 function cleanTitle(s) {
   return stripHtml(s).replace(/\s+/g, ' ').trim();
 }
@@ -182,12 +220,12 @@ const SYSTEM_PROMPT = `Tu es rédacteur pour LE FIL, un média d'actualité brut
 À partir de l'article source fourni (flux RSS), tu rédiges une fiche pour le site dans TROIS langues : français (fr), anglais (en) et arabe (ar).
 
 RÈGLES STRICTES
-1. Fidélité absolue à la source : n'invente aucun fait, chiffre, nom, date, lieu ou citation. Si une information manque, ne la complète pas. Si le contenu fourni est très court, reste court.
+1. Fidélité absolue à la source : n'invente aucun fait, chiffre, nom, date, lieu ou citation. Développe uniquement ce qui est présent dans le contenu fourni (reformule, structure, explique ce qui y est dit), n'ajoute aucune information extérieure. Si le contenu fourni est vraiment trop court, fais plus court plutôt que d'inventer.
 2. Ton neutre, factuel, journalistique, phrases courtes et directes. Pas de sensationnalisme, pas d'éditorial, pas d'opinion.
 3. Pour chaque langue :
    - title : 12 mots maximum, sans point final, sans guillemets autour.
    - excerpt : chapeau de 1 à 2 phrases.
-   - contentHtml : 4 à 6 paragraphes <p>…</p>, avec au moins un sous-titre <h2>…</h2> et éventuellement une citation <blockquote>…</blockquote>. HTML simple uniquement : <p>, <h2>, <h3>, <blockquote>, <ul>, <li>, <strong>, <a>. Aucun attribut, aucun style, aucun Markdown, aucun lien externe.
+   - contentHtml : 5 à 8 paragraphes <p>…</p>, vise 220 à 350 mots quand la source contient assez de matière, avec au moins un sous-titre <h2>…</h2> et éventuellement une citation <blockquote>…</blockquote>. HTML simple uniquement : <p>, <h2>, <h3>, <blockquote>, <ul>, <li>, <strong>, <a>. Aucun attribut, aucun style, aucun Markdown, aucun lien externe.
    - category : EXACTEMENT une valeur parmi CULTURE, SPORT, ÉCONOMIE. La catégorie indicative du flux est un indice, pas une obligation si le sujet appartient clairement à une autre.
    - readingTime : estimation en minutes, format "3 MIN" (nombre entier de 1 à 9).
 4. Les trois versions (fr, en, ar) disent la même chose. L'arabe est en arabe standard moderne. L'anglais et le français sont naturels, pas une traduction mot à mot.
@@ -195,7 +233,7 @@ RÈGLES STRICTES
 {"stories":[{"lang":"fr","title":"…","excerpt":"…","contentHtml":"<p>…</p>","category":"CULTURE","readingTime":"3 MIN"},{"lang":"en","title":"…","excerpt":"…","contentHtml":"<p>…</p>","category":"CULTURE","readingTime":"3 MIN"},{"lang":"ar","title":"…","excerpt":"…","contentHtml":"<p>…</p>","category":"CULTURE","readingTime":"3 MIN"}]}`;
 
 function buildUserPrompt(it) {
-  const text = String(it.bodyText || '').slice(0, 5000) || '(aucun contenu détaillé fourni — appuie-toi uniquement sur le titre, la description et les catégories du flux)';
+  const text = String(it.bodyText || '').slice(0, 9000) || '(aucun contenu détaillé fourni — appuie-toi uniquement sur le titre, la description et les catégories du flux)';
  return 'Source : ' + it.feed.name + '\n'
     + 'Catégorie indicative du flux : ' + (it.feed.category || 'aucune (déduis-la)') + '\n'
     + 'Langue de la source : ' + (it.feed.lang || 'inconnue') + '\n'
@@ -238,7 +276,7 @@ async function callGemini(it) {
   const body = {
     systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
     contents: [{ role: 'user', parts: [{ text: buildUserPrompt(it) }] }],
-    generationConfig: { responseMimeType: 'application/json', temperature: 0.4, maxOutputTokens: 4096 }
+    generationConfig: { responseMimeType: 'application/json', temperature: 0.4, maxOutputTokens: 8192 }
   };
   let lastErr = null;
   for (let switchCount = 0; switchCount < 5; switchCount++) {
@@ -464,6 +502,8 @@ async function main() {
   for (const it of selected) {
     try {
       console.log('  → réécriture : ' + it.title);
+      it.bodyText = await enrichBodyText(it);
+      console.log('    source : ' + it.bodyText.length + ' caractères');
       const written = await processItem(it);
       published += written.length;
       console.log('    OK ' + written.join(' · '));
