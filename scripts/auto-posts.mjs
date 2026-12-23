@@ -229,8 +229,28 @@ RÈGLES STRICTES
    - category : EXACTEMENT une valeur parmi CULTURE, SPORT, ÉCONOMIE. La catégorie indicative du flux est un indice, pas une obligation si le sujet appartient clairement à une autre.
    - readingTime : estimation en minutes, format "3 MIN" (nombre entier de 1 à 9).
 4. Les trois versions (fr, en, ar) disent la même chose. L'arabe est en arabe standard moderne. L'anglais et le français sont naturels, pas une traduction mot à mot.
-5. Réponds UNIQUEMENT par un objet JSON valide, sans texte avant ni après, sans balises de code, au format exact :
-{"stories":[{"lang":"fr","title":"…","excerpt":"…","contentHtml":"<p>…</p>","category":"CULTURE","readingTime":"3 MIN"},{"lang":"en","title":"…","excerpt":"…","contentHtml":"<p>…</p>","category":"CULTURE","readingTime":"3 MIN"},{"lang":"ar","title":"…","excerpt":"…","contentHtml":"<p>…</p>","category":"CULTURE","readingTime":"3 MIN"}]}`;
+5. Réponds UNIQUEMENT avec ce format texte, sans Markdown, sans balises de code, sans phrase avant ou après, en commençant par ===fr=== et en terminant par le contenu arabe :
+===fr===
+TITLE: titre en français
+EXCERPT: chapeau en français
+CATEGORY: CULTURE
+READING: 3 MIN
+CONTENT:
+<p>…</p><h2>…</h2><p>…</p>
+===en===
+TITLE: titre en anglais
+EXCERPT: chapeau en anglais
+CATEGORY: CULTURE
+READING: 3 MIN
+CONTENT:
+<p>…</p><h2>…</h2><p>…</p>
+===ar===
+TITLE: titre en arabe
+EXCERPT: chapeau en arabe
+CATEGORY: CULTURE
+READING: 3 MIN
+CONTENT:
+<p>…</p><h2>…</h2><p>…</p>`;
 
 function buildUserPrompt(it) {
   const text = String(it.bodyText || '').slice(0, 9000) || '(aucun contenu détaillé fourni — appuie-toi uniquement sur le titre, la description et les catégories du flux)';
@@ -276,7 +296,7 @@ async function callGemini(it) {
   const body = {
     systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
     contents: [{ role: 'user', parts: [{ text: buildUserPrompt(it) }] }],
-    generationConfig: { responseMimeType: 'application/json', temperature: 0.4, maxOutputTokens: 16384 }
+    generationConfig: { temperature: 0.4, maxOutputTokens: 16384 }
   };
   let lastErr = null;
   for (let switchCount = 0; switchCount < 5; switchCount++) {
@@ -374,8 +394,33 @@ function repairJson(s) {
 }
 
 function parseStories(text) {
-  let t = String(text || '').trim();
-  t = t.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+  const raw = String(text || '').trim();
+  // Format texte simple : ===fr=== / TITLE: / ... / CONTENT: puis HTML. Pas de JSON à décoder.
+  const blocks = {};
+  const matches = [...raw.matchAll(/^===\s*(fr|en|ar)\s*===\s*$/gmi)];
+  if (matches.length) {
+    for (let i = 0; i < matches.length; i++) {
+      const lang = matches[i][1].toLowerCase();
+      const start = matches[i].index + matches[i][0].length;
+      const end = i + 1 < matches.length ? matches[i + 1].index : raw.length;
+      const chunk = raw.slice(start, end).trim();
+      const cm = /^CONTENT\s*:\s*/mi.exec(chunk);
+      if (!cm) continue;
+      const head = chunk.slice(0, cm.index);
+      const bodyStart = cm.index + cm[0].length;
+      let contentHtml = chunk.slice(bodyStart).trim();
+      contentHtml = contentHtml.replace(/^```(?:html)?\s*/i, '').replace(/```\s*$/i, '').trim().replace(/^===\s*(fr|en|ar)\s*===\s*$/gmi, '').trim();
+      const get = (k) => {
+        const m = new RegExp('^' + k + '\\s*:\\s*(.*)$', 'mi').exec(head);
+        return m ? m[1].trim() : '';
+      };
+      blocks[lang] = { lang, title: get('TITLE'), excerpt: get('EXCERPT'), category: get('CATEGORY'), readingTime: get('READING'), contentHtml };
+    }
+    const list = LANGS.map((l) => blocks[l]).filter(Boolean);
+    if (list.length) return list;
+  }
+  // Ancien format JSON (au cas où)
+  let t = raw.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
   const a = t.indexOf('{');
   const b = t.lastIndexOf('}');
   if (a >= 0 && b > a) t = t.slice(a, b + 1);
@@ -386,7 +431,7 @@ function parseStories(text) {
     data = JSON.parse(repairJson(t));
   }
   const stories = Array.isArray(data.stories) ? data.stories : [];
-  if (!stories.length) throw new Error('JSON sans tableau "stories"');
+  if (!stories.length) throw new Error('réponse Gemini illisible (format attendu ===fr=== / ===en=== / ===ar===)');
   return stories;
 }
 
