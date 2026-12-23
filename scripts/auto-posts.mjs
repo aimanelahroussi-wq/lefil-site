@@ -103,7 +103,10 @@ async function enrichBodyText(it) {
       }
     });
     if (!res.ok) return rssText;
-    const pageText = extractArticleText((await res.text()).slice(0, 400000));
+    const pageHtml = (await res.text()).slice(0, 400000);
+    const pageText = extractArticleText(pageHtml);
+    const pageImage = extractPageImage(pageHtml);
+    if (pageImage && isValidImage(pageImage)) it.pageImage = pageImage;
     return pageText.length > rssText.length ? pageText : rssText;
   } catch (e) {
     return rssText;
@@ -199,6 +202,22 @@ function pickImage(it) {
   const im = String(html).match(/<img[^>]+src=["']([^"']+)["']/i);
   if (im) cands.push(decodeEntities(im[1]));
   return cands.find((u) => /^https?:\/\//i.test(u) && !/\.svg(\?|$)/i.test(u) && !/1x1|pixel|tracker|favicon/i.test(u)) || '';
+}
+
+/* Extrait une image de l'article source (og:image, twitter:image, première vraie image). */
+function extractPageImage(html) {
+  const clean = String(html || '');
+  const og = clean.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i);
+  if (og) return decodeEntities(og[1]);
+  const tw = clean.match(/<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i);
+  if (tw) return decodeEntities(tw[1]);
+  const im = clean.match(/<img[^>]+src=["']([^"']+)["']/i);
+  if (im) return decodeEntities(im[1]);
+  return '';
+}
+
+function isValidImage(u) {
+  return /^https?:\/\//i.test(u) && !/\.svg(\?|$)/i.test(u) && !/1x1|pixel|tracker|favicon|logo\./i.test(u);
 }
 
 async function mapLimit(list, limit, fn) {
@@ -493,7 +512,7 @@ function buildPost(it, story, storyBase) {
   const base = slugify(story.title) || storyBase || 'article';
   const suffix = sha1(it.link || it.title).slice(0, 6);
   const slug = base + '-' + suffix + '-' + story.lang;
-  const image = pickImage(it.raw);
+  const image = it.pageImage || pickImage(it.raw);
   const post = {
     slug,
     title: story.title,
