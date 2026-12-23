@@ -1,6 +1,11 @@
 {
-  "at": "2026-12-23T23:25:28.182Z",
-  "failed": 1,
-  "publishedFiles": 0,
-  "error": "échec Retraites : près de 10,6 MMDH supplémentaires mobilisés en 2027 — Gemini HTTP 400 [gemini-3.5-flash-lite] : {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n        \"reason\": \"API_KEY_INVALID\",\n        \"domain\": \"googleapis.com\",\n        \""
+  "at": "2026-12-23T23:30:28.938Z",
+  "model": "gemini-3.5-flash-lite",
+  "feeds": 62,
+  "feedsFailed": [],
+  "itemsRead": 48,
+  "candidates": 1,
+  "publishedFiles": 3,
+  "failed": 0,
+  "failures": []
 }
