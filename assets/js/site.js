@@ -341,12 +341,17 @@
 
     if (countEl) countEl.textContent = filtered.length + ' ARTICLE' + (filtered.length > 1 ? 'S' : '');
 
-    if (featuredEl && filtered.length) {
-      featuredEl.innerHTML = featuredHTML(filtered[0]);
+    // Separate image vs text-only articles
+    const imagePosts = filtered.filter(function (p) { return !!p.image; });
+    const textPosts = filtered.filter(function (p) { return !p.image; });
+
+    if (featuredEl && imagePosts.length) {
+      featuredEl.innerHTML = featuredHTML(imagePosts[0]);
       featuredEl.hidden = false;
-      renderCards(grid, filtered.slice(1));
+      renderCards(grid, imagePosts.slice(1));
     } else {
-      renderCards(grid, filtered);
+      featuredEl.hidden = true;
+      renderCards(grid, imagePosts);
     }
   }
 
