@@ -276,16 +276,16 @@ async function callGemini(it) {
   const body = {
     systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
     contents: [{ role: 'user', parts: [{ text: buildUserPrompt(it) }] }],
-    generationConfig: { responseMimeType: 'application/json', temperature: 0.4, maxOutputTokens: 8192 }
+    generationConfig: { responseMimeType: 'application/json', temperature: 0.4, maxOutputTokens: 16384 }
   };
   let lastErr = null;
   for (let switchCount = 0; switchCount < 5; switchCount++) {
     triedModels.add(GEMINI_MODEL);
     try {
-      return await callGeminiWithModel(body, 3);
+      return await callGeminiWithModel(body, 4);
     } catch (e) {
       lastErr = e;
-      if (!e.modelMissing) throw e;
+      if (!e.modelMissing && !e.modelBusy) throw e;
       let picked = null;
       try {
         picked = await nextGeminiModel();
@@ -305,7 +305,7 @@ async function callGeminiWithModel(body, maxAttempts) {
   const url = base + '/models/' + encodeURIComponent(GEMINI_MODEL) + ':generateContent?key=' + encodeURIComponent(GEMINI_API_KEY);
   let lastErr = null;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    if (attempt > 0) await sleep(attempt === 1 ? 15000 : 30000);
+    if (attempt > 0) await sleep(attempt === 1 ? 10000 : attempt === 2 ? 30000 : 60000);
     let res;
     try {
       res = await fetch(url, {
@@ -327,16 +327,50 @@ async function callGeminiWithModel(body, maxAttempts) {
       if (!text.trim()) {
         throw new Error('réponse Gemini vide (' + (j && j.promptFeedback ? JSON.stringify(j.promptFeedback).slice(0, 120) : 'finishReason=' + (cand && cand.finishReason)) + ')');
       }
+      if (cand && cand.finishReason === 'MAX_TOKENS') {
+        throw new Error('réponse Gemini tronquée (MAX_TOKENS) — article réessayé au prochain passage');
+      }
       return text;
     }
     const errText = (await res.text()).slice(0, 400);
     lastErr = new Error('Gemini HTTP ' + res.status + ' [' + GEMINI_MODEL + '] : ' + errText);
     // modèle inconnu ou retiré → on passe au modèle suivant
     if (res.status === 404) { lastErr.modelMissing = true; throw lastErr; }
+    if (res.status === 503) lastErr.modelBusy = true;
     if (res.status === 429 || res.status >= 500) continue;
     throw lastErr;
   }
   throw lastErr;
+}
+
+/* Répare un JSON Gemini légèrement mal formé : guillemets non échappés dans un texte, retours à la ligne littéraux. */
+function repairJson(s) {
+  let out = '';
+  let inStr = false;
+  let esc = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (!inStr) {
+      if (c === '"') { inStr = true; }
+      out += c;
+      continue;
+    }
+    if (esc) { out += c; esc = false; continue; }
+    if (c === '\\') { out += c; esc = true; continue; }
+    if (c === '\n') { out += '\\n'; continue; }
+    if (c === '\r') { continue; }
+    if (c === '\t') { out += '\\t'; continue; }
+    if (c === '"') {
+      let j = i + 1;
+      while (j < s.length && /\s/.test(s[j])) j++;
+      const nx = s[j];
+      if (nx === undefined || nx === ',' || nx === ':' || nx === '}' || nx === ']') { out += '"'; inStr = false; }
+      else { out += '\\"'; }
+      continue;
+    }
+    out += c;
+  }
+  return out;
 }
 
 function parseStories(text) {
@@ -345,7 +379,12 @@ function parseStories(text) {
   const a = t.indexOf('{');
   const b = t.lastIndexOf('}');
   if (a >= 0 && b > a) t = t.slice(a, b + 1);
-  const data = JSON.parse(t);
+  let data;
+  try {
+    data = JSON.parse(t);
+  } catch (e) {
+    data = JSON.parse(repairJson(t));
+  }
   const stories = Array.isArray(data.stories) ? data.stories : [];
   if (!stories.length) throw new Error('JSON sans tableau "stories"');
   return stories;
