@@ -1,0 +1,651 @@
+/**
+ * LE FIL — Cloudflare Worker
+ *  - sert les fichiers statiques du site (assets)
+ *  - cron (scheduled) : flux RSS -> Gemini FR/EN/AR -> commit GitHub (data/posts/*.json)
+ *
+ * Secrets à définir dans Cloudflare → Worker lefil-site → Settings → Variables and Secrets :
+ *   GEMINI_API_KEY   (obligatoire)
+ *   GITHUB_TOKEN     (obligatoire) fine-grained PAT sur aimanelahroussi-wq/lefil-site, Contents: Read and write
+ * Variables optionnelles :
+ *   GITHUB_REPO      défaut : aimanelahroussi-wq/lefil-site
+ *   GEMINI_MODEL     défaut : gemini-3.5-flash-lite
+ */
+
+const DEFAULT_REPO = 'aimanelahroussi-wq/lefil-site';
+const GITHUB_BRANCH = 'main';
+const UA = 'Mozilla/5.0 (compatible; LeFilBot/1.0; +https://github.com/aimanelahroussi-wq/lefil-site)';
+const LANGS = ['fr', 'en', 'ar'];
+const CATEGORIES = ['CULTURE', 'SPORT', 'ÉCONOMIE'];
+
+const MAX_AGE_HOURS = 24;          // âge max d'un article source
+const FEED_BATCH = 4;              // flux traités par invocation (rotation automatique)
+const PUBLISH_MINUTE_MOD = 20;     // publie au plus 1 article toutes les 20 min (minutes UTC % 20 === 0)
+const MAX_POSTS_PER_RUN = 1;       // articles source traités par invocation
+
+/* ================= texte ================= */
+function stripAccents(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+function normTitle(s) {
+  return stripAccents(s).toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ').trim();
+}
+function slugify(s) {
+  return stripAccents(s)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 56)
+    .replace(/-+$/g, '');
+}
+async function sha1Hex(s) {
+  const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(String(s)));
+  let out = '';
+  for (const b of new Uint8Array(buf)) out += b.toString(16).padStart(2, '0');
+  return out;
+}
+function toBase64(str) {
+  const bytes = new TextEncoder().encode(String(str));
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+function decodeEntities(s) {
+  return String(s || '')
+    .replace(/<!\[CDATA\[|\]\]>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0?39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(parseInt(n, 10)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
+}
+function stripHtml(html) {
+  return decodeEntities(String(html || '').replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<(script|style|iframe)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' '))
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function cleanTitle(s) {
+  return stripHtml(s).replace(/\s+/g, ' ').trim();
+}
+function extractArticleText(html) {
+  const clean = String(html || '')
+    .replace(/<(script|style|noscript|svg|header|footer|nav|aside|form|figure)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ');
+  const seen = new Set();
+  const paras = [];
+  for (const m of clean.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)) {
+    const t = stripHtml(m[1]);
+    if (t.length < 60) continue;
+    if (/[{}]|font-|function\s*\(|window\.|@media|cookie|newsletter|abonnez-vous|déjà abonné|deja abonne|lisez aussi|sur le même sujet|partager|share on|sign up|sauvegarder un article|consulter sur tous vos appareils|connectez-vous pour/i.test(t)) continue;
+    const k = t.slice(0, 80).toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    paras.push(t);
+  }
+  return paras.join('\n\n').slice(0, 9000);
+}
+function extractPageImage(html) {
+  const clean = String(html || '');
+  const og = clean.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i);
+  if (og) return decodeEntities(og[1]);
+  const tw = clean.match(/<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i);
+  if (tw) return decodeEntities(tw[1]);
+  const im = clean.match(/<img[^>]+src=["']([^"']+)["']/i);
+  if (im) return decodeEntities(im[1]);
+  return '';
+}
+function isValidImage(u) {
+  return /^https?:\/\//i.test(u) && !/\.svg(\?|$)/i.test(u) && !/1x1|pixel|tracker|favicon|logo\./i.test(u);
+}
+function sanitizeHtml(html) {
+  let out = String(html || '').trim();
+  out = out.replace(/```(?:html)?/gi, '').trim();
+  out = out.replace(/<(script|style|iframe|object|embed|form|input)[\s\S]*?<\/\1>/gi, '');
+  out = out.replace(/<\/?(script|style|iframe|object|embed|form|input)[^>]*>/gi, '');
+  out = out.replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+  out = out.replace(/\sstyle\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+  const allowed = /^(p|h2|h3|blockquote|ul|ol|li|strong|em|b|i|a|br)$/i;
+  out = out.replace(/<\/?([a-z0-9]+)([^>]*)>/gi, (m, tag, attrs) => {
+    if (!allowed.test(tag)) return '';
+    if (/^a$/i.test(tag) && !/^<\//.test(m)) {
+      const href = /href\s*=\s*["'](https?:\/\/[^"']+)["']/i.exec(attrs);
+      return href ? `<a href="${href[1]}" target="_blank" rel="noopener">` : '<a>';
+    }
+    return /^<\//.test(m) ? `</${tag.toLowerCase()}>` : `<${tag.toLowerCase()}>`;
+  });
+  return out.trim();
+}
+function wordCount(html) {
+  return stripHtml(html).split(/\s+/).filter(Boolean).length;
+}
+
+/* ================= RSS (parseur léger) ================= */
+function getTag(block, names) {
+  for (const name of names) {
+    const re = new RegExp('<' + name + '(?:\\s[^>]*)?>([\\s\\S]*?)<\\/' + name + '>', 'i');
+    const m = re.exec(block);
+    if (m) return m[1];
+  }
+  return '';
+}
+function parseRssItem(block) {
+  const title = cleanTitle(getTag(block, ['title', 'media:title']));
+  let link = getTag(block, ['link']).trim();
+  if (!link || /</.test(link)) {
+    const lm = /<link\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*\/?>/i.exec(block);
+    link = lm ? decodeEntities(lm[1]) : '';
+  }
+  if (!link) link = decodeEntities(getTag(block, ['guid', 'id'])).trim();
+  const dateRaw = decodeEntities(getTag(block, ['pubDate', 'published', 'updated', 'dc:date'])).trim();
+  const descRaw = getTag(block, ['description', 'summary']);
+  const contentRaw = getTag(block, ['content:encoded', 'content']);
+  const bodyText = stripHtml(descRaw) || stripHtml(contentRaw);
+  const creator = stripHtml(getTag(block, ['dc:creator', 'creator', 'author']));
+  const categories = [];
+  for (const m of block.matchAll(/<category(?:\s[^>]*)?>([\s\S]*?)<\/category>/gi)) {
+    const c = stripHtml(m[1]);
+    if (c) categories.push(c);
+  }
+  const imageCands = [];
+  for (const m of block.matchAll(/<enclosure\b[^>]*url\s*=\s*["']([^"']+)["'][^>]*>/gi)) imageCands.push(decodeEntities(m[1]));
+  for (const m of block.matchAll(/<(?:media:content|media:thumbnail|itunes:image)\b[^>]*url\s*=\s*["']([^"']+)["'][^>]*>/gi)) imageCands.push(decodeEntities(m[1]));
+  const im = String(contentRaw + ' ' + descRaw).match(/<img[^>]+src=["']([^"']+)["']/i);
+  if (im) imageCands.push(decodeEntities(im[1]));
+  const image = imageCands.find((u) => isValidImage(u)) || '';
+  return { title, link, dateRaw, bodyText, contentHtml: contentRaw || descRaw, creator, categories, image };
+}
+function parseRssItems(xml) {
+  const src = String(xml || '').slice(0, 180000);
+  const items = [];
+  const re = /<(item|entry)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/gi;
+  let m;
+  while ((m = re.exec(src)) && items.length < 12) {
+    const it = parseRssItem(m[2]);
+    if (it.title) items.push(it);
+  }
+  return items;
+}
+async function fetchFeed(feed) {
+  const res = await fetch(feed.url, {
+    redirect: 'follow',
+    signal: AbortSignal.timeout(15000),
+    headers: {
+      'User-Agent': UA,
+      'Accept': 'application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5'
+    }
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const xml = await res.text();
+  return parseRssItems(xml);
+}
+
+/* ================= Gemini ================= */
+const SYSTEM_PROMPT = `Tu es rédacteur pour LE FIL, un média d'actualité brut, direct et sans filtre.
+À partir de l'article source fourni (flux RSS), tu rédiges une fiche pour le site dans TROIS langues : français (fr), anglais (en) et arabe (ar).
+
+RÈGLES STRICTES
+1. Fidélité absolue à la source : n'invente aucun fait, chiffre, nom, date, lieu ou citation. Développe uniquement ce qui est présent dans le contenu fourni (reformule, structure, explique ce qui y est dit), n'ajoute aucune information extérieure. Si le contenu fourni est vraiment trop court, fais plus court plutôt que d'inventer.
+2. Ton neutre, factuel, journalistique, phrases courtes et directes. Pas de sensationnalisme, pas d'éditorial, pas d'opinion.
+3. Pour chaque langue :
+   - title : 12 mots maximum, sans point final, sans guillemets autour.
+   - excerpt : chapeau de 1 à 2 phrases.
+   - contentHtml : développe au maximum ce que dit la source, sans rien inventer. Si la source fait au moins 1 500 caractères : rédige 450 à 600 mots, 8 à 12 paragraphes <p>…</p> et 2 sous-titres <h2>…</h2>. Si la source est plus courte : 250 à 350 mots et 1 ou 2 sous-titres. Cite ou reformule chaque information de la source, explique son contexte et ses implications telles qu'elles figurent dans la source ; ne t'arrête pas avant la longueur demandée. Éventuellement une citation <blockquote>…</blockquote>. HTML simple uniquement : <p>, <h2>, <h3>, <blockquote>, <ul>, <li>, <strong>, <a>. Aucun attribut, aucun style, aucun Markdown, aucun lien externe.
+   - category : EXACTEMENT une valeur parmi CULTURE, SPORT, ÉCONOMIE. La catégorie indicative du flux est un indice, pas une obligation si le sujet appartient clairement à une autre.
+   - readingTime : estimation en minutes, format "3 MIN" (nombre entier de 1 à 9).
+4. Les trois versions (fr, en, ar) disent la même chose. L'arabe est en arabe standard moderne. L'anglais et le français sont naturels, pas une traduction mot à mot.
+5. Réponds UNIQUEMENT avec ce format texte, sans Markdown, sans balises de code, sans phrase avant ou après, en commençant par ===fr=== et en terminant par le contenu arabe :
+===fr===
+TITLE: titre en français
+EXCERPT: chapeau en français
+CATEGORY: CULTURE
+READING: 3 MIN
+CONTENT:
+<p>…</p><h2>…</h2><p>…</p>
+===en===
+TITLE: titre en anglais
+EXCERPT: chapeau en anglais
+CATEGORY: CULTURE
+READING: 3 MIN
+CONTENT:
+<p>…</p><h2>…</h2><p>…</p>
+===ar===
+TITLE: titre en arabe
+EXCERPT: chapeau en arabe
+CATEGORY: CULTURE
+READING: 3 MIN
+CONTENT:
+<p>…</p><h2>…</h2><p>…</p>`;
+
+function buildUserPrompt(it, extra) {
+  const text = String(it.bodyText || '').slice(0, 9000) || '(aucun contenu détaillé fourni — appuie-toi uniquement sur le titre, la description et les catégories du flux)';
+  const target = String(it.bodyText || '').length >= 1500 ? '450 à 600 mots par langue (8 à 12 paragraphes, 2 sous-titres)' : '250 à 350 mots par langue';
+  return 'Source : ' + it.feed.name + '\n'
+    + 'Catégorie indicative du flux : ' + (it.feed.category || 'aucune (déduis-la)') + '\n'
+    + 'Langue de la source : ' + (it.feed.lang || 'inconnue') + '\n'
+    + 'Date de publication : ' + it.date.toISOString() + '\n'
+    + 'Titre source : ' + it.title + '\n'
+    + 'Lien source : ' + (it.link || '') + '\n'
+    + 'Catégories du flux : ' + (it.categories || []).join(', ') + '\n'
+    + 'Longueur cible : ' + target + '\n'
+    + (extra ? extra + '\n' : '')
+    + '\nContenu source :\n' + text;
+}
+
+function modelCandidates(env) {
+  const list = [];
+  const pref = env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+  list.push(pref);
+  for (const m of ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash-lite']) {
+    if (!list.includes(m)) list.push(m);
+  }
+  return list.slice(0, 4);
+}
+
+async function callGemini(env, it, extra) {
+  const body = {
+    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+    contents: [{ role: 'user', parts: [{ text: buildUserPrompt(it, extra) }] }],
+    generationConfig: { temperature: 0.4, maxOutputTokens: 16384 }
+  };
+  let lastErr = null;
+  for (const model of modelCandidates(env)) {
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+    let res;
+    try {
+      res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(120000)
+      });
+    } catch (e) {
+      lastErr = e;
+      continue;
+    }
+    if (res.ok) {
+      const j = await res.json();
+      const cand = j && j.candidates && j.candidates[0];
+      const text = cand && cand.content && Array.isArray(cand.content.parts)
+        ? cand.content.parts.filter((p) => p && !p.thought).map((p) => p.text || '').join('')
+        : '';
+      if (!text.trim()) {
+        throw new Error('réponse Gemini vide (' + (j && j.promptFeedback ? JSON.stringify(j.promptFeedback).slice(0, 120) : 'finishReason=' + (cand && cand.finishReason)) + ')');
+      }
+      if (cand && cand.finishReason === 'MAX_TOKENS') {
+        throw new Error('réponse Gemini tronquée (MAX_TOKENS)');
+      }
+      return { text, model };
+    }
+    const errText = (await res.text()).slice(0, 300);
+    lastErr = new Error('Gemini HTTP ' + res.status + ' [' + model + '] : ' + errText);
+    if (res.status === 404 || res.status === 429 || res.status === 503 || res.status >= 500) continue;
+    throw lastErr;
+  }
+  throw lastErr || new Error('Gemini indisponible');
+}
+
+/* ================= parsing des réponses ================= */
+function repairJson(s) {
+  let out = '';
+  let inStr = false;
+  let esc = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (!inStr) {
+      if (c === '"') { inStr = true; }
+      out += c;
+      continue;
+    }
+    if (esc) { out += c; esc = false; continue; }
+    if (c === '\\') { out += c; esc = true; continue; }
+    if (c === '\n') { out += '\\n'; continue; }
+    if (c === '\r') { continue; }
+    if (c === '\t') { out += '\\t'; continue; }
+    if (c === '"') {
+      let j = i + 1;
+      while (j < s.length && /\s/.test(s[j])) j++;
+      const nx = s[j];
+      if (nx === undefined || nx === ',' || nx === ':' || nx === '}' || nx === ']') { out += '"'; inStr = false; }
+      else { out += '\\"'; }
+      continue;
+    }
+    out += c;
+  }
+  return out;
+}
+
+function parseStories(text) {
+  const raw = String(text || '').trim();
+  const blocks = {};
+  const matches = [...raw.matchAll(/^===\s*(fr|en|ar)\s*===\s*$/gmi)];
+  if (matches.length) {
+    for (let i = 0; i < matches.length; i++) {
+      const lang = matches[i][1].toLowerCase();
+      const start = matches[i].index + matches[i][0].length;
+      const end = i + 1 < matches.length ? matches[i + 1].index : raw.length;
+      const chunk = raw.slice(start, end).trim();
+      const cm = /^CONTENT\s*:\s*/mi.exec(chunk);
+      if (!cm) continue;
+      const head = chunk.slice(0, cm.index);
+      const bodyStart = cm.index + cm[0].length;
+      let contentHtml = chunk.slice(bodyStart).trim();
+      contentHtml = contentHtml.replace(/^```(?:html)?\s*/i, '').replace(/```\s*$/i, '').trim().replace(/^===\s*(fr|en|ar)\s*===\s*$/gmi, '').trim();
+      const get = (k) => {
+        const m = new RegExp('^' + k + '\\s*:\\s*(.*)$', 'mi').exec(head);
+        return m ? m[1].trim() : '';
+      };
+      blocks[lang] = { lang, title: get('TITLE'), excerpt: get('EXCERPT'), category: get('CATEGORY'), readingTime: get('READING'), contentHtml };
+    }
+    const list = LANGS.map((l) => blocks[l]).filter(Boolean);
+    if (list.length) return list;
+  }
+  let t = raw.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+  const a = t.indexOf('{');
+  const b = t.lastIndexOf('}');
+  if (a >= 0 && b > a) t = t.slice(a, b + 1);
+  let data;
+  try {
+    data = JSON.parse(t);
+  } catch (e) {
+    data = JSON.parse(repairJson(t));
+  }
+  const stories = Array.isArray(data.stories) ? data.stories : [];
+  if (!stories.length) throw new Error('réponse Gemini illisible (format attendu ===fr=== / ===en=== / ===ar===)');
+  return stories;
+}
+
+function normalizeFeedCategory(raw) {
+  const s = stripAccents(String(raw || '')).toUpperCase().trim();
+  if (!s) return '';
+  if (/\bSPORT\b/.test(s)) return 'SPORT';
+  if (/^(ÉCONOMIE|ECONOMIE|ECO)/.test(s)) return 'ÉCONOMIE';
+  if (/^CULT/.test(s)) return 'CULTURE';
+  return '';
+}
+function classifyCategory(it, story) {
+  const feedCat = normalizeFeedCategory(it.feed.category);
+  if (feedCat) return feedCat;
+  const text = stripAccents([story.title, story.excerpt, stripHtml(story.content), it.feed.name, (it.categories || []).join(' ')].join(' ')).toLowerCase();
+  const count = (re) => (text.match(re) || []).length;
+  const sport = count(/\b(sport|sports|match|matches|football|rugby|tennis|basket|handball|volley|cyclisme|athletisme|marathon|boxe|ufc|mma|formule 1|f1|grand prix|ligue|championnat|coupe|mercato|transfert|joueur|joueuse|entraineur|club|psg|olympique|equipe de france|premier league|liga|serie a|bundesliga|nba|roland-garros|wimbledon|tour de france|blessure|selectionneur|goal|buts?|finale|demi-finale|quart de finale|medaille|olympique|olympiques|champions league|europa league|boxeur|titre mondial)\b/g);
+  const culture = count(/\b(culture|culturel|film|films|cinema|serie|series|musique|album|chanson|concert|festival|livre|livres|roman|ecrivain|auteur|exposition|musee|theatre|art|arts|peintre|acteur|actrice|realisateur|realisatrice|people|celebrite|celebrites|jeu video|jeux video|manga|anime|bande dessinee|bd|netflix|oscar|oscars|cesar|cesars|grammy|mode|defile|photographe|photographie|opera|danse|ballet|prix goncourt|prix litteraire|serie tv|tele|television|emission|podcast|influenceur|youtubeur|tiktok|marvel|disney|hollywood|chanteur|chanteuse|rappeur|rappeuse|dj|festival|biennale|galerie|sculpteur|architecte|architecture|patrimoine|heritage|louvre|orsay|versailles|beaux-arts)\b/g);
+  const eco = count(/\b(economie|economique|economiques|marche|marches|bourse|actions?|inflation|banque|banques|taux|pib|croissance|chomage|emploi|budget|dette|impot|impots|taxe|taxes|entreprise|entreprises|industrie|industriel|commerce|exportations?|importations?|investissement|investissements|finance|financier|financiere|credit|salaire|salaires|prix|petrole|gaz|energie|energetique|euro|dollar|yuan|crypto|cryptomonnaie|bitcoin|start-up|startup|business|benefice|benefices|chiffre d'affaires|fusion|acquisition|licenciement|licenciements|greve|syndicat|consommation|consommateur|consommateurs|immobilier|logement|loyer|loyers|retraite|retraites|pouvoir d'achat|tva|fisc|fiscal|fiscalite|douane|douanes|contrat|commande|production|usine|usines|ventes|vente|resultats|bilan|tourisme|transport|transport maritime|aerien|aviation|petrolier|gazier|electricite|nucleaire|eolien|solaire|matieres premieres|or|argent|cours|indice|cac 40|nasdaq|dow jones|wall street|fmi|bce|fed|ocde|omc|opep)\b/g);
+  const scores = { SPORT: sport, CULTURE: culture, 'ÉCONOMIE': eco };
+  const best = Object.entries(scores).sort((a, b) => b[1] - a[1])[0];
+  if (best[1] > 0) return best[0];
+  const raw = normalizeFeedCategory(story.category);
+  if (raw) return raw;
+  return 'CULTURE';
+}
+
+function cleanStory(s) {
+  if (!s || typeof s !== 'object') return null;
+  const lang = String(s.lang || '').toLowerCase().slice(0, 2);
+  if (!LANGS.includes(lang)) return null;
+  const title = stripHtml(s.title).replace(/\s+/g, ' ').trim().slice(0, 160);
+  const excerpt = stripHtml(s.excerpt).replace(/\s+/g, ' ').trim().slice(0, 400);
+  const content = sanitizeHtml(s.contentHtml);
+  if (!title || !excerpt || wordCount(content) < 25) return null;
+  let rt = String(s.readingTime || '').trim().toUpperCase();
+  if (!/^[1-9]\d? MIN$/.test(rt)) rt = Math.max(1, Math.min(15, Math.ceil(wordCount(content) / 200))) + ' MIN';
+  return { lang, title, excerpt, content, category: String(s.category || '').trim(), readingTime: rt };
+}
+
+/* ================= enrichissement ================= */
+async function enrichItem(it) {
+  it.pageImage = '';
+  const rssText = String(it.bodyText || '');
+  if (/^https?:\/\//i.test(it.link || '')) {
+    try {
+      const res = await fetch(it.link, {
+        redirect: 'follow',
+        signal: AbortSignal.timeout(15000),
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
+          'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8,ar;q=0.7'
+        }
+      });
+      if (res.ok) {
+        const pageHtml = (await res.text()).slice(0, 400000);
+        const pageImage = extractPageImage(pageHtml);
+        if (pageImage && isValidImage(pageImage)) it.pageImage = pageImage;
+        const pageText = extractArticleText(pageHtml);
+        if (pageText.length > rssText.length) it.bodyText = pageText;
+      }
+    } catch (e) { /* garde le texte RSS */ }
+  }
+  return it;
+}
+
+function buildPost(it, story, hash) {
+  const base = slugify(story.title) || 'article';
+  const slug = base + '-' + hash + '-' + story.lang;
+  return {
+    slug,
+    title: story.title,
+    excerpt: story.excerpt,
+    content: story.content,
+    category: classifyCategory(it, story),
+    lang: story.lang,
+    author: 'Rédaction',
+    date: it.date.toISOString(),
+    readingTime: story.readingTime,
+    image: it.pageImage || it.image || '',
+    imageCaption: '',
+    sourceUrl: it.link || '',
+    sourceTitle: it.raw.creator || it.feed.name || ''
+  };
+}
+
+/* ================= GitHub ================= */
+function repoOf(env) {
+  return env.GITHUB_REPO || DEFAULT_REPO;
+}
+async function gh(env, method, path, body) {
+  const res = await fetch('https://api.github.com/repos/' + repoOf(env) + path, {
+    method,
+    headers: {
+      'Authorization': 'Bearer ' + env.GITHUB_TOKEN,
+      'Accept': 'application/vnd.github+json',
+      'User-Agent': UA,
+      'X-GitHub-Api-Version': '2022-11-28',
+      ...(body ? { 'Content-Type': 'application/json' } : {})
+    },
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(30000)
+  });
+  const text = await res.text();
+  if (!res.ok) {
+    const err = new Error('GitHub ' + method + ' ' + path + ' → HTTP ' + res.status + ' : ' + text.slice(0, 300));
+    err.status = res.status;
+    throw err;
+  }
+  return text ? JSON.parse(text) : null;
+}
+async function getTreePaths(env) {
+  const j = await gh(env, 'GET', '/git/trees/' + encodeURIComponent(GITHUB_BRANCH) + '?recursive=1');
+  return new Set((j.tree || []).map((x) => x.path));
+}
+async function commitFiles(env, message, files) {
+  let lastErr = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const ref = await gh(env, 'GET', '/git/ref/heads/' + GITHUB_BRANCH);
+      const parentSha = ref.object.sha;
+      const parent = await gh(env, 'GET', '/git/commits/' + parentSha);
+      const entries = [];
+      for (const [path, content] of Object.entries(files)) {
+        const blob = await gh(env, 'POST', '/git/blobs', { content: toBase64(content), encoding: 'base64' });
+        entries.push({ path, mode: '100644', type: 'blob', sha: blob.sha });
+      }
+      const tree = await gh(env, 'POST', '/git/trees', { base_tree: parent.tree.sha, tree: entries });
+      const commit = await gh(env, 'POST', '/git/commits', { message, tree: tree.sha, parents: [parentSha] });
+      await gh(env, 'PATCH', '/git/refs/heads/' + GITHUB_BRANCH, { sha: commit.sha, force: false });
+      return commit.sha;
+    } catch (e) {
+      lastErr = e;
+      if (attempt === 0 && (e.status === 422 || e.status === 409)) continue;
+      throw e;
+    }
+  }
+  throw lastErr;
+}
+
+/* ================= automatisation ================= */
+async function fetchFeeds(env) {
+  for (const url of [
+    'https://raw.githubusercontent.com/' + repoOf(env) + '/' + GITHUB_BRANCH + '/feeds.json',
+    'https://cdn.jsdelivr.net/gh/' + repoOf(env) + '@' + GITHUB_BRANCH + '/feeds.json'
+  ]) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': UA } });
+      if (!res.ok) continue;
+      const j = await res.json();
+      if (j && Array.isArray(j.feeds) && j.feeds.length) return j.feeds;
+    } catch (e) { /* essaie l'URL suivante */ }
+  }
+  return [];
+}
+
+async function generateStories(env, it) {
+  const sourceLen = String(it.bodyText || '').length;
+  const cleanAll = (text) => parseStories(text).map(cleanStory).filter(Boolean);
+  const first = await callGemini(env, it);
+  let model = first.model;
+  let stories = cleanAll(first.text);
+  const frSt = stories.find((s) => s.lang === 'fr') || stories[0];
+  if (sourceLen >= 1500 && frSt && wordCount(frSt.content) < 320) {
+    const retry = await callGemini(env, it, 'IMPORTANT : ta réponse précédente était trop courte. Développe beaucoup plus à partir du contenu source, sans rien inventer. Respecte la longueur cible (450 à 600 mots par langue).');
+    const retryStories = cleanAll(retry.text);
+    if (retryStories.length) { stories = retryStories; model = retry.model; }
+  }
+  if (!stories.length) throw new Error('aucune story valide dans la réponse Gemini');
+  const byLang = new Map();
+  for (const s of stories) if (!byLang.has(s.lang)) byLang.set(s.lang, s);
+  return { byLang, model, stories };
+}
+
+async function runAutomation(env) {
+  if (!env.GEMINI_API_KEY || !env.GITHUB_TOKEN) {
+    console.log('LE FIL cron: GEMINI_API_KEY ou GITHUB_TOKEN manquant dans les secrets du Worker');
+    return;
+  }
+  const now = new Date();
+  const feeds = await fetchFeeds(env);
+  if (!feeds.length) { console.log('LE FIL cron: feeds.json illisible'); return; }
+
+  // rotation déterministe des flux (pas d'état à stocker)
+  const batches = Math.ceil(feeds.length / FEED_BATCH);
+  const batchIdx = Math.floor(now.getTime() / 60000) % batches;
+  const batch = feeds.slice(batchIdx * FEED_BATCH, batchIdx * FEED_BATCH + FEED_BATCH);
+
+  const feedErrors = [];
+  const results = await Promise.all(batch.map(async (feed) => {
+    try {
+      return { feed, items: await fetchFeed(feed) };
+    } catch (e) {
+      feedErrors.push(feed.name + ' : ' + (e && e.message ? e.message : e));
+      return null;
+    }
+  }));
+
+  const items = [];
+  const seenKeys = new Set();
+  for (const r of results) {
+    if (!r) continue;
+    for (const raw of r.items) {
+      const d = new Date(raw.dateRaw);
+      if (isNaN(d.getTime())) continue;
+      const title = cleanTitle(raw.title);
+      if (!title) continue;
+      const nt = normTitle(title);
+      const key = 't:' + (nt ? nt.slice(0, 90) : raw.link || title);
+      if (seenKeys.has(key)) continue;
+      seenKeys.add(key);
+      const ageH = (now.getTime() - d.getTime()) / 36e5;
+      const fresh = ageH <= MAX_AGE_HOURS && ageH >= -6;
+      items.push({
+        feed: r.feed, raw, title, link: raw.link || '', key, date: d,
+        fresh, bodyText: raw.bodyText || '', categories: raw.categories || [], image: raw.image || ''
+      });
+    }
+  }
+  items.sort((a, b) => b.date.getTime() - a.date.getTime());
+  const fresh = items.filter((it) => it.fresh);
+  if (!fresh.length) return;
+
+  // n'appelle GitHub/Gemini que dans les fenêtres de publication
+  if (now.getUTCMinutes() % PUBLISH_MINUTE_MOD !== 0) return;
+
+  const paths = await getTreePaths(env);
+  const selected = [];
+  for (const it of fresh) {
+    const hash = (await sha1Hex(it.link || it.title)).slice(0, 6);
+    if ([...paths].some((p) => p.indexOf('-' + hash + '-') !== -1)) continue;
+    it.hash = hash;
+    selected.push(it);
+    if (selected.length >= MAX_POSTS_PER_RUN) break;
+  }
+  if (!selected.length) return;
+
+  const publish = async (it) => {
+    await enrichItem(it);
+    const { byLang, model } = await generateStories(env, it);
+    const files = {};
+    const slugs = [];
+    for (const lang of LANGS) {
+      const st = byLang.get(lang);
+      if (!st) continue;
+      const post = buildPost(it, st, it.hash);
+      files['data/posts/' + post.slug + '.json'] = JSON.stringify(post, null, 2) + '\n';
+      slugs.push(lang + ':' + post.slug);
+    }
+    if (!slugs.length) throw new Error('aucun fichier article généré');
+    const report = {
+      at: new Date().toISOString(),
+      model,
+      feeds: feeds.length,
+      feedsFailed: feedErrors.slice(0, 20),
+      itemsRead: items.length,
+      candidates: selected.length,
+      publishedFiles: slugs.length,
+      failed: 0,
+      failures: []
+    };
+    files['data/last-run.json'] = JSON.stringify(report, null, 2) + '\n';
+    const sha = await commitFiles(env, 'auto: nouveaux articles (' + new Date().toISOString().slice(0, 16) + 'Z)', files);
+    console.log('LE FIL cron: publié ' + slugs.join(' · ') + ' @ ' + sha);
+  };
+
+  for (const it of selected) {
+    try {
+      await publish(it);
+    } catch (e) {
+      console.error('LE FIL cron: échec ' + it.title + ' — ' + (e && e.stack ? e.stack : e));
+    }
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    if (env && env.ASSETS && typeof env.ASSETS.fetch === 'function') {
+      return env.ASSETS.fetch(request);
+    }
+    return new Response('LE FIL', { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  },
+  async scheduled(event, env, ctx) {
+    const task = runAutomation(env).catch((e) => {
+      console.error('LE FIL cron: erreur fatale — ' + (e && e.stack ? e.stack : e));
+    });
+    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(task);
+    else await task;
+  }
+};
+
+/* exports pour tests locaux */
+export { parseRssItems, parseRssItem, parseStories, cleanStory, classifyCategory, sanitizeHtml, slugify, decodeEntities, stripHtml, wordCount, buildPost };
