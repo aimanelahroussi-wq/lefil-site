@@ -216,6 +216,7 @@
     track.addEventListener('click', function (e) {
       var slide = e.target.closest('.slider-slide');
       if (!slide) return;
+      e.preventDefault();
       var slug = slide.getAttribute('data-slug');
       if (slug) {
         location.href = 'article.html?slug=' + encodeURIComponent(slug);
