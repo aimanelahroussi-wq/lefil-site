@@ -1,15 +1,6 @@
 {
-  "at": "2026-12-23T20:46:12.947Z",
-  "model": "gemini-3.5-flash-lite",
-  "feeds": 62,
-  "feedsFailed": [
-    "Morocco Times : HTTP 404",
-    "Al Maghrib Today : HTTP 403",
-    "Tanja News : Duplicate attribute: xmlns:media\nLine: 8\nColumn: 44\nChar: \""
-  ],
-  "itemsRead": 1549,
-  "candidates": 5,
-  "publishedFiles": 15,
-  "failed": 0,
-  "failures": []
+  "at": "2026-12-23T23:20:29.419Z",
+  "failed": 1,
+  "publishedFiles": 0,
+  "error": "échec Mort de Clint Eastwood : retour sur la carrière d'une légende du cinéma — Gemini HTTP 400 [gemini-3.5-flash-lite] : {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n        \"reason\": \"API_KEY_INVALID\",\n        \"domain\": \"googleapis.com\",\n        \""
 }
