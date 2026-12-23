@@ -1,6 +1,51 @@
 {
   "posts": [
     {
+      "slug": "article-5b806c-ar",
+      "title": "كينيا تعلن انتهاء أول تفشٍ لوباء إيبولا على أراضيها",
+      "excerpt": "أعلنت السلطات الكينية رسمياً انتهاء أول تفشٍ لوباء إيبولا في البلاد، والذي أسفر عن تسجيل حالتي وفاة.",
+      "content": "<p>أعلنت السلطات الكينية رسمياً، يوم الأربعاء، انتهاء أول تفشٍ على الإطلاق لوباء إيبولا يتم تسجيله على الأراضي الكينية. وتأتي هذه الخطوة بعد مرور 42 يوماً على خروج آخر مريض تم رصد إصابته من المستشفى.</p>\n<h2>حصيلة اقتصرت على حالتي وفاة</h2>\n<p>أسفرت موجة الوباء الأولى هذه التي ضربت كينيا عن تسجيل حالتي وفاة في الدولة الواقعة في شرق إفريقيا. وقد تجاوزت البلاد هذه الأزمة الصحية الحرجة قبل أن تعلن رسمياً عن زوال خطر العدوى.</p>\n<p>إن فترة الـ 42 يوماً التي تم انتظارها قبل الإعلان الرسمي تتوافق مع التوصيات الصحية الدولية، مما يسمح باستبعاد أي خطر فوري لعودة ظهور المرض على الأراضي الكينية بشكل قاطع.</p>",
+      "category": "ÉCONOMIE",
+      "lang": "ar",
+      "author": "Rédaction",
+      "date": "2026-12-23T21:44:19.000Z",
+      "readingTime": "2 MIN",
+      "image": "https://s.france24.com/media/display/8aede0a4-ff19-11f1-af05-b345180e84f4/w:1024/p:16x9/capture-2f314f74-1.png",
+      "imageCaption": "",
+      "sourceUrl": "https://www.france24.com/fr/%C3%A9missions/journal-de-l-afrique/20261223-le-kenya-d%C3%A9clare-la-fin-de-la-premi%C3%A8re-%C3%A9pid%C3%A9mie-d-ebola-sur-son-sol",
+      "sourceTitle": "Sérine BEY"
+    },
+    {
+      "slug": "kenya-declares-the-end-of-its-first-ever-ebola-outbreak-5b806c-en",
+      "title": "Kenya declares the end of its first ever Ebola outbreak",
+      "excerpt": "Kenyan authorities have officially declared the end of the country's first Ebola outbreak, which resulted in two deaths.",
+      "content": "<p>Kenyan authorities officially declared on Wednesday the end of the very first Ebola outbreak ever recorded in the country. This announcement comes 42 days after the discharge of the last recorded patient from the hospital.</p>\n<h2>A death toll limited to two fatalities</h2>\n<p>This initial wave of the Ebola epidemic affecting Kenya resulted in a total of two deaths. The East African country has thus weathered this critical health episode before officially declaring the end of the transmission.</p>\n<p>The 42-day waiting period observed prior to this announcement aligns with international health guidelines, making it possible to definitively rule out any immediate risk of resurgence of the disease on Kenyan soil.</p>",
+      "category": "ÉCONOMIE",
+      "lang": "en",
+      "author": "Rédaction",
+      "date": "2026-12-23T21:44:19.000Z",
+      "readingTime": "2 MIN",
+      "image": "https://s.france24.com/media/display/8aede0a4-ff19-11f1-af05-b345180e84f4/w:1024/p:16x9/capture-2f314f74-1.png",
+      "imageCaption": "",
+      "sourceUrl": "https://www.france24.com/fr/%C3%A9missions/journal-de-l-afrique/20261223-le-kenya-d%C3%A9clare-la-fin-de-la-premi%C3%A8re-%C3%A9pid%C3%A9mie-d-ebola-sur-son-sol",
+      "sourceTitle": "Sérine BEY"
+    },
+    {
+      "slug": "le-kenya-annonce-la-fin-de-sa-toute-premiere-epidemie-d-5b806c-fr",
+      "title": "Le Kenya annonce la fin de sa toute première épidémie d'Ebola",
+      "excerpt": "Les autorités kényanes ont officialisé la fin de la première épidémie d'Ebola dans le pays, après un bilan de deux décès.",
+      "content": "<p>Les autorités kényanes ont officiellement déclaré, mercredi, la fin de la toute première épidémie d'Ebola enregistrée sur le territoire national. Cette annonce intervient 42 jours après la sortie de l'hôpital du dernier patient recensé.</p>\n<h2>Un bilan limité à deux décès</h2>\n<p>Cette première vague épidémique d'Ebola touchant le Kenya s'est soldée par un bilan de deux morts. Le pays d'Afrique de l'Est a ainsi traversé cet épisode sanitaire critique avant de pouvoir déclarer la fin officielle de la transmission.</p>\n<p>Le délai de 42 jours observé avant cette annonce correspond aux recommandations sanitaires internationales, permettant d'écarter définitivement tout risque de recrudescence immédiate de la maladie sur le sol kényan.</p>",
+      "category": "ÉCONOMIE",
+      "lang": "fr",
+      "author": "Rédaction",
+      "date": "2026-12-23T21:44:19.000Z",
+      "readingTime": "2 MIN",
+      "image": "https://s.france24.com/media/display/8aede0a4-ff19-11f1-af05-b345180e84f4/w:1024/p:16x9/capture-2f314f74-1.png",
+      "imageCaption": "",
+      "sourceUrl": "https://www.france24.com/fr/%C3%A9missions/journal-de-l-afrique/20261223-le-kenya-d%C3%A9clare-la-fin-de-la-premi%C3%A8re-%C3%A9pid%C3%A9mie-d-ebola-sur-son-sol",
+      "sourceTitle": "Sérine BEY"
+    },
+    {
       "slug": "200-2-d7e586-ar",
       "title": "حجز 200 كيلوغرام من الكيف و2 كيلوغرام من الشيرا بأولاد تايمة",
       "excerpt": "تمكنت عناصر الدرك الملكي بأولاد تايمة من حجز 200 كيلوغرام من الكيف و2 كيلوغرام من الشيرا وتوقيف شخص بمنطقة واد سوس.",
