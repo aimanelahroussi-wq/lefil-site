@@ -247,27 +247,23 @@
   }
   function resetTimer() { clearInterval(sliderState.timer); startTimer(); }
 
-  /* ---------- text-only row ---------- */
   function textCardHTML(p) {
     var lang = (p.lang || 'fr').toLowerCase();
     return '' +
-      '<article class="text-card">' +
-        '<div class="text-card-body">' +
-          '<div class="text-card-meta">' +
-            '<span class="tag">' + esc(p.category || '') + '</span>' +
-            '<span class="tag">' + esc(LANG_LABEL[lang] || lang.toUpperCase()) + '</span>' +
-          '</div>' +
-          '<h3><a href="' + postUrl(p) + '">' + esc(p.title) + '</a></h3>' +
-          '<p>' + esc(p.excerpt || '') + '</p>' +
-          '<div class="text-card-footer">' + esc(formatDate(p.date)) + ' · ' + esc(p.readingTime || '') + '</div>' +
+      '<article class="text-item">' +
+        '<div class="text-item-meta">' +
+          '<span class="tag">' + esc(p.category || '') + '</span>' +
+          '<span class="tag">' + esc(LANG_LABEL[lang] || lang.toUpperCase()) + '</span>' +
         '</div>' +
+        '<h4><a href="' + postUrl(p) + '">' + esc(p.title) + '</a></h4>' +
+        '<div class="text-item-footer">' + esc(formatDate(p.date)) + ' · ' + esc(p.readingTime || '') + '</div>' +
       '</article>';
   }
 
-  function renderTextRow(posts) {
-    var section = document.getElementById('textRowSection');
-    var grid = document.getElementById('textGrid');
-    if (!section || !grid) return;
+  function renderTextSidebar(posts) {
+    var section = document.getElementById('textSidebar');
+    var list = document.getElementById('textList');
+    if (!section || !list) return;
 
     var textPosts = posts.filter(function (p) { return !p.image; });
     if (!textPosts.length) {
@@ -275,7 +271,7 @@
       return;
     }
     section.hidden = false;
-    grid.innerHTML = textPosts.map(textCardHTML).join('');
+    list.innerHTML = textPosts.map(textCardHTML).join('');
   }
 
   /* ---------- main grid (images only) ---------- */
@@ -309,8 +305,8 @@
     var grid = document.getElementById('postGrid');
     if (grid) renderCards(grid, imagePosts);
 
-    // Text-only row below grid
-    renderTextRow(filtered);
+    // Text-only sidebar: articles without images
+    renderTextSidebar(filtered);
   }
 
   /* ---------- page: category ---------- */
