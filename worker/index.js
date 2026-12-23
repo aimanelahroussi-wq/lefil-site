@@ -11,6 +11,7 @@
  * Variables optionnelles :
  *   GITHUB_REPO      défaut : aimanelahroussi-wq/lefil-site
  *   GEMINI_MODEL     défaut : gemini-3.5-flash-lite
+ *   GEMINI_VISION_MODEL défaut : gemini-2.5-flash-lite (filtre anti-logo/texte des images de secours)
  *   GROQ_MODEL       défaut : llama-3.3-70b-versatile
  */
 
@@ -24,6 +25,7 @@ const MAX_AGE_HOURS = 24;          // âge max d'un article source
 const FEED_BATCH = 4;              // flux traités par invocation (rotation automatique)
 const PUBLISH_MINUTE_MOD = 5;      // publie au plus 1 article toutes les 5 min (minutes UTC % 5 === 0)
 const MAX_POSTS_PER_RUN = 1;       // articles source traités par invocation
+const IMAGE_CANDIDATES_MAX = 4;    // max d'images candidates testées par l'IA (sans logo/texte)
 
 /* ================= texte ================= */
 function stripAccents(s) {
@@ -94,16 +96,198 @@ function extractArticleText(html) {
 }
 function extractPageImage(html) {
   const clean = String(html || '');
-  const og = clean.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i);
-  if (og) return decodeEntities(og[1]);
-  const tw = clean.match(/<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i);
-  if (tw) return decodeEntities(tw[1]);
+  const tags = clean.match(/<meta\b[^>]*>/gi) || [];
+  for (const tag of tags) {
+    const k = /(?:property|name|itemprop)\s*=\s*["']([^"']+)["']/i.exec(tag);
+    const v = /content\s*=\s*["']([^"']+)["']/i.exec(tag);
+    if (k && v && /^(og:image(?::url)?|twitter:image(?::src)?|image)$/i.test(k[1].trim())) {
+      return decodeEntities(v[1]).trim();
+    }
+  }
   const im = clean.match(/<img[^>]+src=["']([^"']+)["']/i);
   if (im) return decodeEntities(im[1]);
   return '';
 }
 function isValidImage(u) {
   return /^https?:\/\//i.test(u) && !/\.svg(\?|$)/i.test(u) && !/1x1|pixel|tracker|favicon|logo\./i.test(u);
+}
+function resolveImageUrl(rel, base) {
+  try {
+    const x = new URL(decodeEntities(String(rel || '')).trim(), base || undefined);
+    if (x.protocol !== 'http:' && x.protocol !== 'https:') return '';
+    return x.href;
+  } catch (e) { return ''; }
+}
+
+/* ================= images de secours (sans logo ni texte) ================= */
+async function downloadImage(url) {
+  if (!isValidImage(url)) return null;
+  try {
+    const res = await fetch(url, {
+      redirect: 'follow',
+      signal: AbortSignal.timeout(15000),
+      headers: { 'User-Agent': UA, 'Accept': 'image/avif,image/webp,image/png,image/jpeg,*/*;q=0.5' }
+    });
+    if (!res.ok) return null;
+    let mime = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (mime === 'image/jpg') mime = 'image/jpeg';
+    if (!/^image\/(jpeg|png|webp)$/.test(mime)) return null;
+    const len = parseInt(res.headers.get('content-length') || '0', 10);
+    if (len > 4 * 1024 * 1024) return null;
+    const bytes = await res.arrayBuffer();
+    if (bytes.byteLength < 3000 || bytes.byteLength > 4 * 1024 * 1024) return null;
+    return { mime, bytes };
+  } catch (e) { return null; }
+}
+function bytesToBase64(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+function visionModels(env) {
+  const list = [];
+  const pref = env.GEMINI_VISION_MODEL || 'gemini-2.5-flash-lite';
+  list.push(pref);
+  for (const m of ['gemini-2.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-flash-latest']) {
+    if (!list.includes(m)) list.push(m);
+  }
+  return list.slice(0, 3);
+}
+async function isImageClean(env, img) {
+  try {
+    const prompt = 'You moderate images for a news website. Inspect the image carefully. Does it contain ANY visible text (letters, numbers), a logo, a watermark, a caption, a banner, a TV/graphic overlay, or is it a screenshot? Answer strictly YES or NO.';
+    const body = {
+      contents: [{ role: 'user', parts: [
+        { inlineData: { mimeType: img.mime, data: bytesToBase64(img.bytes) } },
+        { text: prompt }
+      ] }],
+      generationConfig: { temperature: 0, maxOutputTokens: 16 }
+    };
+    for (const model of visionModels(env)) {
+      let res;
+      try {
+        res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(45000)
+        });
+      } catch (e) { continue; }
+      if (!res.ok) continue;
+      let j;
+      try { j = await res.json(); } catch (e) { continue; }
+      const cand = j && j.candidates && j.candidates[0];
+      const text = cand && cand.content && Array.isArray(cand.content.parts)
+        ? cand.content.parts.filter((p) => p && !p.thought).map((p) => p.text || '').join('')
+        : '';
+      if (/^\s*(no|non)\b/i.test(text.trim())) return true;
+      if (/^\s*(yes|oui)\b/i.test(text.trim())) return false;
+    }
+  } catch (e) { /* en cas de doute : image refusée */ }
+  return false;
+}
+function decodeBingLink(raw) {
+  const s = decodeEntities(String(raw || '')).trim();
+  try {
+    const u = new URL(s);
+    if (/(^|\.)bing\.com$/i.test(u.hostname)) {
+      const real = u.searchParams.get('url');
+      if (real) return real;
+    }
+  } catch (e) {}
+  return s;
+}
+async function bingNewsCandidates(title) {
+  const out = { pages: [], images: [] };
+  try {
+    const res = await fetch('https://www.bing.com/news/search?q=' + encodeURIComponent(String(title || '').slice(0, 140)) + '&format=RSS&setmkt=en-US&setlang=en', {
+      headers: { 'User-Agent': UA, 'Accept-Language': 'en-US,en;q=0.8' },
+      signal: AbortSignal.timeout(12000)
+    });
+    if (!res.ok) return out;
+    const xml = await res.text();
+    for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)) {
+      const block = m[1];
+      const link = decodeBingLink(getTag(block, ['link']));
+      if (/^https?:\/\//i.test(link) && !out.pages.includes(link)) out.pages.push(link);
+      const bi = decodeEntities(getTag(block, ['News:Image', 'image'])).trim();
+      const abs = bi ? resolveImageUrl(bi.replace(/^http:\/\//i, 'https://'), 'https://www.bing.com/') : '';
+      if (abs && !out.images.includes(abs)) out.images.push(abs);
+      if (out.pages.length >= 3 && out.images.length >= 2) break;
+    }
+  } catch (e) { /* pas de résultats */ }
+  return { pages: out.pages.slice(0, 3), images: out.images.slice(0, 2) };
+}
+async function wikipediaImage(title) {
+  const q = String(title || '').replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+  if (!q) return '';
+  try {
+    const params = new URLSearchParams({
+      action: 'query', generator: 'search', gsrsearch: q, gsrlimit: '2',
+      prop: 'pageimages', piprop: 'thumbnail|original', pithumbsize: '1200',
+      format: 'json', origin: '*'
+    });
+    const res = await fetch('https://en.wikipedia.org/w/api.php?' + params.toString(), {
+      headers: { 'User-Agent': UA, 'Accept': 'application/json' },
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!res.ok) return '';
+    const j = await res.json();
+    const pages = j && j.query && j.query.pages ? Object.values(j.query.pages) : [];
+    pages.sort((a, b) => (a.index || 99) - (b.index || 99));
+    for (const p of pages) {
+      const u = (p.thumbnail && p.thumbnail.source) || (p.original && p.original.source) || '';
+      if (u && isValidImage(u) && !/\.svg(\?|$)/i.test(u)) return u;
+    }
+  } catch (e) { /* rien */ }
+  return '';
+}
+async function findFallbackImage(env, it, stories) {
+  const en = stories.find((s) => s.lang === 'en') || stories[0];
+  const fr = stories.find((s) => s.lang === 'fr') || en;
+  const candidates = [];
+  const add = (u) => {
+    const abs = resolveImageUrl(u, it.link || '');
+    if (abs && isValidImage(abs) && !candidates.some((c) => c === abs)) candidates.push(abs);
+  };
+
+  // 1) même sujet couvert par d'autres sites (Bing News)
+  const title = (en && en.title) || it.title;
+  const b = await bingNewsCandidates(title);
+  if (b.pages.length) {
+    const found = await Promise.all(b.pages.map(async (pageUrl) => {
+      try {
+        const res = await fetch(pageUrl, {
+          redirect: 'follow',
+          signal: AbortSignal.timeout(12000),
+          headers: { 'User-Agent': UA, 'Accept': 'text/html,application/xhtml+xml', 'Accept-Language': 'en-US,en;q=0.8,fr;q=0.7' }
+        });
+        if (!res.ok) return '';
+        const html = (await res.text()).slice(0, 300000);
+        return resolveImageUrl(extractPageImage(html), pageUrl);
+      } catch (e) { return ''; }
+    }));
+    for (const u of found) if (u) add(u);
+  }
+  for (const u of b.images) add(u);
+
+  // 2) Wikipédia (sujets, personnes, lieux, événements)
+  const wiki = await wikipediaImage(title);
+  if (wiki) add(wiki);
+
+  let tested = 0;
+  for (const url of candidates) {
+    if (tested >= IMAGE_CANDIDATES_MAX) break;
+    tested++;
+    const img = await downloadImage(url);
+    if (!img) continue;
+    if (await isImageClean(env, img)) return url;
+  }
+  return '';
 }
 function sanitizeHtml(html) {
   let out = String(html || '').trim();
@@ -655,7 +839,11 @@ async function runAutomation(env, opts = {}) {
 
   const publish = async (it) => {
     await enrichItem(it);
-    const { byLang, model } = await generateStories(env, it);
+    const { byLang, model, stories } = await generateStories(env, it);
+    if (!it.pageImage && !it.image) {
+      const fallback = await findFallbackImage(env, it, stories);
+      if (fallback) it.pageImage = fallback;
+    }
     const files = {};
     const slugs = [];
     for (const lang of LANGS) {
@@ -719,13 +907,14 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/__debug') {
       const info = {
-        version: 'debug-1',
+        version: 'debug-2',
         at: new Date().toISOString(),
         hasGeminiKey: !!(env && env.GEMINI_API_KEY),
         hasGroqKey: !!(env && env.GROQ_API_KEY),
         hasGithubToken: !!(env && env.GITHUB_TOKEN),
         hasCronKey: !!(env && env.CRON_KEY),
-        publishMinuteMod: PUBLISH_MINUTE_MOD
+        publishMinuteMod: PUBLISH_MINUTE_MOD,
+        imageFallback: 'bing+wikipedia+vision'
       };
       return new Response(JSON.stringify(info, null, 2), {
         headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
@@ -765,4 +954,4 @@ export default {
 };
 
 /* exports pour tests locaux */
-export { parseRssItems, parseRssItem, parseStories, cleanStory, classifyCategory, sanitizeHtml, slugify, decodeEntities, stripHtml, wordCount, buildPost };
+export { parseRssItems, parseRssItem, parseStories, cleanStory, classifyCategory, sanitizeHtml, slugify, decodeEntities, stripHtml, wordCount, buildPost, extractPageImage, extractArticleText, bingNewsCandidates, wikipediaImage, downloadImage, resolveImageUrl, decodeBingLink };
