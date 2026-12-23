@@ -698,8 +698,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/__cron') {
-      if (!env || !env.CRON_KEY || url.searchParams.get('key') !== env.CRON_KEY) {
-        return new Response('403', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+      if (!env || !env.CRON_KEY) {
+        return new Response('403 — CRON_KEY manquant : ajoute le secret CRON_KEY dans Cloudflare puis clique Deploy.', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+      }
+      if (url.searchParams.get('key') !== env.CRON_KEY) {
+        return new Response('403 — clé incorrecte : le paramètre ?key= ne correspond pas au secret CRON_KEY.', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8' } });
       }
       try {
         const result = await runAutomation(env, { force: true });
