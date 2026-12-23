@@ -717,6 +717,20 @@ async function reportFailure(env, label, e) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/__debug') {
+      const info = {
+        version: 'debug-1',
+        at: new Date().toISOString(),
+        hasGeminiKey: !!(env && env.GEMINI_API_KEY),
+        hasGroqKey: !!(env && env.GROQ_API_KEY),
+        hasGithubToken: !!(env && env.GITHUB_TOKEN),
+        hasCronKey: !!(env && env.CRON_KEY),
+        publishMinuteMod: PUBLISH_MINUTE_MOD
+      };
+      return new Response(JSON.stringify(info, null, 2), {
+        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
+      });
+    }
     if (url.pathname === '/__cron') {
       if (!env || !env.CRON_KEY) {
         return new Response('403 — CRON_KEY manquant : ajoute le secret CRON_KEY dans Cloudflare puis clique Deploy.', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8' } });
