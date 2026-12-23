@@ -1,22 +1,17 @@
 {
-  "at": "2026-12-23T15:47:37.239Z",
+  "at": "2026-12-23T15:59:39.429Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 50,
   "feedsFailed": [],
-  "itemsRead": 1310,
-  "candidates": 2,
-  "publishedFiles": 0,
-  "failed": 2,
+  "itemsRead": 1311,
+  "candidates": 10,
+  "publishedFiles": 27,
+  "failed": 1,
   "failures": [
     {
-      "feed": "Sport.fr",
-      "title": "Lewandowski, la solution miracle pour Manchester United ?",
-      "error": "Unexpected token ',', ...\"الآن.</p>\",\"category\"... is not valid JSON"
-    },
-    {
-      "feed": "BBC Arabic",
-      "title": "الحكومة اللبنانية توجّه بالتعامل بحزم أكبر مع \"مثيري الشغب\" عقب قطع طرقات في بيروت",
-      "error": "Unexpected token ',', ...\"يفيل.</p>\",\"category\"... is not valid JSON"
+      "feed": "The Guardian World",
+      "title": "Santiago governor says Anglo American should lose mining licence over toxic chemical spill",
+      "error": "Cannot convert object to primitive value"
     }
   ]
 }
