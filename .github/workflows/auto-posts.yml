@@ -2,9 +2,9 @@ name: Auto posts
 
 on:
   schedule:
-    # toutes les 15 minutes (UTC). Repo public = minutes Actions illimitées.
+    # toutes les 5 minutes (UTC). Repo public = minutes Actions illimitées.
     # Repo privé : passez à '*/30 * * * *' pour rester dans les 2 000 min/mois offertes.
-    - cron: '*/15 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
     inputs:
       max:
