@@ -288,6 +288,14 @@ header {
   padding-top: 4px;
   color: var(--accent);
 }
+html[lang="ar"] .article-body p:first-of-type::first-letter {
+  font-family: var(--font-arabic);
+  float: none;
+  font-size: inherit;
+  line-height: inherit;
+  padding: 0;
+  color: inherit;
+}
 .article-body h2 { font-size: clamp(24px, 3.4vw, 36px); line-height: 1.05; margin: 40px 0 16px; }
 .article-body h3 { font-size: clamp(20px, 3vw, 28px); margin: 32px 0 12px; }
 .article-body blockquote {
