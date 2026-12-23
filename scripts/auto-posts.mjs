@@ -21,8 +21,9 @@ const SEEN_FILE = join(ROOT, 'data', 'seen.json');
 const FEEDS_FILE = join(ROOT, 'feeds.json');
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-let GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-let geminiModelResolved = false;
+let GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+let geminiModelsCache = null;
+const triedModels = new Set();
 const GEMINI_API_BASE = process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com/v1beta';
 const MAX_PER_RUN = Math.max(1, parseInt(process.env.MAX_PER_RUN || '2', 10) || 2);
 const MAX_PER_FEED = Math.max(1, parseInt(process.env.MAX_PER_FEED || '1', 10) || 1);
@@ -205,25 +206,32 @@ function buildUserPrompt(it) {
     + 'Contenu source :\n' + text;
 }
 
-/* Si le modèle configuré n'existe pas (404), on liste les modèles de la clé et on prend un modèle Flash dispo. */
-async function listGeminiModels() {
+/* Liste les modèles réellement utilisables avec cette clé (cache en mémoire). */
+async function getGeminiModels() {
+  if (geminiModelsCache) return geminiModelsCache;
   const base = GEMINI_API_BASE.replace(/\/$/, '');
   const res = await fetch(base + '/models?key=' + encodeURIComponent(GEMINI_API_KEY), { signal: AbortSignal.timeout(30000) });
   if (!res.ok) throw new Error('ListModels HTTP ' + res.status + ' : ' + (await res.text()).slice(0, 300));
   const j = await res.json();
-  const all = (j.models || [])
+  geminiModelsCache = (j.models || [])
     .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
     .map((m) => String(m.name || '').replace(/^models\//, ''))
     .filter(Boolean);
+  return geminiModelsCache;
+}
+
+/* Choisit le prochain modèle à essayer, jamais deux fois le même. */
+async function nextGeminiModel() {
+  const all = await getGeminiModels();
   const prefs = [
-    GEMINI_MODEL,
-    'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite',
-    'gemini-2.0-flash-lite', 'gemini-pro-latest', 'gemini-1.5-flash'
+    'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-3-flash',
+    'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-pro-latest'
   ];
-  for (const p of prefs) if (all.includes(p)) return p;
-  const flash = all.find((m) => /flash/i.test(m) && !/thinking|image|tts|audio|embed|live/i.test(m)) || all[0];
-  if (!flash) throw new Error('Aucun modèle Gemini generateContent disponible (modèles vus : ' + all.join(', ').slice(0, 300) + ')');
-  return flash;
+  const ordered = [];
+  for (const p of prefs) if (all.includes(p) && !triedModels.has(p)) ordered.push(p);
+  for (const m of all) if (!triedModels.has(m) && /flash/i.test(m) && !/thinking|image|tts|audio|embed|live|vision|robotics/i.test(m)) ordered.push(m);
+  for (const m of all) if (!triedModels.has(m)) ordered.push(m);
+  return ordered[0] || null;
 }
 
 async function callGemini(it) {
@@ -232,10 +240,29 @@ async function callGemini(it) {
     contents: [{ role: 'user', parts: [{ text: buildUserPrompt(it) }] }],
     generationConfig: { responseMimeType: 'application/json', temperature: 0.4, maxOutputTokens: 4096 }
   };
-  return callGeminiWithModel(it, body, 3);
+  let lastErr = null;
+  for (let switchCount = 0; switchCount < 5; switchCount++) {
+    triedModels.add(GEMINI_MODEL);
+    try {
+      return await callGeminiWithModel(body, 3);
+    } catch (e) {
+      lastErr = e;
+      if (!e.modelMissing) throw e;
+      let picked = null;
+      try {
+        picked = await nextGeminiModel();
+      } catch (le) {
+        throw new Error(e.message + ' | puis échec liste des modèles : ' + le.message);
+      }
+      if (!picked) break;
+      console.warn('  modèle ' + GEMINI_MODEL + ' indisponible → bascule sur ' + picked);
+      GEMINI_MODEL = picked;
+    }
+  }
+  throw lastErr;
 }
 
-async function callGeminiWithModel(it, body, maxAttempts) {
+async function callGeminiWithModel(body, maxAttempts) {
   const base = GEMINI_API_BASE.replace(/\/$/, '');
   const url = base + '/models/' + encodeURIComponent(GEMINI_MODEL) + ':generateContent?key=' + encodeURIComponent(GEMINI_API_KEY);
   let lastErr = null;
@@ -266,17 +293,8 @@ async function callGeminiWithModel(it, body, maxAttempts) {
     }
     const errText = (await res.text()).slice(0, 400);
     lastErr = new Error('Gemini HTTP ' + res.status + ' [' + GEMINI_MODEL + '] : ' + errText);
-    // modèle inconnu ou retiré → on cherche un modèle dispo une seule fois
-    if (res.status === 404 && !geminiModelResolved) {
-      geminiModelResolved = true;
-      const old = GEMINI_MODEL;
-      const picked = await listGeminiModels();
-      if (picked && picked !== old) {
-        console.warn('  modèle ' + old + ' indisponible → bascule sur ' + picked);
-        GEMINI_MODEL = picked;
-        return callGeminiWithModel(it, body, maxAttempts - attempt);
-      }
-    }
+    // modèle inconnu ou retiré → on passe au modèle suivant
+    if (res.status === 404) { lastErr.modelMissing = true; throw lastErr; }
     if (res.status === 429 || res.status >= 500) continue;
     throw lastErr;
   }
