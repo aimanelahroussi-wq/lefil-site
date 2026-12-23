@@ -22,7 +22,7 @@ const CATEGORIES = ['CULTURE', 'SPORT', 'ÉCONOMIE'];
 
 const MAX_AGE_HOURS = 24;          // âge max d'un article source
 const FEED_BATCH = 4;              // flux traités par invocation (rotation automatique)
-const PUBLISH_MINUTE_MOD = 20;     // publie au plus 1 article toutes les 20 min (minutes UTC % 20 === 0)
+const PUBLISH_MINUTE_MOD = 5;      // publie au plus 1 article toutes les 5 min (minutes UTC % 5 === 0)
 const MAX_POSTS_PER_RUN = 1;       // articles source traités par invocation
 
 /* ================= texte ================= */
