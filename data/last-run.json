@@ -1,22 +1,22 @@
 {
-  "at": "2026-12-23T15:36:03.611Z",
+  "at": "2026-12-23T15:39:27.756Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 50,
   "feedsFailed": [],
-  "itemsRead": 1314,
+  "itemsRead": 1311,
   "candidates": 2,
   "publishedFiles": 0,
   "failed": 2,
   "failures": [
     {
-      "feed": "franceinfo Culture",
-      "title": "\"Une Famille de Singapour\" : Anthony Chen clôt sa trilogie sociologique avec un tableau en clair-obscur dans un archipel",
-      "error": "Unexpected token ',', ...\"اهقة.</p>\",\"category\"... is not valid JSON"
+      "feed": "RFI EN",
+      "title": "Kenya declared Ebola-free after 42 days without a new case",
+      "error": "Unexpected token ',', ...\"ابات.</p>\",\"category\"... is not valid JSON"
     },
     {
-      "feed": "Sport.fr",
-      "title": "Mercato : Luis Enrique annonce la couleur pour le PSG cet hiver",
-      "error": "Unexpected token ',', ...\"نوسا.</p>\",\"category\"... is not valid JSON"
+      "feed": "Numerama",
+      "title": "« Disponible aujourd’hui » : l’iPhone Duo est en stock partout en France, la demande a-t-elle faibli ?",
+      "error": "Gemini HTTP 503 [gemini-3.5-flash-lite] : {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
     }
   ]
 }
