@@ -1,24 +1,22 @@
 {
-  "at": "2026-12-23T15:31:39.386Z",
+  "at": "2026-12-23T15:36:03.611Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 50,
-  "feedsFailed": [
-    "France 24 Sport : HTTP 403"
-  ],
-  "itemsRead": 1283,
+  "feedsFailed": [],
+  "itemsRead": 1314,
   "candidates": 2,
   "publishedFiles": 0,
   "failed": 2,
   "failures": [
     {
-      "feed": "Sport.fr",
-      "title": "Mercato : Luis Enrique annonce la couleur pour le PSG cet hiver",
-      "error": "Unexpected token ',', ...\"r window.\",\"contentH\"... is not valid JSON"
+      "feed": "franceinfo Culture",
+      "title": "\"Une Famille de Singapour\" : Anthony Chen clôt sa trilogie sociologique avec un tableau en clair-obscur dans un archipel",
+      "error": "Unexpected token ',', ...\"اهقة.</p>\",\"category\"... is not valid JSON"
     },
     {
-      "feed": "Le Figaro",
-      "title": "EN DIRECT - Présidentielle 2027 : François Bayrou, Henri Guaino, Xavier Bertrand… «Ces droites de gauche», tance David L",
-      "error": "Gemini HTTP 503 [gemini-3.5-flash-lite] : {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+      "feed": "Sport.fr",
+      "title": "Mercato : Luis Enrique annonce la couleur pour le PSG cet hiver",
+      "error": "Unexpected token ',', ...\"نوسا.</p>\",\"category\"... is not valid JSON"
     }
   ]
 }
