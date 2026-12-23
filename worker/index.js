@@ -905,6 +905,20 @@ async function reportFailure(env, label, e) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/__imgtest') {
+      const tests = [
+        ['clean-test', 'https://images.pexels.com/photos/417074/pexels-photo-417074.jpeg?auto=compress&cs=tinysrgb&w=800'],
+        ['text-test', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Ebola_outbreaks_map_1976-2025.png/1280px-Ebola_outbreaks_map_1976-2025.png']
+      ];
+      const results = {};
+      for (const [name, u] of tests) {
+        const img = await downloadImage(u);
+        results[name] = img ? { mime: img.mime, bytes: img.bytes.byteLength, clean: await isImageClean(env, img) } : 'download failed';
+      }
+      return new Response(JSON.stringify(results, null, 2), {
+        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
+      });
+    }
     if (url.pathname === '/__debug') {
       const info = {
         version: 'debug-2',
