@@ -352,17 +352,14 @@
 
     if (countEl) countEl.textContent = filtered.length + ' ARTICLE' + (filtered.length > 1 ? 'S' : '');
 
-    // Separate image vs text-only articles
-    const imagePosts = filtered.filter(function (p) { return !!p.image; });
-    const textPosts = filtered.filter(function (p) { return !p.image; });
-
-    if (featuredEl && imagePosts.length) {
-      featuredEl.innerHTML = featuredHTML(imagePosts[0]);
+    // Show all articles (with and without images) in the grid
+    if (featuredEl && filtered.length) {
+      featuredEl.innerHTML = featuredHTML(filtered[0]);
       featuredEl.hidden = false;
-      renderCards(grid, imagePosts.slice(1));
+      renderCards(grid, filtered.slice(1));
     } else {
       featuredEl.hidden = true;
-      renderCards(grid, imagePosts);
+      renderCards(grid, filtered);
     }
   }
 
