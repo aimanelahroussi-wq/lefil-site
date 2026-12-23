@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — LE FIL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;800;900&family=Space+Mono:wght@400;700&family=Tajawal:wght@400;700&family=Noto+Sans+Arabic:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+  <div class="admin-wrap">
+    <header class="admin-header">
+      <a href="index.html" class="admin-logo">LE FIL</a>
+      <span class="admin-divider">|</span>
+      <a href="#" class="admin-logout" id="adminLogout">Déconnexion</a>
+    </header>
+
+    <section class="admin-login" id="adminLogin">
+      <h1>Connexion admin</h1>
+      <p class="admin-hint">Entrez votre token GitHub (fine-grained, repo:write sur lefil-site). Il n'est pas stocké côté serveur.</p>
+      <input type="password" id="adminToken" placeholder="github_pat_...">
+      <button class="btn btn-primary" id="adminLoginBtn">Se connecter</button>
+    </section>
+
+    <section class="admin-app" id="adminApp" hidden>
+      <div class="admin-toolbar">
+        <h2>Articles</h2>
+        <div>
+          <button class="btn btn-secondary" id="adminRefresh">Rafraîchir</button>
+          <button class="btn btn-primary" id="adminNew">+ Nouvel article</button>
+        </div>
+      </div>
+
+      <div id="adminStatus"></div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Titre</th>
+              <th>Catégorie</th>
+              <th>Langue</th>
+              <th>Date</th>
+              <th>Image</th>
+              <th>Slug</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminPostsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="admin-editor" id="adminEditor" hidden>
+        <button class="btn btn-secondary" id="adminBack">← Retour à la liste</button>
+        <h3 id="editorTitle">Nouvel article</h3>
+        <form id="editorForm">
+          <div class="editor-row">
+            <label>Slug</label>
+            <input type="text" id="editorSlug" required>
+          </div>
+          <div class="editor-row">
+            <label>Titre</label>
+            <input type="text" id="editorTitle" required>
+          </div>
+          <div class="editor-row">
+            <label>Extrait</label>
+            <input type="text" id="editorExcerpt">
+          </div>
+          <div class="editor-row">
+            <label>Contenu HTML</label>
+            <textarea id="editorContent" rows="12"></textarea>
+          </div>
+          <div class="editor-row editor-half">
+            <label>Catégorie</label>
+            <select id="editorCategory">
+              <option value="CULTURE">CULTURE</option>
+              <option value="SPORT">SPORT</option>
+              <option value="ÉCONOMIE">ÉCONOMIE</option>
+            </select>
+          </div>
+          <div class="editor-row editor-half">
+            <label>Langue</label>
+            <select id="editorLang">
+              <option value="fr">FR</option>
+              <option value="en">EN</option>
+              <option value="ar">AR</option>
+            </select>
+          </div>
+          <div class="editor-row">
+            <label>Image URL</label>
+            <input type="url" id="editorImage">
+          </div>
+          <div class="editor-row">
+            <label>Source URL</label>
+            <input type="url" id="editorSourceUrl">
+          </div>
+          <div class="editor-row editor-half">
+            <label>Date (ISO)</label>
+            <input type="text" id="editorDate">
+          </div>
+          <div class="editor-row editor-half">
+            <label>Reading time</label>
+            <input type="text" id="editorReadingTime" placeholder="3 MIN">
+          </div>
+          <div class="editor-actions">
+            <button type="button" class="btn btn-danger" id="editorDelete" style="display:none">Supprimer</button>
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+          </div>
+          <input type="hidden" id="editorOriginalSlug">
+        </form>
+      </div>
+    </section>
+  </div>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>
