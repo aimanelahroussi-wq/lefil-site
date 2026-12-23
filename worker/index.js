@@ -4,11 +4,14 @@
  *  - cron (scheduled) : flux RSS -> Gemini FR/EN/AR -> commit GitHub (data/posts/*.json)
  *
  * Secrets à définir dans Cloudflare → Worker lefil-site → Settings → Variables and Secrets :
- *   GEMINI_API_KEY   (obligatoire)
+ *   GROQ_API_KEY     (optionnel) clé Groq — si présente, Groq est utilisé à la place de Gemini
+ *   GEMINI_API_KEY   (optionnel) clé Gemini — utilisée si GROQ_API_KEY est absente
  *   GITHUB_TOKEN     (obligatoire) fine-grained PAT sur aimanelahroussi-wq/lefil-site, Contents: Read and write
+ *   CRON_KEY         (optionnel) mot de passe pour déclencher à la main : /__cron?key=CRON_KEY
  * Variables optionnelles :
  *   GITHUB_REPO      défaut : aimanelahroussi-wq/lefil-site
  *   GEMINI_MODEL     défaut : gemini-3.5-flash-lite
+ *   GROQ_MODEL       défaut : llama-3.3-70b-versatile
  */
 
 const DEFAULT_REPO = 'aimanelahroussi-wq/lefil-site';
@@ -289,6 +292,58 @@ async function callGemini(env, it, extra) {
   throw lastErr || new Error('Gemini indisponible');
 }
 
+async function callGroq(env, it, extra) {
+  const models = [];
+  const pref = env.GROQ_MODEL || 'llama-3.3-70b-versatile';
+  models.push(pref);
+  for (const m of ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'llama-3.1-8b-instant']) {
+    if (!models.includes(m)) models.push(m);
+  }
+  const body = {
+    model: models[0],
+    messages: [
+      { role: 'system', content: SYSTEM_PROMPT },
+      { role: 'user', content: buildUserPrompt(it, extra) }
+    ],
+    temperature: 0.4,
+    max_tokens: 6000
+  };
+  let lastErr = null;
+  for (const model of models.slice(0, 3)) {
+    body.model = model;
+    let res;
+    try {
+      res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + env.GROQ_API_KEY },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(120000)
+      });
+    } catch (e) {
+      lastErr = e;
+      continue;
+    }
+    if (res.ok) {
+      const j = await res.json();
+      const choice = j && j.choices && j.choices[0];
+      const text = choice && choice.message ? String(choice.message.content || '') : '';
+      if (!text.trim()) throw new Error('réponse Groq vide');
+      if (choice.finish_reason === 'length') throw new Error('réponse Groq tronquée (length)');
+      return { text, model };
+    }
+    const errText = (await res.text()).slice(0, 300);
+    lastErr = new Error('Groq HTTP ' + res.status + ' [' + model + '] : ' + errText);
+    if (res.status === 404 || res.status === 429 || res.status === 503 || res.status >= 500) continue;
+    throw lastErr;
+  }
+  throw lastErr || new Error('Groq indisponible');
+}
+
+function callAI(env, it, extra) {
+  if (env.GROQ_API_KEY) return callGroq(env, it, extra);
+  return callGemini(env, it, extra);
+}
+
 /* ================= parsing des réponses ================= */
 function repairJson(s) {
   let out = '';
@@ -515,12 +570,12 @@ async function fetchFeeds(env) {
 async function generateStories(env, it) {
   const sourceLen = String(it.bodyText || '').length;
   const cleanAll = (text) => parseStories(text).map(cleanStory).filter(Boolean);
-  const first = await callGemini(env, it);
+  const first = await callAI(env, it);
   let model = first.model;
   let stories = cleanAll(first.text);
   const frSt = stories.find((s) => s.lang === 'fr') || stories[0];
   if (sourceLen >= 1500 && frSt && wordCount(frSt.content) < 320) {
-    const retry = await callGemini(env, it, 'IMPORTANT : ta réponse précédente était trop courte. Développe beaucoup plus à partir du contenu source, sans rien inventer. Respecte la longueur cible (450 à 600 mots par langue).');
+    const retry = await callAI(env, it, 'IMPORTANT : ta réponse précédente était trop courte. Développe beaucoup plus à partir du contenu source, sans rien inventer. Respecte la longueur cible (450 à 600 mots par langue).');
     const retryStories = cleanAll(retry.text);
     if (retryStories.length) { stories = retryStories; model = retry.model; }
   }
@@ -530,14 +585,19 @@ async function generateStories(env, it) {
   return { byLang, model, stories };
 }
 
-async function runAutomation(env) {
-  if (!env.GEMINI_API_KEY || !env.GITHUB_TOKEN) {
-    console.log('LE FIL cron: GEMINI_API_KEY ou GITHUB_TOKEN manquant dans les secrets du Worker');
-    return;
+async function runAutomation(env, opts = {}) {
+  const logs = [];
+  const log = (m) => { logs.push(m); console.log(m); };
+  const done = (summary) => ({ summary: summary || '', logs });
+  const hasAI = env.GROQ_API_KEY || env.GEMINI_API_KEY;
+  if (!hasAI || !env.GITHUB_TOKEN) {
+    log('LE FIL cron: clé IA (GROQ_API_KEY ou GEMINI_API_KEY) ou GITHUB_TOKEN manquante dans les secrets du Worker');
+    return done('secrets manquants');
   }
   const now = new Date();
   const feeds = await fetchFeeds(env);
-  if (!feeds.length) { console.log('LE FIL cron: feeds.json illisible'); return; }
+  if (!feeds.length) { log('LE FIL cron: feeds.json illisible'); return done('feeds illisible'); }
+  log('LE FIL cron: ' + feeds.length + ' flux, fournisseur IA = ' + (env.GROQ_API_KEY ? 'Groq' : 'Gemini'));
 
   // rotation déterministe des flux (pas d'état à stocker)
   const batches = Math.ceil(feeds.length / FEED_BATCH);
@@ -577,10 +637,10 @@ async function runAutomation(env) {
   }
   items.sort((a, b) => b.date.getTime() - a.date.getTime());
   const fresh = items.filter((it) => it.fresh);
-  if (!fresh.length) return;
+  if (!fresh.length) return done('aucun article frais dans ce lot de flux');
 
-  // n'appelle GitHub/Gemini que dans les fenêtres de publication
-  if (now.getUTCMinutes() % PUBLISH_MINUTE_MOD !== 0) return;
+  // n'appelle GitHub/IA que dans les fenêtres de publication (sauf déclenchement manuel forcé)
+  if (!opts.force && now.getUTCMinutes() % PUBLISH_MINUTE_MOD !== 0) return done('fenêtre de publication fermée');
 
   const paths = await getTreePaths(env);
   const selected = [];
@@ -591,7 +651,7 @@ async function runAutomation(env) {
     selected.push(it);
     if (selected.length >= MAX_POSTS_PER_RUN) break;
   }
-  if (!selected.length) return;
+  if (!selected.length) return done('aucun nouvel article à publier (tous déjà publiés)');
 
   const publish = async (it) => {
     await enrichItem(it);
@@ -619,20 +679,39 @@ async function runAutomation(env) {
     };
     files['data/last-run.json'] = JSON.stringify(report, null, 2) + '\n';
     const sha = await commitFiles(env, 'auto: nouveaux articles (' + new Date().toISOString().slice(0, 16) + 'Z)', files);
-    console.log('LE FIL cron: publié ' + slugs.join(' · ') + ' @ ' + sha);
+    log('LE FIL cron: publié ' + slugs.join(' · ') + ' @ ' + sha);
   };
 
+  let publishedItems = 0;
   for (const it of selected) {
     try {
       await publish(it);
+      publishedItems++;
     } catch (e) {
-      console.error('LE FIL cron: échec ' + it.title + ' — ' + (e && e.stack ? e.stack : e));
+      log('LE FIL cron: échec ' + it.title + ' — ' + (e && e.stack ? e.stack : e));
     }
   }
+  return done(publishedItems + ' article(s) publié(s)');
 }
 
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === '/__cron') {
+      if (!env || !env.CRON_KEY || url.searchParams.get('key') !== env.CRON_KEY) {
+        return new Response('403', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+      }
+      try {
+        const result = await runAutomation(env, { force: true });
+        return new Response(result.logs.join('\n') + '\n\nRésultat: ' + result.summary, {
+          headers: { 'content-type': 'text/plain; charset=utf-8' }
+        });
+      } catch (e) {
+        return new Response('ERREUR: ' + (e && e.stack ? e.stack : e), {
+          status: 500, headers: { 'content-type': 'text/plain; charset=utf-8' }
+        });
+      }
+    }
     if (env && env.ASSETS && typeof env.ASSETS.fetch === 'function') {
       return env.ASSETS.fetch(request);
     }
