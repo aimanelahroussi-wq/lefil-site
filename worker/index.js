@@ -688,10 +688,30 @@ async function runAutomation(env, opts = {}) {
       await publish(it);
       publishedItems++;
     } catch (e) {
-      log('LE FIL cron: échec ' + it.title + ' — ' + (e && e.stack ? e.stack : e));
+      const msg = (e && e.stack ? e.stack : String(e));
+      log('LE FIL cron: échec ' + it.title + ' — ' + msg);
+      await reportFailure(env, 'échec ' + it.title, e);
     }
   }
   return done(publishedItems + ' article(s) publié(s)');
+}
+
+/* Écrit l'erreur dans data/last-run.json pour qu'elle soit visible sur le site (data/last-run.json). */
+async function reportFailure(env, label, e) {
+  if (!env || !env.GITHUB_TOKEN) return;
+  try {
+    const report = {
+      at: new Date().toISOString(),
+      failed: 1,
+      publishedFiles: 0,
+      error: (label + ' — ' + (e && e.message ? e.message : e)).slice(0, 900)
+    };
+    await commitFiles(env, 'chore: erreur auto (' + new Date().toISOString().slice(0, 16) + 'Z)', {
+      'data/last-run.json': JSON.stringify(report, null, 2) + '\n'
+    });
+  } catch (err) {
+    console.error('LE FIL cron: impossible d’écrire le rapport d’erreur — ' + (err && err.message ? err.message : err));
+  }
 }
 
 export default {
@@ -721,8 +741,9 @@ export default {
     return new Response('LE FIL', { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8' } });
   },
   async scheduled(event, env, ctx) {
-    const task = runAutomation(env).catch((e) => {
+    const task = runAutomation(env).catch(async (e) => {
       console.error('LE FIL cron: erreur fatale — ' + (e && e.stack ? e.stack : e));
+      await reportFailure(env, 'erreur fatale', e);
     });
     if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(task);
     else await task;
