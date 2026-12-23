@@ -114,7 +114,7 @@
     var active = idx === 0 ? ' slider-slide--active' : '';
     var hasImg = !!p.image;
     return '' +
-      '<article class="slider-slide' + active + '">' +
+      '<article class="slider-slide' + active + '" data-slug="' + esc(p.slug) + '">' +
         (hasImg
           ? '<div class="slider-image"><img src="' + esc(p.image) + '" alt="' + esc(p.title) + '" loading="lazy"></div>'
           : '<div class="slider-image slider-image--noimage"><div class="ph">[IMAGE]</div></div>') +
@@ -210,6 +210,16 @@
         goTo(parseInt(d.getAttribute('data-slide'), 10));
         resetTimer();
       });
+    });
+
+    // Click anywhere on a slide opens its article (fixes wrong article opening)
+    track.addEventListener('click', function (e) {
+      var slide = e.target.closest('.slider-slide');
+      if (!slide) return;
+      var slug = slide.getAttribute('data-slug');
+      if (slug) {
+        location.href = 'article.html?slug=' + encodeURIComponent(slug);
+      }
     });
 
     // Pause on hover
