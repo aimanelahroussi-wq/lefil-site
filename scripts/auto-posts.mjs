@@ -225,7 +225,7 @@ RÈGLES STRICTES
 3. Pour chaque langue :
    - title : 12 mots maximum, sans point final, sans guillemets autour.
    - excerpt : chapeau de 1 à 2 phrases.
-   - contentHtml : 5 à 8 paragraphes <p>…</p>, vise 220 à 350 mots quand la source contient assez de matière, avec au moins un sous-titre <h2>…</h2> et éventuellement une citation <blockquote>…</blockquote>. HTML simple uniquement : <p>, <h2>, <h3>, <blockquote>, <ul>, <li>, <strong>, <a>. Aucun attribut, aucun style, aucun Markdown, aucun lien externe.
+   - contentHtml : développe au maximum ce que dit la source, sans rien inventer. Si la source fait au moins 1 500 caractères : rédige 450 à 600 mots, 8 à 12 paragraphes <p>…</p> et 2 sous-titres <h2>…</h2>. Si la source est plus courte : 250 à 350 mots et 1 ou 2 sous-titres. Cite ou reformule chaque information de la source, explique son contexte et ses implications telles qu'elles figurent dans la source ; ne t'arrête pas avant la longueur demandée. Éventuellement une citation <blockquote>…</blockquote>. HTML simple uniquement : <p>, <h2>, <h3>, <blockquote>, <ul>, <li>, <strong>, <a>. Aucun attribut, aucun style, aucun Markdown, aucun lien externe.
    - category : EXACTEMENT une valeur parmi CULTURE, SPORT, ÉCONOMIE. La catégorie indicative du flux est un indice, pas une obligation si le sujet appartient clairement à une autre.
    - readingTime : estimation en minutes, format "3 MIN" (nombre entier de 1 à 9).
 4. Les trois versions (fr, en, ar) disent la même chose. L'arabe est en arabe standard moderne. L'anglais et le français sont naturels, pas une traduction mot à mot.
@@ -252,16 +252,19 @@ READING: 3 MIN
 CONTENT:
 <p>…</p><h2>…</h2><p>…</p>`;
 
-function buildUserPrompt(it) {
+function buildUserPrompt(it, extra) {
   const text = String(it.bodyText || '').slice(0, 9000) || '(aucun contenu détaillé fourni — appuie-toi uniquement sur le titre, la description et les catégories du flux)';
- return 'Source : ' + it.feed.name + '\n'
+  const target = String(it.bodyText || '').length >= 1500 ? '450 à 600 mots par langue (8 à 12 paragraphes, 2 sous-titres)' : '250 à 350 mots par langue';
+  return 'Source : ' + it.feed.name + '\n'
     + 'Catégorie indicative du flux : ' + (it.feed.category || 'aucune (déduis-la)') + '\n'
     + 'Langue de la source : ' + (it.feed.lang || 'inconnue') + '\n'
     + 'Date de publication : ' + it.date.toISOString() + '\n'
     + 'Titre source : ' + it.title + '\n'
     + 'Lien source : ' + (it.link || '') + '\n'
-    + 'Catégories du flux : ' + (it.categories || []).join(', ') + '\n\n'
-    + 'Contenu source :\n' + text;
+    + 'Catégories du flux : ' + (it.categories || []).join(', ') + '\n'
+    + 'Longueur cible : ' + target + '\n'
+    + (extra ? extra + '\n' : '')
+    + '\nContenu source :\n' + text;
 }
 
 /* Liste les modèles réellement utilisables avec cette clé (cache en mémoire). */
@@ -292,10 +295,10 @@ async function nextGeminiModel() {
   return ordered[0] || null;
 }
 
-async function callGemini(it) {
+async function callGemini(it, extra) {
   const body = {
     systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-    contents: [{ role: 'user', parts: [{ text: buildUserPrompt(it) }] }],
+    contents: [{ role: 'user', parts: [{ text: buildUserPrompt(it, extra) }] }],
     generationConfig: { temperature: 0.4, maxOutputTokens: 16384 }
   };
   let lastErr = null;
@@ -435,6 +438,33 @@ function parseStories(text) {
   return stories;
 }
 
+function normalizeFeedCategory(raw) {
+  const s = stripAccents(String(raw || '')).toUpperCase().trim();
+  if (!s) return '';
+  if (/\bSPORT\b/.test(s)) return 'SPORT';
+  if (/^(ÉCONOMIE|ECONOMIE|ECO)/.test(s)) return 'ÉCONOMIE';
+  if (/^CULT/.test(s)) return 'CULTURE';
+  return '';
+}
+
+function classifyCategory(it, story) {
+  // Flux spécialisé (SPORT / CULTURE / ÉCONOMIE dans feeds.json) : fiable, on le garde.
+  const feedCat = normalizeFeedCategory(it.feed.category);
+  if (feedCat) return feedCat;
+  const text = stripAccents([story.title, story.excerpt, stripHtml(story.content), it.feed.name, (it.categories || []).join(' ')].join(' ')).toLowerCase();
+  const count = (re) => (text.match(re) || []).length;
+  const sport = count(/\b(sport|sports|match|matches|football|rugby|tennis|basket|handball|volley|cyclisme|athletisme|marathon|boxe|ufc|mma|formule 1|f1|grand prix|ligue|championnat|coupe|mercato|transfert|joueur|joueuse|entraineur|club|psg|olympique|equipe de france|premier league|liga|serie a|bundesliga|nba|roland-garros|wimbledon|tour de france|blessure|selectionneur|goal|buts?|finale|demi-finale|quart de finale|medaille|olympique|olympiques|champions league|europa league|boxeur|titre mondial)\b/g);
+  const culture = count(/\b(culture|culturel|film|films|cinema|serie|series|musique|album|chanson|concert|festival|livre|livres|roman|ecrivain|auteur|exposition|musee|theatre|art|arts|peintre|acteur|actrice|realisateur|realisatrice|people|celebrite|celebrites|jeu video|jeux video|manga|anime|bande dessinee|bd|netflix|oscar|oscars|cesar|cesars|grammy|mode|defile|photographe|photographie|opera|danse|ballet|prix goncourt|prix litteraire|serie tv|tele|television|emission|podcast|influenceur|youtubeur|tiktok|marvel|disney|hollywood|chanteur|chanteuse|rappeur|rappeuse|dj|festival|biennale|galerie|sculpteur|architecte|architecture|patrimoine|heritage|louvre|orsay|versailles|beaux-arts)\b/g);
+  const eco = count(/\b(economie|economique|economiques|marche|marches|bourse|actions?|inflation|banque|banques|taux|pib|croissance|chomage|emploi|budget|dette|impot|impots|taxe|taxes|entreprise|entreprises|industrie|industriel|commerce|exportations?|importations?|investissement|investissements|finance|financier|financiere|credit|salaire|salaires|prix|petrole|gaz|energie|energetique|euro|dollar|yuan|crypto|cryptomonnaie|bitcoin|start-up|startup|business|benefice|benefices|chiffre d'affaires|fusion|acquisition|licenciement|licenciements|greve|syndicat|consommation|consommateur|consommateurs|immobilier|logement|loyer|loyers|retraite|retraites|pouvoir d'achat|tva|fisc|fiscal|fiscalite|douane|douanes|contrat|commande|production|usine|usines|ventes|vente|resultats|bilan|tourisme|transport|transport maritime|aerien|aviation|petrolier|gazier|electricite|nucleaire|eolien|solaire|matieres premieres|or|argent|cours|indice|cac 40|nasdaq|dow jones|wall street|fmi|bce|fed|ocde|omc|opep)\b/g);
+  const scores = { SPORT: sport, CULTURE: culture, 'ÉCONOMIE': eco };
+  const best = Object.entries(scores).sort((a, b) => b[1] - a[1])[0];
+  if (best[1] > 0) return best[0];
+  // Aucun mot-clé clair : on garde la catégorie choisie par Gemini si valide
+  const raw = normalizeFeedCategory(story.category);
+  if (raw) return raw;
+  return 'CULTURE';
+}
+
 function normalizeCategory(raw, fallback) {
   const s = stripAccents(String(raw || '')).toUpperCase().trim();
   if (/SPORT/.test(s)) return 'SPORT';
@@ -469,7 +499,7 @@ function buildPost(it, story, storyBase) {
     title: story.title,
     excerpt: story.excerpt,
     content: story.content,
-    category: normalizeCategory(story.category, it.feed.category),
+    category: classifyCategory(it, story),
     lang: story.lang,
     author: 'Rédaction',
     date: it.date.toISOString(),
@@ -483,9 +513,15 @@ function buildPost(it, story, storyBase) {
 }
 
 async function processItem(it) {
-  const text = await callGemini(it);
-  const rawStories = parseStories(text);
-  const stories = rawStories.map(cleanStory).filter(Boolean);
+  const sourceLen = String(it.bodyText || '').length;
+  const cleanAll = (text) => parseStories(text).map(cleanStory).filter(Boolean);
+  let stories = cleanAll(await callGemini(it));
+  const frSt = stories.find((s) => s.lang === 'fr') || stories[0];
+  if (sourceLen >= 1500 && frSt && wordCount(frSt.content) < 320) {
+    console.warn('    trop court (' + wordCount(frSt.content) + ' mots) → seconde tentative');
+    const retry = await callGemini(it, 'IMPORTANT : ta réponse précédente était trop courte. Développe beaucoup plus à partir du contenu source, sans rien inventer. Respecte la longueur cible (450 à 600 mots par langue).');
+    stories = cleanAll(retry);
+  }
   if (!stories.length) throw new Error('aucune story valide dans la réponse Gemini');
   // assure les 3 langues quand c'est possible, sans doublon
   const byLang = new Map();

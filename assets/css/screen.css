@@ -12,6 +12,7 @@
   --font-mono: "Space Mono", "Courier New", monospace;
   --font-sans: "Archivo", Helvetica, Arial, sans-serif;
   --font-display: "Anton", Impact, sans-serif;
+  --font-arabic: "Tajawal", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
   --space: 8px;
   --transition: 100ms linear;
 }
@@ -41,6 +42,7 @@ body {
   -webkit-font-smoothing: antialiased;
   transition: background var(--transition), color var(--transition);
 }
+html[lang="ar"] body { font-family: var(--font-arabic); }
 
 .container { max-width: 1000px; margin: 0 auto; padding: 0 var(--space); }
 
@@ -93,16 +95,17 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
   color: #fff;
   display: flex;
   align-items: center;
-  height: 34px;
+  height: 40px;
   overflow: hidden;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.5px;
 }
 .urgent-ticker { flex: 1; overflow: hidden; white-space: nowrap; }
-.urgent-track { display: inline-block; padding-left: 100%; animation: urgent-scroll 30s linear infinite; }
+.urgent-track { display: inline-block; padding-left: 100%; animation: urgent-scroll 55s linear infinite; }
 @keyframes urgent-scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+html[lang="ar"] .urgent-band { font-family: var(--font-arabic); font-size: 14px; text-transform: none; letter-spacing: 0; }
 
 /* ===== HEADER ===== */
 header {
