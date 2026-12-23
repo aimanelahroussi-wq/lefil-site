@@ -1,17 +1,11 @@
 {
-  "at": "2026-12-23T15:59:39.429Z",
+  "at": "2026-12-23T16:18:45.829Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 50,
   "feedsFailed": [],
-  "itemsRead": 1311,
-  "candidates": 10,
-  "publishedFiles": 27,
-  "failed": 1,
-  "failures": [
-    {
-      "feed": "The Guardian World",
-      "title": "Santiago governor says Anglo American should lose mining licence over toxic chemical spill",
-      "error": "Cannot convert object to primitive value"
-    }
-  ]
+  "itemsRead": 1315,
+  "candidates": 2,
+  "publishedFiles": 6,
+  "failed": 0,
+  "failures": []
 }
