@@ -1,0 +1,431 @@
+/**
+ * LE FIL — veille RSS multi-sources → réécriture Gemini (FR/EN/AR) → data/posts/<slug>.json
+ *
+ * Variables d'environnement :
+ *   GEMINI_API_KEY   (obligatoire) clé API Google Gemini
+ *   GEMINI_MODEL     (optionnel)  défaut : gemini-2.5-flash
+ *   MAX_PER_RUN      (optionnel)  nb max d'articles publiés par exécution, défaut : 2
+ *   MAX_PER_FEED     (optionnel)  nb max d'articles pris dans un même flux par exécution, défaut : 1
+ *   MAX_AGE_HOURS    (optionnel)  âge max d'un article source, défaut : 36
+ *   DRY_RUN=1        (optionnel)  n'appelle pas Gemini, n'écrit rien : liste juste les candidats
+ */
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import Parser from 'rss-parser';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const POSTS_DIR = join(ROOT, 'data', 'posts');
+const SEEN_FILE = join(ROOT, 'data', 'seen.json');
+const FEEDS_FILE = join(ROOT, 'feeds.json');
+
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const GEMINI_API_BASE = process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com/v1beta';
+const MAX_PER_RUN = Math.max(1, parseInt(process.env.MAX_PER_RUN || '2', 10) || 2);
+const MAX_PER_FEED = Math.max(1, parseInt(process.env.MAX_PER_FEED || '1', 10) || 1);
+const MAX_AGE_HOURS = Number(process.env.MAX_AGE_HOURS || 36) || 36;
+const DRY_RUN = process.env.DRY_RUN === '1';
+const SEEN_MAX = 6000;
+const CATEGORIES = ['CULTURE', 'SPORT', 'ÉCONOMIE'];
+const LANGS = ['fr', 'en', 'ar'];
+const UA = 'Mozilla/5.0 (compatible; LeFilBot/1.0; +https://github.com/aimanelahroussi-wq/lefil-site)';
+
+const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+
+/* ---------- texte ---------- */
+function stripAccents(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+function normTitle(s) {
+  return stripAccents(s).toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ').trim();
+}
+function slugify(s) {
+  return stripAccents(s)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 56)
+    .replace(/-+$/g, '');
+}
+function sha1(s) {
+  return createHash('sha1').update(String(s)).digest('hex');
+}
+function decodeEntities(s) {
+  return String(s || '')
+    .replace(/<!\[CDATA\[|\]\]>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0?39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(parseInt(n, 10)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
+}
+function stripHtml(html) {
+  return decodeEntities(String(html || '').replace(/<(script|style|iframe)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' '))
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function cleanTitle(s) {
+  return stripHtml(s).replace(/\s+/g, ' ').trim();
+}
+/* Nettoie le HTML produit par Gemini : seuls des tags simples sont autorisés. */
+function sanitizeHtml(html) {
+  let out = String(html || '').trim();
+  out = out.replace(/```(?:html)?/gi, '').trim();
+  out = out.replace(/<(script|style|iframe|object|embed|form|input)[\s\S]*?<\/\1>/gi, '');
+  out = out.replace(/<\/?(script|style|iframe|object|embed|form|input)[^>]*>/gi, '');
+  out = out.replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+  out = out.replace(/\sstyle\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+  // ne garde que les tags autorisés
+  const allowed = /^(p|h2|h3|blockquote|ul|ol|li|strong|em|b|i|a|br)$/i;
+  out = out.replace(/<\/?([a-z0-9]+)([^>]*)>/gi, (m, tag, attrs) => {
+    if (!allowed.test(tag)) return '';
+    if (/^a$/i.test(tag) && !/^<\//.test(m)) {
+      const href = /href\s*=\s*["'](https?:\/\/[^"']+)["']/i.exec(attrs);
+      return href ? `<a href="${href[1]}" target="_blank" rel="noopener">` : '<a>';
+    }
+    return /^<\//.test(m) ? `</${tag.toLowerCase()}>` : `<${tag.toLowerCase()}>`;
+  });
+  return out.trim();
+}
+function wordCount(html) {
+  return stripHtml(html).split(/\s+/).filter(Boolean).length;
+}
+
+/* ---------- état des articles déjà vus ---------- */
+function loadSeen() {
+  if (!existsSync(SEEN_FILE)) return {};
+  try {
+    const j = JSON.parse(readFileSync(SEEN_FILE, 'utf8'));
+    if (j && typeof j.seen === 'object' && j.seen) return j.seen;
+    if (j && typeof j === 'object') return j;
+  } catch (e) {
+    console.warn('seen.json illisible, on repart à zéro : ' + e.message);
+  }
+  return {};
+}
+function saveSeen(seen) {
+  const entries = Object.entries(seen)
+    .sort((a, b) => String(b[1]).localeCompare(String(a[1])))
+    .slice(0, SEEN_MAX);
+  const obj = Object.fromEntries(entries);
+  writeFileSync(SEEN_FILE, JSON.stringify({ updated: new Date().toISOString(), seen: obj }, null, 2) + '\n', 'utf8');
+}
+
+/* ---------- RSS ---------- */
+const parser = new Parser({
+  customFields: {
+    item: [
+      ['media:content', 'mediaContent', { keepArray: true }],
+      ['media:thumbnail', 'mediaThumbnail', { keepArray: true }],
+      ['content:encoded', 'contentEncoded'],
+      ['dc:creator', 'dcCreator']
+    ]
+  }
+});
+
+async function fetchFeed(feed) {
+  const res = await fetch(feed.url, {
+    redirect: 'follow',
+    signal: AbortSignal.timeout(15000),
+    headers: {
+      'User-Agent': UA,
+      'Accept': 'application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5'
+    }
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const xml = await res.text();
+  const parsed = await parser.parseString(xml);
+  return parsed.items || [];
+}
+
+function dateOf(item) {
+  const raw = item.isoDate || item.pubDate || item.date || '';
+  const d = new Date(raw);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+function pickImage(it) {
+  const cands = [];
+  if (it.enclosure && it.enclosure.url) cands.push(it.enclosure.url);
+  const arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);
+  for (const m of arr(it.mediaContent)) if (m && m.$ && m.$.url) cands.push(m.$.url);
+  for (const m of arr(it.mediaThumbnail)) if (m && m.$ && m.$.url) cands.push(m.$.url);
+  const html = it.contentEncoded || it.content || '';
+  const im = String(html).match(/<img[^>]+src=["']([^"']+)["']/i);
+  if (im) cands.push(decodeEntities(im[1]));
+  return cands.find((u) => /^https?:\/\//i.test(u) && !/\.svg(\?|$)/i.test(u) && !/1x1|pixel|tracker|favicon/i.test(u)) || '';
+}
+
+async function mapLimit(list, limit, fn) {
+  const results = new Array(list.length);
+  let next = 0;
+  const workers = Array.from({ length: Math.min(limit, list.length) }, async () => {
+    while (true) {
+      const i = next++;
+      if (i >= list.length) return;
+      results[i] = await fn(list[i], i);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
+/* ---------- Gemini ---------- */
+const SYSTEM_PROMPT = `Tu es rédacteur pour LE FIL, un média d'actualité brut, direct et sans filtre.
+À partir de l'article source fourni (flux RSS), tu rédiges une fiche pour le site dans TROIS langues : français (fr), anglais (en) et arabe (ar).
+
+RÈGLES STRICTES
+1. Fidélité absolue à la source : n'invente aucun fait, chiffre, nom, date, lieu ou citation. Si une information manque, ne la complète pas. Si le contenu fourni est très court, reste court.
+2. Ton neutre, factuel, journalistique, phrases courtes et directes. Pas de sensationnalisme, pas d'éditorial, pas d'opinion.
+3. Pour chaque langue :
+   - title : 12 mots maximum, sans point final, sans guillemets autour.
+   - excerpt : chapeau de 1 à 2 phrases.
+   - contentHtml : 4 à 6 paragraphes <p>…</p>, avec au moins un sous-titre <h2>…</h2> et éventuellement une citation <blockquote>…</blockquote>. HTML simple uniquement : <p>, <h2>, <h3>, <blockquote>, <ul>, <li>, <strong>, <a>. Aucun attribut, aucun style, aucun Markdown, aucun lien externe.
+   - category : EXACTEMENT une valeur parmi CULTURE, SPORT, ÉCONOMIE. La catégorie indicative du flux est un indice, pas une obligation si le sujet appartient clairement à une autre.
+   - readingTime : estimation en minutes, format "3 MIN" (nombre entier de 1 à 9).
+4. Les trois versions (fr, en, ar) disent la même chose. L'arabe est en arabe standard moderne. L'anglais et le français sont naturels, pas une traduction mot à mot.
+5. Réponds UNIQUEMENT par un objet JSON valide, sans texte avant ni après, sans balises de code, au format exact :
+{"stories":[{"lang":"fr","title":"…","excerpt":"…","contentHtml":"<p>…</p>","category":"CULTURE","readingTime":"3 MIN"},{"lang":"en","title":"…","excerpt":"…","contentHtml":"<p>…</p>","category":"CULTURE","readingTime":"3 MIN"},{"lang":"ar","title":"…","excerpt":"…","contentHtml":"<p>…</p>","category":"CULTURE","readingTime":"3 MIN"}]}`;
+
+function buildUserPrompt(it) {
+  const text = String(it.bodyText || '').slice(0, 5000) || '(aucun contenu détaillé fourni — appuie-toi uniquement sur le titre, la description et les catégories du flux)';
+ return 'Source : ' + it.feed.name + '\n'
+    + 'Catégorie indicative du flux : ' + (it.feed.category || 'aucune (déduis-la)') + '\n'
+    + 'Langue de la source : ' + (it.feed.lang || 'inconnue') + '\n'
+    + 'Date de publication : ' + it.date.toISOString() + '\n'
+    + 'Titre source : ' + it.title + '\n'
+    + 'Lien source : ' + (it.link || '') + '\n'
+    + 'Catégories du flux : ' + (it.categories || []).join(', ') + '\n\n'
+    + 'Contenu source :\n' + text;
+}
+
+async function callGemini(it) {
+  const body = {
+    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+    contents: [{ role: 'user', parts: [{ text: buildUserPrompt(it) }] }],
+    generationConfig: { responseMimeType: 'application/json', temperature: 0.4, maxOutputTokens: 4096 }
+  };
+  const url = GEMINI_API_BASE.replace(/\/$/, '') + '/models/' + encodeURIComponent(GEMINI_MODEL) + ':generateContent?key=' + encodeURIComponent(GEMINI_API_KEY);
+  let lastErr = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt > 0) await sleep(attempt === 1 ? 15000 : 30000);
+    let res;
+    try {
+      res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(120000)
+      });
+    } catch (e) {
+      lastErr = e;
+      continue;
+    }
+    if (res.ok) {
+      const j = await res.json();
+      const cand = j && j.candidates && j.candidates[0];
+      const text = cand && cand.content && Array.isArray(cand.content.parts)
+        ? cand.content.parts.filter((p) => p && !p.thought).map((p) => p.text || '').join('')
+        : '';
+      if (!text.trim()) {
+        throw new Error('réponse Gemini vide (' + (j && j.promptFeedback ? JSON.stringify(j.promptFeedback).slice(0, 120) : 'finishReason=' + (cand && cand.finishReason)) + ')');
+      }
+      return text;
+    }
+    const errText = (await res.text()).slice(0, 400);
+    lastErr = new Error('Gemini HTTP ' + res.status + ' : ' + errText);
+    if (res.status === 429 || res.status >= 500) continue;
+    throw lastErr;
+  }
+  throw lastErr;
+}
+
+function parseStories(text) {
+  let t = String(text || '').trim();
+  t = t.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+  const a = t.indexOf('{');
+  const b = t.lastIndexOf('}');
+  if (a >= 0 && b > a) t = t.slice(a, b + 1);
+  const data = JSON.parse(t);
+  const stories = Array.isArray(data.stories) ? data.stories : [];
+  if (!stories.length) throw new Error('JSON sans tableau "stories"');
+  return stories;
+}
+
+function normalizeCategory(raw, fallback) {
+  const s = stripAccents(String(raw || '')).toUpperCase().trim();
+  if (/SPORT/.test(s)) return 'SPORT';
+  if (/CULTURE|ART|CINEMA|MUSIQUE|LIVRE|MEDIA|TECH/.test(s)) return 'CULTURE';
+  if (/ECO|FINANCE|BUSINESS|ECONOMIE|MARCHE|ENTREPRISE/.test(s)) return 'ÉCONOMIE';
+  const fb = stripAccents(String(fallback || '')).toUpperCase();
+  if (CATEGORIES.includes(fb)) return fb;
+  return 'CULTURE';
+}
+
+function cleanStory(s) {
+  if (!s || typeof s !== 'object') return null;
+  const lang = String(s.lang || '').toLowerCase().slice(0, 2);
+  if (!LANGS.includes(lang)) return null;
+  const title = stripHtml(s.title).replace(/\s+/g, ' ').trim().slice(0, 160);
+  const excerpt = stripHtml(s.excerpt).replace(/\s+/g, ' ').trim().slice(0, 400);
+  const content = sanitizeHtml(s.contentHtml);
+  if (!title || !excerpt || wordCount(content) < 25) return null;
+  let rt = String(s.readingTime || '').trim().toUpperCase();
+  if (!/^[1-9]\d? MIN$/.test(rt)) rt = Math.max(1, Math.min(15, Math.ceil(wordCount(content) / 200))) + ' MIN';
+  return { lang, title, excerpt, content, category: String(s.category || '').trim(), readingTime: rt };
+}
+
+/* ---------- publication ---------- */
+function buildPost(it, story, storyBase) {
+  const base = slugify(story.title) || storyBase || 'article';
+  const suffix = sha1(it.link || it.title).slice(0, 6);
+  const slug = base + '-' + suffix + '-' + story.lang;
+  const image = pickImage(it.raw);
+  const post = {
+    slug,
+    title: story.title,
+    excerpt: story.excerpt,
+    content: story.content,
+    category: normalizeCategory(story.category, it.feed.category),
+    lang: story.lang,
+    author: 'Rédaction',
+    date: it.date.toISOString(),
+    readingTime: story.readingTime,
+    image,
+    imageCaption: '',
+    sourceUrl: it.link || '',
+    sourceTitle: it.raw.dcCreator || it.raw.creator || it.feed.name || ''
+  };
+  return post;
+}
+
+async function processItem(it) {
+  const text = await callGemini(it);
+  const rawStories = parseStories(text);
+  const stories = rawStories.map(cleanStory).filter(Boolean);
+  if (!stories.length) throw new Error('aucune story valide dans la réponse Gemini');
+  // assure les 3 langues quand c'est possible, sans doublon
+  const byLang = new Map();
+  for (const s of stories) if (!byLang.has(s.lang)) byLang.set(s.lang, s);
+  const fr = byLang.get('fr') || [...byLang.values()][0];
+  const storyBase = (fr && slugify(fr.title)) || 'article';
+  mkdirSync(POSTS_DIR, { recursive: true });
+  const written = [];
+  let existing = 0;
+  for (const lang of LANGS) {
+    const st = byLang.get(lang);
+    if (!st) continue;
+    const post = buildPost(it, st, storyBase);
+    const file = join(POSTS_DIR, post.slug + '.json');
+    if (existsSync(file)) {
+      existing++;
+      continue;
+    }
+    writeFileSync(file, JSON.stringify(post, null, 2) + '\n', 'utf8');
+    written.push(post.lang + ':' + post.slug);
+  }
+  if (!written.length && existing) return ['déjà présents (' + existing + ')'];
+  if (!written.length) throw new Error('aucun fichier écrit');
+  return written;
+}
+
+/* ---------- principal ---------- */
+async function main() {
+  if (!DRY_RUN && !GEMINI_API_KEY) {
+    console.error('ERREUR : GEMINI_API_KEY manquant. Ajoutez-le dans GitHub → Settings → Secrets and variables → Actions → New repository secret.');
+    process.exit(1);
+  }
+  const feeds = JSON.parse(readFileSync(FEEDS_FILE, 'utf8')).feeds || [];
+  const seen = loadSeen();
+  const now = Date.now();
+  console.log('LE FIL — veille sur ' + feeds.length + ' flux (max ' + MAX_PER_RUN + ' articles, âge max ' + MAX_AGE_HOURS + ' h)');
+
+  const results = await mapLimit(feeds, 8, async (feed) => {
+    try {
+      return { feed, items: await fetchFeed(feed) };
+    } catch (e) {
+      console.warn('  flux KO : ' + feed.name + ' — ' + e.message);
+      return null;
+    }
+  });
+
+  // tous les items frais, dédupliqués par titre normalisé
+  const items = [];
+  const batchKeys = new Set();
+  for (const r of results) {
+    if (!r) continue;
+    for (const raw of r.items) {
+      const d = dateOf(raw);
+      if (!d) continue;
+      const title = cleanTitle(raw.title);
+      if (!title) continue;
+      const nt = normTitle(title);
+      const key = 't:' + (nt ? nt.slice(0, 90) : sha1(raw.link || title));
+      if (batchKeys.has(key)) continue;
+      batchKeys.add(key);
+      const ageH = (now - d.getTime()) / 36e5;
+      const bodyText = String(raw.contentSnippet || '').trim() || stripHtml(raw.contentEncoded || raw.content || raw.summary || '');
+      items.push({
+        feed: r.feed, raw, title, link: raw.link || '', key, date: d,
+        fresh: ageH <= MAX_AGE_HOURS && ageH >= -6,
+        bodyText, categories: raw.categories || []
+      });
+    }
+  }
+
+  items.sort((a, b) => b.date - a.date);
+  const perFeed = new Map();
+  const selected = [];
+  for (const it of items) {
+    if (!it.fresh) continue;
+    if (seen[it.key]) continue;
+    if (selected.length >= MAX_PER_RUN) break;
+    const c = perFeed.get(it.feed.url) || 0;
+    if (c >= MAX_PER_FEED) continue;
+    perFeed.set(it.feed.url, c + 1);
+    selected.push(it);
+  }
+
+  console.log('  ' + items.length + ' items lus, ' + selected.length + ' candidats retenus');
+  if (DRY_RUN) {
+    for (const it of selected) console.log('  [DRY] ' + it.feed.name + ' | ' + it.date.toISOString() + ' | ' + it.title);
+    return;
+  }
+
+  // tous les items lus cette fois sont marqués vus (les non retenus ne seront pas publiés plus tard)
+  for (const it of items) if (!seen[it.key]) seen[it.key] = it.date.toISOString();
+
+  let published = 0;
+  let failed = 0;
+  for (const it of selected) {
+    try {
+      console.log('  → réécriture : ' + it.title);
+      const written = await processItem(it);
+      published += written.length;
+      console.log('    OK ' + written.join(' · '));
+    } catch (e) {
+      failed++;
+      delete seen[it.key]; // sera retenté à la prochaine exécution
+      console.warn('    ÉCHEC : ' + e.message);
+    }
+    saveSeen(seen);
+  }
+  saveSeen(seen);
+  console.log('Terminé : ' + published + ' fichier(s) article écrit(s), ' + failed + ' échec(s).');
+  if (process.env.GITHUB_OUTPUT) {
+    try {
+      const fs = await import('node:fs');
+      fs.appendFileSync(process.env.GITHUB_OUTPUT, 'published=' + published + '\nfailed=' + failed + '\n');
+    } catch (e) { /* ignore */ }
+  }
+}
+
+main().catch((e) => {
+  console.error('ERREUR FATALE : ' + (e && e.stack ? e.stack : e));
+  process.exit(1);
+});

@@ -1,0 +1,14 @@
+{
+  "name": "lefil-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "LE FIL — site statique + automatisation RSS → Gemini → GitHub → Cloudflare Pages",
+  "scripts": {
+    "posts": "node scripts/auto-posts.mjs",
+    "index": "node scripts/build-index.mjs"
+  },
+  "dependencies": {
+    "rss-parser": "^3.13.0"
+  }
+}
