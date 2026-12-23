@@ -48,13 +48,23 @@
   </header>
 
   <main class="container">
-    <section class="hero">
-      <span class="hero-category tag accent">À LA UNE</span>
-      <h1>Le fil de l’info, sans filtre.</h1>
-      <div class="hero-excerpt">Cru et direct. Actualité, culture et société, réécrite en français, anglais et arabe. Brut, pas lissé.</div>
+
+    <!-- Featured slider above the grid, flush to header edges -->
+    <section class="slider" aria-label="À la une">
+      <div class="slider-inner">
+        <div class="slider-track" id="sliderTrack"></div>
+        <button class="slider-btn slider-prev" id="sliderPrev" aria-label="Article précédent">‹</button>
+        <button class="slider-btn slider-next" id="sliderNext" aria-label="Article suivant">›</button>
+      </div>
+      <div class="slider-pagination" id="sliderPagination"></div>
     </section>
 
     <div class="grid" id="postGrid" aria-live="polite"></div>
+
+    <section class="text-row" id="textRowSection" aria-label="Sans image">
+      <span class="text-row-label">SANS IMAGE</span>
+      <div class="text-grid" id="textGrid"></div>
+    </section>
 
     <div class="ad">[ESPACE PUBLICITAIRE 728×90]</div>
 

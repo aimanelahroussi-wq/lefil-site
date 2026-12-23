@@ -108,24 +108,177 @@
       '</article>';
   }
 
-  function featuredHTML(p) {
+  /* ---------- featured slider ---------- */
+  function sliderHTML(p, idx, total) {
     var lang = (p.lang || 'fr').toLowerCase();
-    var noImg = !p.image ? ' featured--noimage' : '';
+    var active = idx === 0 ? ' slider-slide--active' : '';
+    var hasImg = !!p.image;
     return '' +
-      '<article class="featured' + noImg + '">' +
-        '<div class="featured-image">' + imageHTML(p, 'card') + '</div>' +
-        '<div class="featured-body">' +
-          '<div class="card-meta">' +
+      '<article class="slider-slide' + active + '">' +
+        (hasImg
+          ? '<div class="slider-image"><img src="' + esc(p.image) + '" alt="' + esc(p.title) + '" loading="lazy"></div>'
+          : '<div class="slider-image slider-image--noimage"><div class="ph">[IMAGE]</div></div>') +
+        '<div class="slider-body">' +
+          '<div class="slider-meta">' +
             '<span class="tag accent">' + esc(p.category || '') + '</span>' +
             '<span class="tag">' + esc(LANG_LABEL[lang] || lang.toUpperCase()) + '</span>' +
           '</div>' +
           '<h2><a href="' + postUrl(p) + '">' + esc(p.title) + '</a></h2>' +
-          '<p>' + esc(p.excerpt || '') + '</p>' +
-          '<div class="card-footer">' + esc(formatDate(p.date)) + ' · ' + esc(p.readingTime || '') + '</div>' +
+          '<p class="slider-excerpt">' + esc(p.excerpt || '') + '</p>' +
+          '<div class="slider-footer">' + esc(formatDate(p.date)) + ' · ' + esc(p.readingTime || '') + '</div>' +
         '</div>' +
       '</article>';
   }
 
+  function renderSlider(posts) {
+    var track = document.getElementById('sliderTrack');
+    var pagination = document.getElementById('sliderPagination');
+    var section = document.querySelector('.slider');
+    if (!track || !section) return;
+
+    // Prefer stories with images for the slider, fallback to any
+    var withImg = posts.filter(function (p) { return !!p.image; });
+    var withoutImg = posts.filter(function (p) { return !p.image; });
+    var featured = withImg.slice(0, 3);
+    if (featured.length < 3) {
+      featured = featured.concat(withoutImg.slice(0, 3 - featured.length));
+    }
+    if (!featured.length) {
+      section.hidden = true;
+      return;
+    }
+
+    track.innerHTML = featured.map(sliderHTML).join('');
+    pagination.innerHTML = featured.map(function (_, i) {
+      return '<button class="slider-dot' + (i === 0 ? ' active' : '') + '" aria-label="Diapositive ' + (i + 1) + '" data-slide="' + i + '"></button>';
+    }).join('');
+
+    initSlider(featured.length);
+  }
+
+  var sliderState = {
+    index: 0,
+    total: 0,
+    timer: null,
+    interval: 5000,
+    paused: false,
+    isTouch: false,
+    startX: 0,
+    currentX: 0
+  };
+
+  function initSlider(total) {
+    sliderState.total = total;
+    sliderState.index = 0;
+    clearInterval(sliderState.timer);
+
+    var track = document.getElementById('sliderTrack');
+    var prev = document.getElementById('sliderPrev');
+    var next = document.getElementById('sliderNext');
+    var section = document.querySelector('.slider');
+
+    if (!track || !prev || !next) return;
+
+    function goTo(index) {
+      if (index < 0) index = sliderState.total - 1;
+      if (index >= sliderState.total) index = 0;
+      sliderState.index = index;
+      updateSlider();
+    }
+
+    function nextSlide() { goTo(sliderState.index + 1); }
+    function prevSlide() { goTo(sliderState.index - 1); }
+
+    function updateSlider() {
+      if (!track) return;
+      track.style.transform = 'translateX(-' + (sliderState.index * 100) + '%)';
+      var slides = track.querySelectorAll('.slider-slide');
+      slides.forEach(function (s, i) {
+        s.classList.toggle('slider-slide--active', i === sliderState.index);
+      });
+      var dots = document.querySelectorAll('.slider-dot');
+      dots.forEach(function (d, i) {
+        d.classList.toggle('active', i === sliderState.index);
+      });
+    }
+
+    prev.addEventListener('click', function () { prevSlide(); resetTimer(); });
+    next.addEventListener('click', function () { nextSlide(); resetTimer(); });
+
+    document.querySelectorAll('.slider-dot').forEach(function (d) {
+      d.addEventListener('click', function () {
+        goTo(parseInt(d.getAttribute('data-slide'), 10));
+        resetTimer();
+      });
+    });
+
+    // Pause on hover
+    section.addEventListener('mouseenter', function () { sliderState.paused = true; clearInterval(sliderState.timer); });
+    section.addEventListener('mouseleave', function () { sliderState.paused = false; startTimer(); });
+
+    // Touch swipe
+    track.addEventListener('touchstart', function (e) {
+      sliderState.isTouch = true;
+      sliderState.startX = e.touches[0].clientX;
+      sliderState.currentX = sliderState.startX;
+      clearInterval(sliderState.timer);
+    }, { passive: true });
+    track.addEventListener('touchmove', function (e) {
+      if (!sliderState.isTouch) return;
+      sliderState.currentX = e.touches[0].clientX;
+    }, { passive: true });
+    track.addEventListener('touchend', function () {
+      if (!sliderState.isTouch) return;
+      var diff = sliderState.startX - sliderState.currentX;
+      if (Math.abs(diff) > 40) {
+        diff > 0 ? nextSlide() : prevSlide();
+      }
+      sliderState.isTouch = false;
+      startTimer();
+    });
+
+    startTimer();
+  }
+
+  function startTimer() {
+    if (sliderState.paused || sliderState.total <= 1) return;
+    clearInterval(sliderState.timer);
+    sliderState.timer = setInterval(function () { nextSlide(); }, sliderState.interval);
+  }
+  function resetTimer() { clearInterval(sliderState.timer); startTimer(); }
+
+  /* ---------- text-only row ---------- */
+  function textCardHTML(p) {
+    var lang = (p.lang || 'fr').toLowerCase();
+    return '' +
+      '<article class="text-card">' +
+        '<div class="text-card-body">' +
+          '<div class="text-card-meta">' +
+            '<span class="tag">' + esc(p.category || '') + '</span>' +
+            '<span class="tag">' + esc(LANG_LABEL[lang] || lang.toUpperCase()) + '</span>' +
+          '</div>' +
+          '<h3><a href="' + postUrl(p) + '">' + esc(p.title) + '</a></h3>' +
+          '<p>' + esc(p.excerpt || '') + '</p>' +
+          '<div class="text-card-footer">' + esc(formatDate(p.date)) + ' · ' + esc(p.readingTime || '') + '</div>' +
+        '</div>' +
+      '</article>';
+  }
+
+  function renderTextRow(posts) {
+    var section = document.getElementById('textRowSection');
+    var grid = document.getElementById('textGrid');
+    if (!section || !grid) return;
+
+    var textPosts = posts.filter(function (p) { return !p.image; });
+    if (!textPosts.length) {
+      section.hidden = true;
+      return;
+    }
+    section.hidden = false;
+    grid.innerHTML = textPosts.map(textCardHTML).join('');
+  }
+
+  /* ---------- main grid (images only) ---------- */
   function renderCards(el, posts) {
     if (!el) return;
     if (!posts.length) {
@@ -147,8 +300,17 @@
     var lang = (qs('lang') || 'fr').toLowerCase();
     markActiveLang(lang);
     var filtered = posts.filter(function (p) { return (p.lang || 'fr').toLowerCase() === lang; });
+
+    // Slider: top stories (with images preferred)
+    renderSlider(filtered);
+
+    // Main grid: only articles WITH images, equal heights
+    var imagePosts = filtered.filter(function (p) { return !!p.image; });
     var grid = document.getElementById('postGrid');
-    if (grid) renderCards(grid, filtered);
+    if (grid) renderCards(grid, imagePosts);
+
+    // Text-only row below grid
+    renderTextRow(filtered);
   }
 
   /* ---------- page: category ---------- */
