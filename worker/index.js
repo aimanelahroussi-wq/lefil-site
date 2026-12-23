@@ -157,7 +157,8 @@ function visionModels(env) {
   }
   return list.slice(0, 3);
 }
-async function isImageClean(env, img) {
+async function inspectImage(env, img) {
+  const tries = [];
   try {
     const prompt = 'You moderate images for a news website. Inspect the image carefully. Does it contain ANY visible text (letters, numbers), a logo, a watermark, a caption, a banner, a TV/graphic overlay, or is it a screenshot? Answer strictly YES or NO.';
     const body = {
@@ -176,19 +177,26 @@ async function isImageClean(env, img) {
           body: JSON.stringify(body),
           signal: AbortSignal.timeout(45000)
         });
-      } catch (e) { continue; }
-      if (!res.ok) continue;
+      } catch (e) { tries.push(model + ':ERR'); continue; }
+      if (!res.ok) { tries.push(model + ':HTTP' + res.status); continue; }
       let j;
-      try { j = await res.json(); } catch (e) { continue; }
+      try { j = await res.json(); } catch (e) { tries.push(model + ':JSON'); continue; }
       const cand = j && j.candidates && j.candidates[0];
       const text = cand && cand.content && Array.isArray(cand.content.parts)
         ? cand.content.parts.filter((p) => p && !p.thought).map((p) => p.text || '').join('')
         : '';
-      if (/^\s*(no|non)\b/i.test(text.trim())) return true;
-      if (/^\s*(yes|oui)\b/i.test(text.trim())) return false;
+      const ans = text.trim().slice(0, 24);
+      tries.push(model + ':' + ans);
+      if (/^(no|non)\b/i.test(ans)) return { clean: true, answer: ans, model, tries };
+      if (/^(yes|oui)\b/i.test(ans)) return { clean: false, answer: ans, model, tries };
     }
-  } catch (e) { /* en cas de doute : image refusée */ }
-  return false;
+  } catch (e) { tries.push('ERR:' + (e && e.message ? e.message : e)); }
+  return { clean: false, answer: '', tries };
+}
+async function isImageClean(env, img) {
+  const r = await inspectImage(env, img);
+  if (!r.clean) console.log('LE FIL image: candidate refusée — ' + r.tries.join(' | ').slice(0, 200));
+  return r.clean;
 }
 function decodeBingLink(raw) {
   const s = decodeEntities(String(raw || '')).trim();
@@ -907,13 +915,13 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/__imgtest') {
       const tests = [
-        ['clean-test', 'https://images.pexels.com/photos/417074/pexels-photo-417074.jpeg?auto=compress&cs=tinysrgb&w=800'],
+        ['clean-test', 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80'],
         ['text-test', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Ebola_outbreaks_map_1976-2025.png/1280px-Ebola_outbreaks_map_1976-2025.png']
       ];
       const results = {};
       for (const [name, u] of tests) {
         const img = await downloadImage(u);
-        results[name] = img ? { mime: img.mime, bytes: img.bytes.byteLength, clean: await isImageClean(env, img) } : 'download failed';
+        results[name] = img ? { mime: img.mime, bytes: img.bytes.byteLength, ...(await inspectImage(env, img)) } : 'download failed';
       }
       return new Response(JSON.stringify(results, null, 2), {
         headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
