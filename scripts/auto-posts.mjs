@@ -21,7 +21,8 @@ const SEEN_FILE = join(ROOT, 'data', 'seen.json');
 const FEEDS_FILE = join(ROOT, 'feeds.json');
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+let GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+let geminiModelResolved = false;
 const GEMINI_API_BASE = process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com/v1beta';
 const MAX_PER_RUN = Math.max(1, parseInt(process.env.MAX_PER_RUN || '2', 10) || 2);
 const MAX_PER_FEED = Math.max(1, parseInt(process.env.MAX_PER_FEED || '1', 10) || 1);
@@ -100,7 +101,7 @@ function wordCount(html) {
 function loadSeen() {
   if (!existsSync(SEEN_FILE)) return {};
   try {
-    const j = JSON.parse(readFileSync(SEEN_FILE, 'utf8'));
+    const j = JSON.parse(readFileSync(SEEN_FILE, 'utf8').replace(/^\uFEFF/, ''));
     if (j && typeof j.seen === 'object' && j.seen) return j.seen;
     if (j && typeof j === 'object') return j;
   } catch (e) {
@@ -204,15 +205,41 @@ function buildUserPrompt(it) {
     + 'Contenu source :\n' + text;
 }
 
+/* Si le modèle configuré n'existe pas (404), on liste les modèles de la clé et on prend un modèle Flash dispo. */
+async function listGeminiModels() {
+  const base = GEMINI_API_BASE.replace(/\/$/, '');
+  const res = await fetch(base + '/models?key=' + encodeURIComponent(GEMINI_API_KEY), { signal: AbortSignal.timeout(30000) });
+  if (!res.ok) throw new Error('ListModels HTTP ' + res.status + ' : ' + (await res.text()).slice(0, 300));
+  const j = await res.json();
+  const all = (j.models || [])
+    .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
+    .map((m) => String(m.name || '').replace(/^models\//, ''))
+    .filter(Boolean);
+  const prefs = [
+    GEMINI_MODEL,
+    'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite',
+    'gemini-2.0-flash-lite', 'gemini-pro-latest', 'gemini-1.5-flash'
+  ];
+  for (const p of prefs) if (all.includes(p)) return p;
+  const flash = all.find((m) => /flash/i.test(m) && !/thinking|image|tts|audio|embed|live/i.test(m)) || all[0];
+  if (!flash) throw new Error('Aucun modèle Gemini generateContent disponible (modèles vus : ' + all.join(', ').slice(0, 300) + ')');
+  return flash;
+}
+
 async function callGemini(it) {
   const body = {
     systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
     contents: [{ role: 'user', parts: [{ text: buildUserPrompt(it) }] }],
     generationConfig: { responseMimeType: 'application/json', temperature: 0.4, maxOutputTokens: 4096 }
   };
-  const url = GEMINI_API_BASE.replace(/\/$/, '') + '/models/' + encodeURIComponent(GEMINI_MODEL) + ':generateContent?key=' + encodeURIComponent(GEMINI_API_KEY);
+  return callGeminiWithModel(it, body, 3);
+}
+
+async function callGeminiWithModel(it, body, maxAttempts) {
+  const base = GEMINI_API_BASE.replace(/\/$/, '');
+  const url = base + '/models/' + encodeURIComponent(GEMINI_MODEL) + ':generateContent?key=' + encodeURIComponent(GEMINI_API_KEY);
   let lastErr = null;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
     if (attempt > 0) await sleep(attempt === 1 ? 15000 : 30000);
     let res;
     try {
@@ -238,7 +265,18 @@ async function callGemini(it) {
       return text;
     }
     const errText = (await res.text()).slice(0, 400);
-    lastErr = new Error('Gemini HTTP ' + res.status + ' : ' + errText);
+    lastErr = new Error('Gemini HTTP ' + res.status + ' [' + GEMINI_MODEL + '] : ' + errText);
+    // modèle inconnu ou retiré → on cherche un modèle dispo une seule fois
+    if (res.status === 404 && !geminiModelResolved) {
+      geminiModelResolved = true;
+      const old = GEMINI_MODEL;
+      const picked = await listGeminiModels();
+      if (picked && picked !== old) {
+        console.warn('  modèle ' + old + ' indisponible → bascule sur ' + picked);
+        GEMINI_MODEL = picked;
+        return callGeminiWithModel(it, body, maxAttempts - attempt);
+      }
+    }
     if (res.status === 429 || res.status >= 500) continue;
     throw lastErr;
   }
@@ -345,11 +383,13 @@ async function main() {
   const now = Date.now();
   console.log('LE FIL — veille sur ' + feeds.length + ' flux (max ' + MAX_PER_RUN + ' articles, âge max ' + MAX_AGE_HOURS + ' h)');
 
+  const feedErrors = [];
   const results = await mapLimit(feeds, 8, async (feed) => {
     try {
       return { feed, items: await fetchFeed(feed) };
     } catch (e) {
       console.warn('  flux KO : ' + feed.name + ' — ' + e.message);
+      feedErrors.push(feed.name + ' : ' + e.message);
       return null;
     }
   });
@@ -402,6 +442,7 @@ async function main() {
 
   let published = 0;
   let failed = 0;
+  const failures = [];
   for (const it of selected) {
     try {
       console.log('  → réécriture : ' + it.title);
@@ -411,11 +452,26 @@ async function main() {
     } catch (e) {
       failed++;
       delete seen[it.key]; // sera retenté à la prochaine exécution
+      failures.push({ feed: it.feed.name, title: it.title.slice(0, 120), error: String(e && e.message ? e.message : e).slice(0, 700) });
       console.warn('    ÉCHEC : ' + e.message);
     }
     saveSeen(seen);
   }
   saveSeen(seen);
+  try {
+    const report = {
+      at: new Date().toISOString(),
+      model: GEMINI_MODEL,
+      feeds: feeds.length,
+      feedsFailed: feedErrors.slice(0, 20),
+      itemsRead: items.length,
+      candidates: selected.length,
+      publishedFiles: published,
+      failed,
+      failures
+    };
+    writeFileSync(join(ROOT, 'data', 'last-run.json'), JSON.stringify(report, null, 2) + '\n', 'utf8');
+  } catch (e) { /* ignore */ }
   console.log('Terminé : ' + published + ' fichier(s) article écrit(s), ' + failed + ' échec(s).');
   if (process.env.GITHUB_OUTPUT) {
     try {
