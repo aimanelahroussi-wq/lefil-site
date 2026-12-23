@@ -27,11 +27,11 @@
 
   function formatDate(iso) {
     var d = new Date(iso);
-    if (isNaN(d.getTime())) return '';
+    if (isNaN(d.getTime())) return 'Date inconnue';
     try {
-      return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }).format(d);
+      return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
     } catch (e) {
-      return d.toLocaleDateString();
+      return d.toLocaleString();
     }
   }
 
