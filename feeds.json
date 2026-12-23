@@ -52,6 +52,19 @@
     { "name": "Frandroid", "url": "https://www.frandroid.com/feed", "lang": "fr", "category": "ÉCONOMIE" },
     { "name": "Presse-citron", "url": "https://www.presse-citron.net/feed/", "lang": "fr", "category": "ÉCONOMIE" },
     { "name": "01net", "url": "https://www.01net.com/rss/actualites/", "lang": "fr", "category": "ÉCONOMIE" },
-    { "name": "Le Monde Pixels", "url": "https://www.lemonde.fr/pixels/rss_full.xml", "lang": "fr", "category": "ÉCONOMIE" }
+    { "name": "Le Monde Pixels", "url": "https://www.lemonde.fr/pixels/rss_full.xml", "lang": "fr", "category": "ÉCONOMIE" },
+
+    { "name": "Aujourd'hui le Maroc", "url": "https://aujourdhui.ma/feed", "lang": "fr" },
+    { "name": "Morocco Times", "url": "https://moroccotimes.tv/feed", "lang": "fr" },
+    { "name": "Oujda City", "url": "https://oujdacity.net/feed", "lang": "fr" },
+    { "name": "LNT", "url": "https://lnt.ma/feed", "lang": "fr" },
+    { "name": "Akhbarona", "url": "https://akhbarona.com/feed/index.rss", "lang": "fr" },
+    { "name": "La Vie Eco", "url": "https://lavieeco.com/feed", "lang": "fr" },
+    { "name": "Hespress", "url": "https://hespress.com/feed", "lang": "fr" },
+    { "name": "Agadir 24", "url": "https://agadir24.info/feed", "lang": "fr" },
+    { "name": "Al Maghrib Today", "url": "https://almaghribtoday.net/home/rss.xml", "lang": "fr" },
+    { "name": "Marrakech 7", "url": "https://marrakech7.com/feed", "lang": "fr" },
+    { "name": "Zagora Press", "url": "https://zagorapress.com/feed", "lang": "fr" },
+    { "name": "Tanja News", "url": "https://tanjanews.com/feed", "lang": "fr" }
   ]
 }
