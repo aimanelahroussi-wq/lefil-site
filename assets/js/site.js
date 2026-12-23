@@ -3,12 +3,6 @@
   'use strict';
 
   var DATA_URL = 'data/posts.json';
-  var CATEGORY_META = {
-    'TOUT': { desc: 'Toute l’actualité, sans filtre.' },
-    'CULTURE': { desc: 'Ce qui bouge, ce qui reste.' },
-    'SPORT': { desc: 'Résultats, sélections, terrain.' },
-    'ÉCONOMIE': { desc: 'Ce qui change pour votre portefeuille.' }
-  };
   var LANG_LABEL = { fr: 'FR', en: 'EN', ar: 'AR' };
 
   /* ---------- helpers ---------- */
@@ -320,49 +314,6 @@
     renderTextSidebar(filtered);
   }
 
-  /* ---------- page: category ---------- */
-  function initCategory(posts) {
-    renderTicker(posts);
-    var lang = (qs('lang') || 'fr').toLowerCase();
-    markActiveLang(lang);
-    var catParam = (qs('cat') || 'TOUT').toUpperCase();
-    var meta = CATEGORY_META[catParam];
-    if (!meta) { catParam = 'TOUT'; meta = CATEGORY_META['TOUT']; }
-
-    var titleEl = document.getElementById('catTitle');
-    var descEl = document.getElementById('catDesc');
-    var countEl = document.getElementById('catCount');
-    var featuredEl = document.getElementById('featuredSlot');
-    var grid = document.getElementById('postGrid');
-
-    if (titleEl) titleEl.textContent = catParam;
-    if (descEl) descEl.textContent = meta.desc;
-    document.title = catParam + ' — LE FIL';
-
-    document.querySelectorAll('.lang-switch a').forEach(function (a) {
-      var l = a.getAttribute('data-lang');
-      if (l) a.setAttribute('href', 'category.html?cat=' + encodeURIComponent(catParam) + '&lang=' + encodeURIComponent(l));
-    });
-
-    var filtered = posts.filter(function (p) {
-      var matchCat = catParam === 'TOUT' || (p.category || '').toUpperCase() === catParam;
-      var matchLang = (p.lang || 'fr').toLowerCase() === lang;
-      return matchCat && matchLang;
-    });
-
-    if (countEl) countEl.textContent = filtered.length + ' ARTICLE' + (filtered.length > 1 ? 'S' : '');
-
-    // Show all articles (with and without images) in the grid
-    if (featuredEl && filtered.length) {
-      featuredEl.innerHTML = featuredHTML(filtered[0]);
-      featuredEl.hidden = false;
-      renderCards(grid, filtered.slice(1));
-    } else {
-      featuredEl.hidden = true;
-      renderCards(grid, filtered);
-    }
-  }
-
   /* ---------- page: article ---------- */
   function initArticle(posts) {
     renderTicker(posts);
@@ -394,7 +345,6 @@
     var html = '' +
       '<a href="index.html" class="back">← RETOUR AU FIL</a>' +
       '<div class="article-tags-row">' +
-        '<a href="category.html?cat=' + encodeURIComponent(post.category || '') + '" class="tag accent">' + esc(post.category || '') + '</a>' +
         '<span class="tag">' + esc(LANG_LABEL[lang] || lang.toUpperCase()) + '</span>' +
       '</div>' +
       '<h1 class="article-title" dir="auto">' + esc(post.title) + '</h1>' +
@@ -451,7 +401,6 @@
     loadPosts()
       .then(function (posts) {
         if (page === 'index') initIndex(posts);
-        else if (page === 'category') initCategory(posts);
         else if (page === 'article') initArticle(posts);
         else renderTicker(posts);
       })
