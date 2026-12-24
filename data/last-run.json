@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-24T21:30:35.808Z",
+  "at": "2026-12-24T21:35:38.371Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
   "feedsFailed": [],
-  "itemsRead": 48,
+  "itemsRead": 20,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "haute-garonne-dix-ans-de-combat-judiciaire-pour-des-copr-416633"
+    "tanger-se-rapproche-de-la-reouverture-du-theatre-cervant-5f8f7c"
   ],
   "approval": "required",
   "failed": 0,
