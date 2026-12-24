@@ -302,12 +302,12 @@
 
   /* ---------- page: index ---------- */
   function initIndex(posts) {
-    renderTicker(posts);
     var lang = (qs('lang') || 'fr').toLowerCase();
     if (!LANG_LABEL[lang]) lang = 'fr';
     applyLangAttrs(lang);
     markActiveLang(lang);
     var filtered = posts.filter(function (p) { return (p.lang || 'fr').toLowerCase() === lang; });
+    renderTicker(filtered.length ? filtered : posts);
 
     // Slider: top stories (with images preferred)
     renderSlider(filtered);
@@ -323,9 +323,11 @@
 
   /* ---------- page: article ---------- */
   function initArticle(posts) {
-    renderTicker(posts);
     var slug = qs('slug');
     var post = posts.filter(function (p) { return p.slug === slug; })[0];
+    var postLang = post ? (post.lang || 'fr').toLowerCase() : '';
+    var tickerPosts = postLang ? posts.filter(function (p) { return (p.lang || 'fr').toLowerCase() === postLang; }) : posts;
+    renderTicker(tickerPosts.length ? tickerPosts : posts);
     var root = document.getElementById('articleRoot');
     var relatedSec = document.getElementById('relatedSection');
     var relatedGrid = document.getElementById('relatedGrid');
