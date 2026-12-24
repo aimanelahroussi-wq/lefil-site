@@ -33,6 +33,70 @@
     return 'article.html?slug=' + encodeURIComponent(p.slug);
   }
 
+  /* ---------- sections ---------- */
+  var SECTIONS = ['maroc', 'international', 'sport', 'culture'];
+  var MENU_LABELS = {
+    fr: { title: 'RUBRIQUES', latest: 'À LA UNE', maroc: 'MAROC', international: 'INTERNATIONAL', sport: 'SPORT', culture: 'CULTURE', menu: 'Ouvrir le menu', close: 'Fermer le menu', empty: 'Aucun article dans cette rubrique pour l’instant.', sectionKicker: 'RUBRIQUE' },
+    en: { title: 'SECTIONS', latest: 'LATEST', maroc: 'MOROCCO', international: 'INTERNATIONAL', sport: 'SPORTS', culture: 'CULTURE', menu: 'Open menu', close: 'Close menu', empty: 'No articles in this section yet.', sectionKicker: 'SECTION' },
+    ar: { title: 'الأقسام', latest: 'آخر الأخبار', maroc: 'المغرب', international: 'دولي', sport: 'رياضة', culture: 'ثقافة', menu: 'فتح القائمة', close: 'إغلاق القائمة', empty: 'لا توجد مقالات في هذا القسم حالياً.', sectionKicker: 'القسم' }
+  };
+
+  function isMoroccoPost(p) {
+    var text = [p.title, p.excerpt, String(p.content || '').replace(/<[^>]+>/g, ' '), p.sourceUrl, p.sourceTitle].join(' ').toLowerCase();
+    var norm = text.normalize ? text.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : text;
+    if (/\b(maroc|morocco|moroccan|marocain|marocaine|marocains|marocaines|rabat|casablanca|marrakech|agadir|tanger|tangier|tetouan|fes|meknes|oujda|kenitra|laayoune|dakhla|sahara|hespress|aujourdhui|lavieeco|oujdacity|agadir24|marrakech7|tanjanews|zagorapress|medias24|telquel|yabiladi|bladi|h24info|le360|mapexpress|barlamane)\b/.test(norm)) return true;
+    return /(المغرب|المغربية|المغربي|المغاربة|الرباط|الدار البيضاء|مراكش|أكادير|طنجة|فاس|وجدة|تطوان|القنيطرة|العيون|الداخلة|الصحراء)/.test(text);
+  }
+
+  function sectionOf(p) {
+    var sec = String(p.section || '').toLowerCase();
+    if (sec === 'maroc' || sec === 'international' || sec === 'sport' || sec === 'culture') return sec;
+    var cat = String(p.category || '').toUpperCase();
+    if (cat === 'SPORT') return 'sport';
+    if (cat === 'CULTURE') return 'culture';
+    return isMoroccoPost(p) ? 'maroc' : 'international';
+  }
+
+  /* ---------- side menu ---------- */
+  function initMenu(lang, activeSection) {
+    var panel = document.getElementById('sidePanel');
+    var overlay = document.getElementById('panelOverlay');
+    var btn = document.getElementById('menuBtn');
+    var closeBtn = document.getElementById('panelClose');
+    if (!panel || !btn) return;
+    var labels = MENU_LABELS[lang] || MENU_LABELS.fr;
+    document.querySelectorAll('[data-menu-label]').forEach(function (el) {
+      var key = el.getAttribute('data-menu-label');
+      if (labels[key]) el.textContent = labels[key];
+    });
+    btn.setAttribute('aria-label', labels.menu);
+    if (closeBtn) closeBtn.setAttribute('aria-label', labels.close);
+    document.querySelectorAll('.side-link').forEach(function (a) {
+      var sec = a.getAttribute('data-section') || '';
+      var href = 'index.html?lang=' + encodeURIComponent(lang);
+      if (sec) href += '&section=' + encodeURIComponent(sec);
+      a.setAttribute('href', href);
+      var active = sec === (activeSection || '');
+      a.classList.toggle('active', active);
+      if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    function setOpen(on) {
+      panel.classList.toggle('open', on);
+      if (overlay) overlay.classList.toggle('open', on);
+      btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+      panel.setAttribute('aria-hidden', on ? 'false' : 'true');
+      document.documentElement.classList.toggle('menu-open', on);
+      if (on) { if (closeBtn) closeBtn.focus(); }
+      else { btn.focus(); }
+    }
+    btn.addEventListener('click', function () { setOpen(true); });
+    if (closeBtn) closeBtn.addEventListener('click', function () { setOpen(false); });
+    if (overlay) overlay.addEventListener('click', function () { setOpen(false); });
+    document.addEventListener('keydown', function (e) {
+      if ((e.key === 'Escape' || e.key === 'Esc') && panel.classList.contains('open')) setOpen(false);
+    });
+  }
+
   /* ---------- theme toggle ---------- */
   (function theme() {
     var root = document.documentElement;
@@ -280,10 +344,10 @@
   }
 
   /* ---------- main grid (images only) ---------- */
-  function renderCards(el, posts) {
+  function renderCards(el, posts, emptyMsg) {
     if (!el) return;
     if (!posts.length) {
-      el.innerHTML = '<div class="empty">Aucun article pour l’instant. <a href="index.html">Revenir au fil</a></div>';
+      el.innerHTML = '<div class="empty">' + (emptyMsg ? esc(emptyMsg) : 'Aucun article pour l’instant. <a href="index.html">Revenir au fil</a>') + '</div>';
       return;
     }
     el.innerHTML = posts.map(cardHTML).join('');
@@ -306,8 +370,31 @@
     if (!LANG_LABEL[lang]) lang = 'fr';
     applyLangAttrs(lang);
     markActiveLang(lang);
-    var filtered = posts.filter(function (p) { return (p.lang || 'fr').toLowerCase() === lang; });
-    renderTicker(filtered.length ? filtered : posts);
+    var section = (qs('section') || '').toLowerCase();
+    if (SECTIONS.indexOf(section) === -1) section = '';
+    initMenu(lang, section);
+    var labels = MENU_LABELS[lang] || MENU_LABELS.fr;
+
+    var langPosts = posts.filter(function (p) { return (p.lang || 'fr').toLowerCase() === lang; });
+    var filtered = section ? langPosts.filter(function (p) { return sectionOf(p) === section; }) : langPosts;
+
+    var head = document.getElementById('sectionHead');
+    if (head) {
+      if (section) {
+        head.hidden = false;
+        var heading = document.getElementById('sectionHeading');
+        var kicker = document.getElementById('sectionKicker');
+        var count = document.getElementById('sectionCount');
+        if (heading) heading.textContent = labels[section];
+        if (kicker) kicker.textContent = labels.sectionKicker;
+        if (count) count.textContent = filtered.length + (lang === 'ar' ? ' مقال' : lang === 'en' ? ' ARTICLES' : ' ARTICLES');
+        document.title = labels[section] + ' — LE FIL';
+      } else {
+        head.hidden = true;
+      }
+    }
+
+    renderTicker(filtered.length ? filtered : (langPosts.length ? langPosts : posts));
 
     // Slider: top stories (with images preferred)
     renderSlider(filtered);
@@ -315,7 +402,7 @@
     // Main grid: only articles WITH images, equal heights
     var imagePosts = filtered.filter(function (p) { return !!p.image; });
     var grid = document.getElementById('postGrid');
-    if (grid) renderCards(grid, imagePosts);
+    if (grid) renderCards(grid, imagePosts, section ? labels.empty : '');
 
     // Text-only sidebar: articles without images
     renderTextSidebar(filtered);
@@ -341,6 +428,7 @@
           '<p class="article-deck">Ce lien ne correspond à aucun article. <a href="index.html">Retour au fil</a>.</p>';
       }
       if (relatedSec) relatedSec.hidden = true;
+      initMenu('fr', '');
       return;
     }
 
@@ -348,6 +436,7 @@
     if (!LANG_LABEL[lang]) lang = 'fr';
     document.title = post.title + ' — LE FIL';
     applyLangAttrs(lang);
+    initMenu(lang, sectionOf(post));
 
     var shareUrl = location.origin + location.pathname + '?slug=' + encodeURIComponent(post.slug);
     var shareTitle = encodeURIComponent(post.title);

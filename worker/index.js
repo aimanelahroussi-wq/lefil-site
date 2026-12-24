@@ -630,6 +630,16 @@ function classifyCategory(it, story) {
   return 'CULTURE';
 }
 
+function classifySection(it, story, category) {
+  const cat = String(category || '').toUpperCase();
+  if (cat === 'SPORT') return 'sport';
+  if (cat === 'CULTURE') return 'culture';
+  const text = stripAccents([story.title, story.excerpt, stripHtml(story.content), it.feed.name, it.feed.url, it.link].join(' ')).toLowerCase();
+  const latin = /\b(maroc|morocco|moroccan|marocain|marocaine|marocains|marocaines|rabat|casablanca|marrakech|agadir|tanger|tangier|tetouan|fes|meknes|oujda|kenitra|laayoune|dakhla|sahara|hespress|aujourdhui|lavieeco|oujdacity|agadir24|marrakech7|tanjanews|zagorapress|medias24|telquel|yabiladi|bladi|h24info|le360|mapexpress|barlamane)\b/;
+  const arabic = /(المغرب|المغربية|المغربي|المغاربة|الرباط|الدار البيضاء|مراكش|أكادير|طنجة|فاس|وجدة|تطوان|القنيطرة|العيون|الداخلة|الصحراء)/;
+  return (latin.test(text) || arabic.test(text)) ? 'maroc' : 'international';
+}
+
 function cleanStory(s) {
   if (!s || typeof s !== 'object') return null;
   const lang = String(s.lang || '').toLowerCase().slice(0, 2);
@@ -672,12 +682,14 @@ async function enrichItem(it) {
 function buildPost(it, story, hash) {
   const base = slugify(story.title) || 'article';
   const slug = base + '-' + hash + '-' + story.lang;
+  const category = classifyCategory(it, story);
   return {
     slug,
     title: story.title,
     excerpt: story.excerpt,
     content: story.content,
-    category: classifyCategory(it, story),
+    category,
+    section: classifySection(it, story, category),
     lang: story.lang,
     author: 'Rédaction',
     date: it.date.toISOString(),
@@ -962,4 +974,4 @@ export default {
 };
 
 /* exports pour tests locaux */
-export { parseRssItems, parseRssItem, parseStories, cleanStory, classifyCategory, sanitizeHtml, slugify, decodeEntities, stripHtml, wordCount, buildPost, extractPageImage, extractArticleText, bingNewsCandidates, wikipediaImage, downloadImage, resolveImageUrl, decodeBingLink };
+export { parseRssItems, parseRssItem, parseStories, cleanStory, classifyCategory, classifySection, sanitizeHtml, slugify, decodeEntities, stripHtml, wordCount, buildPost, extractPageImage, extractArticleText, bingNewsCandidates, wikipediaImage, downloadImage, resolveImageUrl, decodeBingLink };
