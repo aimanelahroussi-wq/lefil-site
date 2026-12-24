@@ -709,10 +709,10 @@ html[dir="rtl"] .match-date { text-align: left; }
   display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-mono);
   font-size: 8px; font-weight: 700; background: var(--surface); border: 1px solid var(--border); border-radius: 50%;
 }
-.match-team { flex: 1; min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.match-team { flex: 1; min-width: 0; font-family: var(--font-sans); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .match-row.win .match-score { color: var(--accent); }
 .match-score { font-family: var(--font-mono); font-size: 15px; font-weight: 700; min-width: 18px; text-align: center; font-variant-numeric: tabular-nums; }
-html[lang="ar"] .match-team, html[lang="ar"] .match-badge, html[lang="ar"] .match-date { font-family: var(--font-arabic); letter-spacing: 0; }
+html[lang="ar"] .match-badge, html[lang="ar"] .match-date { font-family: var(--font-arabic); letter-spacing: 0; }
 @media (max-width: 600px) {
   .standings-table .col-opt { display: none; }
   .standings-table { font-size: 13px; }
