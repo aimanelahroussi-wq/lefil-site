@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-24T21:50:45.951Z",
+  "at": "2026-12-24T21:55:38.916Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
   "feedsFailed": [],
-  "itemsRead": 46,
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "cloture-a-agadir-de-la-journee-sur-la-gouvernance-des-en-ba5b26"
+    "treve-de-noel-en-ukraine-quelle-est-la-situation-sur-le-f9f1d2"
   ],
   "approval": "required",
   "failed": 0,
