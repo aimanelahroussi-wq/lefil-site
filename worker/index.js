@@ -887,7 +887,14 @@ async function ensureTelegramWebhook(env) {
     return { ok: true, url: webhookUrl, already: true };
   }
   const r = await tgApi(env, 'setWebhook', { url: webhookUrl, secret_token: secret, allowed_updates: ['callback_query', 'message'] });
-  if (r.ok) tgWebhookCache = { at: Date.now(), url: webhookUrl };
+  if (r.ok) {
+    tgWebhookCache = { at: Date.now(), url: webhookUrl };
+    // menu « / » du bot
+    await tgApi(env, 'setMyCommands', { commands: [
+      { command: 'autoapprove', description: 'Auto-approbation : on / off (sans argument = état)' },
+      { command: 'cancel', description: 'Annuler la modification en cours' }
+    ] });
+  }
   return { ok: !!r.ok, url: webhookUrl, result: r };
 }
 function pendingHash(bundle, fallback) {
@@ -1010,6 +1017,29 @@ async function handleTelegramMessage(env, msg) {
   const allowedChat = String(env.TELEGRAM_CHAT_ID || '');
   if (allowedChat && chatId !== allowedChat) return new Response('forbidden', { status: 403 });
   const text = String((msg && msg.text) || '').trim();
+  // commande /autoapprove on|off — active/désactive la validation Telegram des nouveaux articles
+  const am = /^\/?(?:auto[ _-]?approv(?:al|e)?|approval|approbation)(?:@[A-Za-z0-9_]+)?(?:\s+(on|off|true|false|1|0))?$/i.exec(text);
+  if (am) {
+    const cur = await getControl(env);
+    const arg = (am[1] || '').toLowerCase();
+    if (!arg) {
+      await sendTelegram(env, '⚙️ Auto-approbation : ' + (cur.requireApproval ? 'ACTIVÉE ✅' : 'DÉSACTIVÉE ⚡') + '\n\nCommandes :\n/autoapprove on — chaque nouvel article attend Publier/Rejeter\n/autoapprove off — publication directe automatique');
+      return new Response('ok', { status: 200 });
+    }
+    const on = arg === 'on' || arg === 'true' || arg === '1';
+    const prev = await readRepoJson(env, 'data/control.json') || {};
+    const next = Object.assign({}, prev, { requireApproval: on, updatedAt: new Date().toISOString() });
+    try {
+      await commitFiles(env, 'telegram: auto-approbation ' + (on ? 'activée' : 'désactivée'), { 'data/control.json': JSON.stringify(next, null, 2) + '\n' });
+    } catch (e) {
+      await sendTelegram(env, '❌ Échec mise à jour : ' + (e && e.message ? e.message : e));
+      return new Response('ok', { status: 200 });
+    }
+    await sendTelegram(env, on
+      ? '✅ Auto-approbation ACTIVÉE — chaque nouvel article sera envoyé ici pour Publier / Corriger / Rejeter.'
+      : '⚡ Auto-approbation DÉSACTIVÉE — les nouveaux articles sont publiés directement, sans validation Telegram.' + '\n(Les articles déjà en attente restent à valider.)');
+    return new Response('ok', { status: 200 });
+  }
   if (!text || text.startsWith('/')) return new Response('ok', { status: 200 });
   if (/^\/?(cancel|annuler|إلغاء)$/i.test(text)) {
     const found = await findEditingBundle(env);
