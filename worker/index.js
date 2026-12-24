@@ -269,6 +269,91 @@ async function wikipediaImage(title) {
   } catch (e) { /* rien */ }
   return '';
 }
+
+/* DuckDuckGo Images — renvoie des URL d'images directement (JSON). */
+async function duckduckgoImages(title) {
+  const q = String(title || '').slice(0, 120);
+  if (!q) return [];
+  const out = [];
+  try {
+    const res = await fetch('https://duckduckgo.com/i.js?q=' + encodeURIComponent(q) + '&o=json', {
+      headers: { 'User-Agent': UA, 'Accept': 'application/json' },
+      signal: AbortSignal.timeout(12000)
+    });
+    if (!res.ok) return out;
+    const j = await res.json();
+    const results = Array.isArray(j.results) ? j.results : [];
+    for (const r of results) {
+      const u = r && (r.image || r.url || r.thumbnail);
+      if (u) {
+        const abs = resolveImageUrl(String(u), 'https://duckduckgo.com/');
+        if (abs && isValidImage(abs) && !out.includes(abs)) out.push(abs);
+      }
+      if (out.length >= 3) break;
+    }
+  } catch (e) { /* rien */ }
+  return out;
+}
+
+/* Bing Images — recherche d'images classique (HTML). */
+async function bingImages(title) {
+  const q = String(title || '').slice(0, 120);
+  if (!q) return [];
+  const out = [];
+  try {
+    const res = await fetch('https://www.bing.com/images/search?q=' + encodeURIComponent(q) + '&form=HDRSC2&first=1&count=20', {
+      headers: { 'User-Agent': UA, 'Accept-Language': 'en-US,en;q=0.8' },
+      signal: AbortSignal.timeout(12000)
+    });
+    if (!res.ok) return out;
+    const html = await res.text();
+    // m&url=... dans les métadonnées des tuiles d'images Bing
+    const re = /"m"\s*:\s*\{[\s\S]*?"mediaurl"\s*:\s*"([^"]+)"[\s\S]*?\}/gi;
+    let m;
+    while ((m = re.exec(html)) && out.length < 4) {
+      try {
+        const u = decodeURIComponent(m[1].replace(/\\/g, ''));
+        const abs = resolveImageUrl(u, 'https://www.bing.com/');
+        if (abs && isValidImage(abs) && !out.includes(abs)) out.push(abs);
+      } catch (e) {}
+    }
+    // fallback : src URLs directes dans  des tuiles
+    if (!out.length) {
+      for (const im of html.matchAll(/<img[^>]+src=["']([^"']+)["']/gi)) {
+        const abs = resolveImageUrl(im[1], 'https://www.bing.com/');
+        if (abs && isValidImage(abs) && !out.includes(abs)) out.push(abs);
+        if (out.length >= 4) break;
+      }
+    }
+  } catch (e) { /* rien */ }
+  return out;
+}
+
+/* Google Images — recherche d'images classique (HTML). */
+async function googleImages(title) {
+  const q = String(title || '').slice(0, 120);
+  if (!q) return [];
+  const out = [];
+  try {
+    const res = await fetch('https://www.google.com/search?q=' + encodeURIComponent(q) + '&tbm=isch&safe=off', {
+      headers: { 'User-Agent': UA, 'Accept-Language': 'en-US,en;q=0.8' },
+      signal: AbortSignal.timeout(12000)
+    });
+    if (!res.ok) return out;
+    const html = await res.text();
+    // Google encode les URLs d'images dans des JSON imbriqués ou des 
+    const re = /https?:\/\/[^"\\&]+\.(?:jpg|jpeg|png|webp)[^"\\&]*/gi;
+    let m;
+    while ((m = re.exec(html)) && out.length < 3) {
+      try {
+        const u = decodeEntities(m[0]).replace(/\\u0026/g, '&').replace(/\\/g, '');
+        const abs = resolveImageUrl(u, 'https://www.google.com/');
+        if (abs && isValidImage(abs) && !out.includes(abs)) out.push(abs);
+      } catch (e) {}
+    }
+  } catch (e) { /* rien */ }
+  return out;
+}
 async function findFallbackImage(env, it, stories, exclude) {
   const en = stories.find((s) => s.lang === 'en') || stories[0];
   const fr = stories.find((s) => s.lang === 'fr') || en;
@@ -301,6 +386,15 @@ async function findFallbackImage(env, it, stories, exclude) {
   // 2) Wikipédia (sujets, personnes, lieux, événements)
   const wiki = await wikipediaImage(title);
   if (wiki) add(wiki);
+
+  // 3) DuckDuckGo Images
+  for (const u of await duckduckgoImages(title)) add(u);
+
+  // 4) Bing Images
+  for (const u of await bingImages(title)) add(u);
+
+  // 5) Google Images
+  for (const u of await googleImages(title)) add(u);
 
   let tested = 0;
   for (const url of candidates) {
