@@ -289,6 +289,11 @@
     el.innerHTML = posts.map(cardHTML).join('');
   }
 
+  function applyLangAttrs(lang) {
+    document.documentElement.setAttribute('lang', lang);
+    document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+  }
+
   function markActiveLang(lang, linksSelector) {
     document.querySelectorAll((linksSelector || '.lang-switch') + ' a').forEach(function (a) {
       a.classList.toggle('active', (a.getAttribute('data-lang') || '').toLowerCase() === lang);
@@ -299,6 +304,8 @@
   function initIndex(posts) {
     renderTicker(posts);
     var lang = (qs('lang') || 'fr').toLowerCase();
+    if (!LANG_LABEL[lang]) lang = 'fr';
+    applyLangAttrs(lang);
     markActiveLang(lang);
     var filtered = posts.filter(function (p) { return (p.lang || 'fr').toLowerCase() === lang; });
 
@@ -336,8 +343,9 @@
     }
 
     var lang = (post.lang || 'fr').toLowerCase();
+    if (!LANG_LABEL[lang]) lang = 'fr';
     document.title = post.title + ' — LE FIL';
-    document.documentElement.setAttribute('lang', lang);
+    applyLangAttrs(lang);
 
     var shareUrl = location.origin + location.pathname + '?slug=' + encodeURIComponent(post.slug);
     var shareTitle = encodeURIComponent(post.title);

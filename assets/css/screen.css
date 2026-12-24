@@ -1,5 +1,13 @@
 /* ===== LE FIL — SITE STYLES ===== */
 
+@font-face {
+  font-family: "Pandai Junior";
+  src: url("../fonts/pandai-junior-arabic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg: #000000;
   --fg: #FFFFFF;
@@ -12,7 +20,7 @@
   --font-mono: "Space Mono", "Courier New", monospace;
   --font-sans: "Archivo", Helvetica, Arial, sans-serif;
   --font-display: "Anton", Impact, sans-serif;
-  --font-arabic: "Tajawal", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font-arabic: "Pandai Junior", "Tajawal", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
   --space: 8px;
   --transition: 100ms linear;
 }
@@ -43,6 +51,13 @@ body {
   transition: background var(--transition), color var(--transition);
 }
 html[lang="ar"] body { font-family: var(--font-arabic); }
+html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3, html[lang="ar"] h4,
+html[lang="ar"] .article-title, html[lang="ar"] .article-body blockquote {
+  font-family: var(--font-arabic);
+  text-transform: none;
+  letter-spacing: 0;
+}
+html[dir="rtl"] .article-body ul, html[dir="rtl"] .article-body ol { margin: 0 24px 24px 0; }
 
 .container { max-width: 1000px; margin: 0 auto; padding: 0 var(--space); }
 
