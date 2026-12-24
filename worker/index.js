@@ -8,9 +8,9 @@
  *   GITHUB_TOKEN     (obligatoire) fine-grained PAT sur aimanelahroussi-wq/lefil-site, Contents: Read and write
  *   CRON_KEY         (optionnel) mot de passe pour déclencher à la main : /__cron?key=CRON_KEY
  *   TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID (optionnel) alertes + approbation des articles (boutons Publier / Rejeter)
- *   TELEGRAM_WEBHOOK_SECRET (optionnel) secret du webhook Telegram (défaut : CRON_KEY si format valide)
+ *   TELEGRAM_WEBHOOK_SECRET (optionnel) secret du webhook Telegram (défaut : dérivé de CRON_KEY)
  *   Approbation : data/control.json { "requireApproval": false } pour republier directement (défaut : true)
- *   Activer le webhook Telegram : GET /__telegram?key=CRON_KEY&set=1
+ *   Le webhook Telegram est enregistré automatiquement par le cron ; manuel : GET /__telegram?key=CRON_KEY&set=1
  *   X_ACCESS_TOKEN   (optionnel) token OAuth2 user (write) pour poster sur X
  *   FB_PAGE_TOKEN + FB_PAGE_ID (optionnel) Page Facebook (feed)
  *   IG_BUSINESS_ID   (optionnel) compte Instagram Business lié à la Page (réutilise FB_PAGE_TOKEN)
@@ -832,13 +832,37 @@ async function sendTelegram(env, text) {
 }
 
 /* ================= approbation via Telegram ================= */
-function tgWebhookSecret(env) {
+async function tgWebhookSecret(env) {
   if (!env) return '';
   const explicit = String(env.TELEGRAM_WEBHOOK_SECRET || '').trim();
   if (/^[A-Za-z0-9_-]{1,256}$/.test(explicit)) return explicit;
   const cron = String(env.CRON_KEY || '').trim();
   if (/^[A-Za-z0-9_-]{1,256}$/.test(cron)) return cron;
+  if (cron) {
+    // dérive un secret valide pour Telegram (A-Za-z0-9) depuis CRON_KEY
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('scoop212-tg:' + cron));
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
   return '';
+}
+/* Enregistre (ou met à jour) automatiquement le webhook Telegram au démarrage du cron. */
+let tgWebhookCache = { at: 0, url: '' };
+async function ensureTelegramWebhook(env) {
+  if (!env || !env.TELEGRAM_BOT_TOKEN) return { ok: false, skipped: 'TELEGRAM_BOT_TOKEN manquant' };
+  const secret = await tgWebhookSecret(env);
+  if (!secret) return { ok: false, skipped: 'ni TELEGRAM_WEBHOOK_SECRET ni CRON_KEY' };
+  const webhookUrl = SITE_URL + '/api/telegram/webhook';
+  if (tgWebhookCache.url === webhookUrl && Date.now() - tgWebhookCache.at < 6 * 3600 * 1000) {
+    return { ok: true, url: webhookUrl, already: true };
+  }
+  const info = await tgApi(env, 'getWebhookInfo', {});
+  if (info && info.ok && info.result && info.result.url === webhookUrl) {
+    tgWebhookCache = { at: Date.now(), url: webhookUrl };
+    return { ok: true, url: webhookUrl, already: true };
+  }
+  const r = await tgApi(env, 'setWebhook', { url: webhookUrl, secret_token: secret, allowed_updates: ['callback_query'] });
+  if (r.ok) tgWebhookCache = { at: Date.now(), url: webhookUrl };
+  return { ok: !!r.ok, url: webhookUrl, result: r };
 }
 function pendingHash(bundle, fallback) {
   if (bundle && bundle.hash) return String(bundle.hash);
@@ -1892,7 +1916,7 @@ export default {
         hasGithubToken: !!(env && env.GITHUB_TOKEN),
         hasCronKey: !!(env && env.CRON_KEY),
         hasTelegram: !!(env && env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID),
-        hasTelegramWebhookSecret: !!tgWebhookSecret(env || {}),
+        hasTelegramWebhookSecret: !!(await tgWebhookSecret(env || {})),
         hasX: !!(env && env.X_ACCESS_TOKEN),
         hasFacebook: !!(env && env.FB_PAGE_TOKEN && env.FB_PAGE_ID),
         hasInstagram: !!(env && env.FB_PAGE_TOKEN && env.IG_BUSINESS_ID),
@@ -1954,7 +1978,7 @@ export default {
     }
     if (url.pathname === '/api/telegram/webhook') {
       if (request.method !== 'POST') return new Response('Method Not Allowed', { status: 405 });
-      const expected = tgWebhookSecret(env);
+      const expected = await tgWebhookSecret(env);
       const got = request.headers.get('X-Telegram-Bot-Api-Secret-Token') || '';
       if (!expected || got !== expected) return new Response('forbidden', { status: 403 });
       let update = null;
@@ -1974,11 +1998,11 @@ export default {
         return new Response('TELEGRAM_BOT_TOKEN manquant dans les secrets du Worker.', { status: 400, headers: { 'content-type': 'text/plain; charset=utf-8' } });
       }
       if (url.searchParams.get('set') === '1') {
-        const secret = tgWebhookSecret(env);
+        const secret = await tgWebhookSecret(env);
         if (!secret) {
-          return new Response('Secret webhook invalide : définis TELEGRAM_WEBHOOK_SECRET (A-Za-z0-9_-) ou CRON_KEY au format valide.', { status: 400, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+          return new Response('Secret webhook introuvable : définis TELEGRAM_WEBHOOK_SECRET ou CRON_KEY dans les secrets du Worker.', { status: 400, headers: { 'content-type': 'text/plain; charset=utf-8' } });
         }
-        const webhookUrl = url.origin + '/api/telegram/webhook';
+        const webhookUrl = SITE_URL + '/api/telegram/webhook';
         const r = await tgApi(env, 'setWebhook', { url: webhookUrl, secret_token: secret, allowed_updates: ['callback_query'] });
         return new Response(JSON.stringify({ webhook: webhookUrl, result: r }, null, 2), {
           headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
@@ -2013,7 +2037,16 @@ export default {
     return new Response('Scoop212', { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8' } });
   },
   async scheduled(event, env, ctx) {
-    const task = runAutomation(env).catch(async (e) => {
+    const task = (async () => {
+      // auto-configuration du webhook Telegram (boutons Publier / Rejeter) — idempotent
+      try {
+        const hook = await ensureTelegramWebhook(env);
+        if (hook && !hook.ok && !hook.already && hook.result) console.error('Scoop212 telegram webhook: ' + JSON.stringify(hook.result).slice(0, 300));
+      } catch (e) {
+        console.error('Scoop212 telegram webhook: ' + (e && e.message ? e.message : e));
+      }
+      return runAutomation(env);
+    })().catch(async (e) => {
       console.error('Scoop212 cron: erreur fatale — ' + (e && e.stack ? e.stack : e));
       await reportFailure(env, 'erreur fatale', e);
     });
