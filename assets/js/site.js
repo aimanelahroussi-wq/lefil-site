@@ -432,7 +432,7 @@
     return '' +
       '<article class="carousel-slide' + (idx === 0 ? ' active' : '') + '" data-slug="' + esc(p.slug) + '">' +
         '<a class="carousel-media" href="' + postUrl(p) + '" tabindex="-1" aria-hidden="true">' +
-          '<img src="' + esc(p.image) + '" alt="" loading="' + (idx === 0 ? 'eager' : 'lazy') + '">' +
+          '<img src="' + esc(p.image) + '" alt="" loading="eager">' +
         '</a>' +
         '<div class="carousel-body">' +
           '<div class="carousel-meta">' +
