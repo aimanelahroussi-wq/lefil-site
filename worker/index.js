@@ -4,8 +4,8 @@
  *  - cron (scheduled) : flux RSS -> Gemini FR/EN/AR -> commit GitHub (data/posts/*.json)
  *
  * Secrets à définir dans Cloudflare → Worker lefil-site → Settings → Variables and Secrets :
- *   GROQ_API_KEY     (optionnel) clé Groq — si présente, Groq est utilisé à la place de Gemini
- *   GEMINI_API_KEY   (optionnel) clé Gemini — utilisée si GROQ_API_KEY est absente
+ *   GROQ_API_KEY     (optionnel) clé Groq — essayé en premier si présente
+ *   GEMINI_API_KEY   (optionnel) clé Gemini — secours si Groq échoue, ou fournisseur principal sans Groq
  *   GITHUB_TOKEN     (obligatoire) fine-grained PAT sur aimanelahroussi-wq/lefil-site, Contents: Read and write
  *   CRON_KEY         (optionnel) mot de passe pour déclencher à la main : /__cron?key=CRON_KEY
  *   TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID (optionnel) alertes après 3 échecs consécutifs
@@ -573,9 +573,24 @@ async function callGroq(env, it, extra) {
   throw lastErr || new Error('Groq indisponible');
 }
 
-function callAI(env, it, extra) {
-  if (env.GROQ_API_KEY) return callGroq(env, it, extra);
-  return callGemini(env, it, extra);
+/* Fournisseur principal puis secours : Groq → Gemini (ou Gemini seul).
+   Chaque fournisseur essaie déjà jusqu’à 3-4 modèles avant d’abandonner. */
+async function callAI(env, it, extra) {
+  const providers = [];
+  if (env.GROQ_API_KEY) providers.push(['Groq', callGroq]);
+  if (env.GEMINI_API_KEY) providers.push(['Gemini', callGemini]);
+  if (!providers.length) throw new Error('Aucune clé IA configurée (GROQ_API_KEY ou GEMINI_API_KEY)');
+  let lastErr = null;
+  for (const [name, fn] of providers) {
+    try {
+      return await fn(env, it, extra);
+    } catch (e) {
+      lastErr = e;
+      const msg = e && e.message ? e.message : String(e);
+      log('Scoop212 IA: ' + name + ' a échoué (' + msg.slice(0, 200) + ')' + (name === providers[0][0] && providers.length > 1 ? ' → bascule sur ' + providers[1][0] : ''));
+    }
+  }
+  throw lastErr || new Error('IA indisponible');
 }
 
 /* ================= parsing des réponses ================= */
@@ -881,7 +896,7 @@ async function runAutomation(env, opts = {}) {
   const now = new Date();
   const feeds = await fetchFeeds(env);
   if (!feeds.length) { log('Scoop212 cron: feeds.json illisible'); return done('feeds illisible'); }
-  log('Scoop212 cron: ' + feeds.length + ' flux, fournisseur IA = ' + (env.GROQ_API_KEY ? 'Groq' : 'Gemini'));
+  log('Scoop212 cron: ' + feeds.length + ' flux, IA = ' + (env.GROQ_API_KEY && env.GEMINI_API_KEY ? 'Groq (secours Gemini)' : env.GROQ_API_KEY ? 'Groq seul' : 'Gemini seul'));
 
   // rotation déterministe des flux (pas d'état à stocker)
   const batches = Math.ceil(feeds.length / FEED_BATCH);
