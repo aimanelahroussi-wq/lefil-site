@@ -36,9 +36,9 @@
   /* ---------- sections ---------- */
   var SECTIONS = ['maroc', 'economic', 'sport', 'culture'];
   var MENU_LABELS = {
-    fr: { title: 'RUBRIQUES', latest: 'À LA UNE', maroc: 'MAROC', economic: 'ÉCONOMIE', sport: 'SPORT', football: 'FOOTBALL', basketball: 'BASKETBALL', tennis: 'TENNIS', culture: 'CULTURE', menu: 'Ouvrir le menu', close: 'Fermer le menu', empty: 'Aucun article dans cette rubrique pour l’instant.', sectionKicker: 'RUBRIQUE' },
-    en: { title: 'SECTIONS', latest: 'LATEST', maroc: 'MOROCCO', economic: 'ECONOMY', sport: 'SPORTS', football: 'FOOTBALL', basketball: 'BASKETBALL', tennis: 'TENNIS', culture: 'CULTURE', menu: 'Open menu', close: 'Close menu', empty: 'No articles in this section yet.', sectionKicker: 'SECTION' },
-    ar: { title: 'الأقسام', latest: 'آخر الأخبار', maroc: 'المغرب', economic: 'اقتصاد', sport: 'رياضة', football: 'كرة القدم', basketball: 'كرة السلة', tennis: 'التنس', culture: 'ثقافة', menu: 'فتح القائمة', close: 'إغلاق القائمة', empty: 'لا توجد مقالات في هذا القسم حالياً.', sectionKicker: 'القسم' }
+    fr: { title: 'RUBRIQUES', latest: 'À LA UNE', maroc: 'MAROC', economic: 'ÉCONOMIE', sport: 'SPORT', sportnews: 'ACTUS SPORT', football: 'FOOTBALL', basketball: 'BASKETBALL', tennis: 'TENNIS', culture: 'CULTURE', menu: 'Ouvrir le menu', close: 'Fermer le menu', empty: 'Aucun article dans cette rubrique pour l’instant.', sectionKicker: 'RUBRIQUE' },
+    en: { title: 'SECTIONS', latest: 'LATEST', maroc: 'MOROCCO', economic: 'ECONOMY', sport: 'SPORTS', sportnews: 'SPORTS NEWS', football: 'FOOTBALL', basketball: 'BASKETBALL', tennis: 'TENNIS', culture: 'CULTURE', menu: 'Open menu', close: 'Close menu', empty: 'No articles in this section yet.', sectionKicker: 'SECTION' },
+    ar: { title: 'الأقسام', latest: 'آخر الأخبار', maroc: 'المغرب', economic: 'اقتصاد', sport: 'رياضة', sportnews: 'أخبار الرياضة', football: 'كرة القدم', basketball: 'كرة السلة', tennis: 'التنس', culture: 'ثقافة', menu: 'فتح القائمة', close: 'إغلاق القائمة', empty: 'لا توجد مقالات في هذا القسم حالياً.', sectionKicker: 'القسم' }
   };
 
   function isMoroccoPost(p) {
@@ -78,6 +78,7 @@
     var drop = document.querySelector('.cat-drop');
     if (drop) {
       var subHrefs = {
+        sport: 'index.html?lang=' + encodeURIComponent(lang) + '&section=sport',
         football: 'football.html?lang=' + encodeURIComponent(lang),
         basketball: 'sport.html?lang=' + encodeURIComponent(lang) + '&sport=basketball&league=nba',
         tennis: 'sport.html?lang=' + encodeURIComponent(lang) + '&sport=tennis&league=atp'
