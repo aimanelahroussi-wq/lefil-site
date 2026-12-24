@@ -475,6 +475,10 @@ function parseRssItems(xml) {
   return items;
 }
 async function fetchFeed(feed) {
+  // elbotola.com n'a pas de flux RSS standard : on scrape sa page d'actualités
+  if (/elbotola\.com/i.test(feed.url || '')) {
+    return scrapeElBotola(feed);
+  }
   const res = await fetch(feed.url, {
     redirect: 'follow',
     signal: AbortSignal.timeout(15000),
@@ -486,6 +490,61 @@ async function fetchFeed(feed) {
   if (!res.ok) throw new Error('HTTP ' + res.status);
   const xml = await res.text();
   return parseRssItems(xml);
+}
+
+/* ================= El Botola scraper (pas de flux RSS) ================= */
+async function scrapeElBotola(feed) {
+  const lang = String(feed.lang || 'ar');
+  const url = lang === 'fr' ? 'https://www.elbotola.com/fr/news' : 'https://www.elbotola.com/news';
+  const res = await fetch(url, {
+    redirect: 'follow',
+    signal: AbortSignal.timeout(20000),
+    headers: {
+      'User-Agent': UA,
+      'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      'Accept-Language': lang === 'fr' ? 'fr-FR,fr;q=0.9' : 'ar-AE,ar;q=0.9'
+    }
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const html = await res.text();
+  return parseElBotolaNews(html, feed);
+}
+
+/* Extrait la liste d'articles depuis le JSON-LD ItemList de la page /news d'El Botola. */
+function parseElBotolaNews(html, feed) {
+  const items = [];
+  const seen = new Set();
+  const ldMatches = [...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+  for (const m of ldMatches) {
+    let j;
+    try { j = JSON.parse(m[1]); } catch (e) { continue; }
+    const graphs = Array.isArray(j) ? j : (j && j['@graph'] ? j['@graph'] : []);
+    for (const g of graphs) {
+      if (!g || !Array.isArray(g.itemListElement)) continue;
+      for (const li of g.itemListElement) {
+        const it = li && li.item ? li.item : li;
+        if (!it || it['@type'] !== 'NewsArticle') continue;
+        const title = cleanTitle(it.headline || it.name || '');
+        let link = it.url || '';
+        if (!title || !link) continue;
+        if (!/^https?:\/\//i.test(link)) link = 'https://www.elbotola.com' + link;
+        if (seen.has(link)) continue;
+        seen.add(link);
+        const image = Array.isArray(it.image) ? String(it.image[0] || '') : String(it.image || '');
+        items.push({
+          title,
+          link,
+          dateRaw: it.datePublished || '',
+          bodyText: '',
+          contentHtml: '',
+          creator: 'Elbotola',
+          categories: [],
+          image: isValidImage(image) ? image : ''
+        });
+      }
+    }
+  }
+  return items.slice(0, 12);
 }
 
 /* ================= Gemini ================= */

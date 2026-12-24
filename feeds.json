@@ -65,6 +65,14 @@
     { "name": "Al Maghrib Today", "url": "https://almaghribtoday.net/home/rss.xml", "lang": "fr" },
     { "name": "Marrakech 7", "url": "https://marrakech7.com/feed", "lang": "fr" },
     { "name": "Zagora Press", "url": "https://zagorapress.com/feed", "lang": "fr" },
-    { "name": "Tanja News", "url": "https://tanjanews.com/feed", "lang": "fr" }
+    { "name": "Tanja News", "url": "https://tanjanews.com/feed", "lang": "fr" },
+
+    { "name": "Elbotola AR", "url": "https://www.elbotola.com/news", "lang": "ar", "category": "SPORT", "type": "elbotola" },
+    { "name": "Elbotola FR", "url": "https://www.elbotola.com/fr/news", "lang": "fr", "category": "SPORT", "type": "elbotola" },
+
+    { "name": "Le360", "url": "https://www.le360.ma/rss", "lang": "fr" },
+    { "name": "Yabiladi FR", "url": "http://fr.yabiladi.com/rss/", "lang": "fr" },
+    { "name": "Sky News Arabia", "url": "https://www.skynewsarabia.com/rss", "lang": "ar" },
+    { "name": "Al Arabiya", "url": "https://www.alarabiya.net/.rss", "lang": "ar" }
   ]
 }
