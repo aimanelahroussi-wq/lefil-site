@@ -507,6 +507,14 @@
 
   /* ---------- page: football (classements + scores) ---------- */
   var FOOTBALL_LEAGUES = ['botola', 'ligue1', 'premier', 'laliga', 'seriea', 'ucl'];
+  var LEAGUE_LOGOS = {
+    botola: 'https://upload.wikimedia.org/wikipedia/fr/2/2f/Botola-logo-maroc.png',
+    ligue1: 'https://a.espncdn.com/i/leaguelogos/soccer/500/9.png',
+    premier: 'https://a.espncdn.com/i/leaguelogos/soccer/500/23.png',
+    laliga: 'https://a.espncdn.com/i/leaguelogos/soccer/500/15.png',
+    seriea: 'https://a.espncdn.com/i/leaguelogos/soccer/500/12.png',
+    ucl: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2.png'
+  };
   var LEAGUE_LABELS = {
     fr: { botola: 'Botola Pro', ligue1: 'Ligue 1', premier: 'Premier League', laliga: 'Liga', seriea: 'Serie A', ucl: 'Ligue des champions' },
     en: { botola: 'Botola Pro', ligue1: 'Ligue 1', premier: 'Premier League', laliga: 'La Liga', seriea: 'Serie A', ucl: 'Champions League' },
@@ -581,9 +589,10 @@
       '<th class="col-center">' + esc(L.gd) + '</th>' +
       '<th class="col-center col-pts">' + esc(L.pts) + '</th></tr></thead><tbody>';
     rows.forEach(function (r, i) {
+      var mono = '<span class="team-badge" aria-hidden="true">' + esc(monogram(r.team)) + '</span>';
       var badge = r.logo
-        ? '<img class="team-logo" src="' + esc(r.logo) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
-        : '<span class="team-badge" aria-hidden="true">' + esc(monogram(r.team)) + '</span>';
+        ? '<span class="team-badge-wrap">' + mono + '<img class="team-logo" src="' + esc(r.logo) + '" alt="" loading="lazy" onerror="this.remove()"></span>'
+        : mono;
       var gd = r.gd > 0 ? '+' + r.gd : String(r.gd == null ? '' : r.gd);
       html += '<tr' + (i < 4 ? ' class="qual"' : '') + '>' +
         '<td class="col-pos">' + esc(r.rank) + '</td>' +
@@ -609,9 +618,10 @@
     var hs = Number(h.score);
     var as = Number(a.score);
     function row(t, win) {
+      var ph = '<span class="match-logo placeholder" aria-hidden="true">' + esc(monogram(t.name)) + '</span>';
       var logo = t.logo
-        ? '<img class="match-logo" src="' + esc(t.logo) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
-        : '<span class="match-logo placeholder" aria-hidden="true">' + esc(monogram(t.name)) + '</span>';
+        ? '<span class="match-logo-wrap">' + ph + '<img class="match-logo" src="' + esc(t.logo) + '" alt="" loading="lazy" onerror="this.remove()"></span>'
+        : ph;
       return '<div class="match-row' + (win ? ' win' : '') + '">' + logo +
         '<span class="match-team" dir="auto">' + esc(t.name || '') + '</span>' +
         (showScore ? '<span class="match-score">' + esc(t.score == null || t.score === '' ? '0' : t.score) + '</span>' : '') + '</div>';
@@ -668,7 +678,10 @@
     var tabs = document.getElementById('leagueTabs');
     if (tabs) {
       tabs.innerHTML = FOOTBALL_LEAGUES.map(function (k) {
-        return '<button class="league-tab' + (k === league ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (k === league ? 'true' : 'false') + '" data-league="' + esc(k) + '">' + esc(leagueNames[k] || k) + '</button>';
+        var logo = LEAGUE_LOGOS[k]
+          ? '<img class="league-tab-logo" src="' + esc(LEAGUE_LOGOS[k]) + '" alt="" loading="lazy" onerror="this.remove()">'
+          : '';
+        return '<button class="league-tab' + (k === league ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (k === league ? 'true' : 'false') + '" data-league="' + esc(k) + '">' + logo + '<span>' + esc(leagueNames[k] || k) + '</span></button>';
       }).join('');
     }
 

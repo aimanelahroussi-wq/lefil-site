@@ -934,6 +934,85 @@ const FOOTBALL_LEAGUES = {
 const FOOTBALL_TTL = 5 * 60 * 1000;
 const footballCache = new Map();
 
+const FOOTBALL_LEAGUE_LOGOS = {
+  botola: 'https://upload.wikimedia.org/wikipedia/fr/2/2f/Botola-logo-maroc.png',
+  ligue1: 'https://a.espncdn.com/i/leaguelogos/soccer/500/9.png',
+  premier: 'https://a.espncdn.com/i/leaguelogos/soccer/500/23.png',
+  laliga: 'https://a.espncdn.com/i/leaguelogos/soccer/500/15.png',
+  seriea: 'https://a.espncdn.com/i/leaguelogos/soccer/500/12.png',
+  ucl: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2.png'
+};
+
+const LIVESCORE_TEAM_IMG = 'https://storage.livescore.com/images/team/medium/';
+const BOTOLA_LOGOS = {
+  'kac marrakech': 'enet/102042.png', 'kacm': 'enet/102042.png',
+  'cod meknes': 'enet/102032.png',
+  'ir tanger': 'enet/316657.png', 'ittihad tanger': 'enet/316657.png',
+  'wydad ac': 'enet/102050.png', 'wydad casablanca': 'enet/102050.png',
+  'hus agadir': 'enet/102037.png', 'hassania agadir': 'enet/102037.png',
+  'rs berkane': 'enet/316652.png',
+  'as far': 'enet/102035.png', 'far rabat': 'enet/102035.png',
+  'fus rabat': 'enet/102036.png',
+  'raja ca': 'enet/102049.png', 'raja casablanca': 'enet/102049.png',
+  'mas fez': 'enet/102043.png', 'mas fes': 'enet/102043.png',
+  'ws temara': 'enet/570488.png', 'widad temara': 'enet/570488.png',
+  'dh el jadida': 'enet/102033.png', 'difaa el jadida': 'enet/102033.png',
+  'uts rabat': 'enet/320835.png', 'union touarga sport': 'enet/320835.png',
+  'us amal tiznit': 'enet/1899432.png',
+  'ma tetouan': 'enet/102044.png', 'mat tetouan': 'enet/102044.png',
+  'rca zemamra': 'enet/950070.png', 'renaissance club zemamra': 'enet/950070.png'
+};
+
+const TEAM_ALIASES = {
+  'athletic bilbao': 'athletic club'
+};
+
+function normalizeTeamName(name) {
+  return String(name || '')
+    .replace(/ø/gi, 'o').replace(/ł/gi, 'l').replace(/đ/gi, 'd').replace(/ß/gi, 'ss')
+    .replace(/[æÆ]/g, 'ae').replace(/[œŒ]/g, 'oe')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function botolaLogo(name) {
+  const key = normalizeTeamName(name);
+  const img = BOTOLA_LOGOS[key];
+  return img ? LIVESCORE_TEAM_IMG + img : '';
+}
+
+async function getEspnTeams(slug) {
+  const j = await fetchFootballJson('https://site.api.espn.com/apis/site/v2/sports/soccer/' + slug + '/teams');
+  const leagues = (j && j.sports && j.sports[0] && j.sports[0].leagues) || [];
+  const teams = [];
+  for (const lg of leagues) {
+    for (const entry of (lg.teams || [])) {
+      const t = entry.team || entry;
+      const logos = t.logos || [];
+      const logo = t.logo || (logos[0] && logos[0].href) || '';
+      if (!logo) continue;
+      const names = [t.displayName, t.shortDisplayName, t.name, t.nickname, t.abbreviation, t.location]
+        .map(normalizeTeamName).filter(Boolean);
+      teams.push({ key: normalizeTeamName(t.displayName || t.name), names: [...new Set(names)], logo });
+    }
+  }
+  return teams;
+}
+
+function findTeamLogo(name, teams) {
+  const n = normalizeTeamName(name);
+  if (!n || !teams || !teams.length) return '';
+  const alias = TEAM_ALIASES[n] || n;
+  const exact = teams.find(t => t.names.includes(alias));
+  if (exact) return exact.logo;
+  const cands = teams
+    .filter(t => t.names.some(x => x.length >= 4 && (x.includes(alias) || alias.includes(x))))
+    .sort((a, b) => a.key.length - b.key.length);
+  return cands.length ? cands[0].logo : '';
+}
+
 function numOrZero(v) {
   const n = Number(v);
   return isFinite(n) ? n : 0;
@@ -1166,8 +1245,8 @@ async function getLivescoreMatches(league) {
           date: esdToIso(ev.Esd),
           state,
           status: eps === 'FT' ? 'FT' : eps,
-          home: { name: t1.Nm || '', short: t1.Abr || '', logo: '', score: ev.Tr1 != null ? String(ev.Tr1) : '' },
-          away: { name: t2.Nm || '', short: t2.Abr || '', logo: '', score: ev.Tr2 != null ? String(ev.Tr2) : '' }
+          home: { name: t1.Nm || '', short: t1.Abr || '', logo: t1.Img ? LIVESCORE_TEAM_IMG + t1.Img : '', score: ev.Tr1 != null ? String(ev.Tr1) : '' },
+          away: { name: t2.Nm || '', short: t2.Abr || '', logo: t2.Img ? LIVESCORE_TEAM_IMG + t2.Img : '', score: ev.Tr2 != null ? String(ev.Tr2) : '' }
         });
       }
     }
@@ -1179,12 +1258,17 @@ async function getFootball(league) {
   const hit = footballCache.get(league);
   if (hit && Date.now() - hit.at < FOOTBALL_TTL) return hit.data;
   const cfg = FOOTBALL_LEAGUES[league];
-  const [standings, matches] = await Promise.all([
+  const [standings, matches, teams] = await Promise.all([
     getWikiStandings(league),
-    cfg.scores === 'livescore' ? getLivescoreMatches(league) : getEspnMatches(cfg.slug)
+    cfg.scores === 'livescore' ? getLivescoreMatches(league) : getEspnMatches(cfg.slug),
+    league === 'botola' ? Promise.resolve([]) : getEspnTeams(cfg.slug).catch(() => [])
   ]);
+  for (const r of standings) {
+    r.logo = league === 'botola' ? botolaLogo(r.team) : findTeamLogo(r.team, teams);
+  }
   const data = {
     league,
+    leagueLogo: FOOTBALL_LEAGUE_LOGOS[league] || '',
     source: 'Wikipédia · ' + (cfg.scores === 'livescore' ? 'LiveScore' : 'ESPN'),
     updatedAt: new Date().toISOString(),
     standings,
