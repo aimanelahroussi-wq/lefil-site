@@ -707,7 +707,7 @@
           '<td class="col-center">' + esc(r.played) + '</td>' +
           '<td class="col-center">' + esc(r.win) + '</td>' +
           '<td class="col-center">' + esc(r.loss) + '</td>' +
-          '<td class="col-center">' + esc(gdOf(r)) + '</td>' +
+          '<td class="col-center" dir="ltr">' + esc(gdOf(r)) + '</td>' +
           '<td class="col-center col-pts">' + esc(r.points) + '</td></tr>';
       });
       html += '</tbody></table></div>';
@@ -733,7 +733,7 @@
         '<td class="col-center col-opt col-l">' + esc(r.loss) + '</td>' +
         '<td class="col-center col-opt col-gf">' + esc(r.gf) + '</td>' +
         '<td class="col-center col-opt col-ga">' + esc(r.ga) + '</td>' +
-        '<td class="col-center">' + esc(gdOf(r)) + '</td>' +
+        '<td class="col-center" dir="ltr">' + esc(gdOf(r)) + '</td>' +
         '<td class="col-center col-pts">' + esc(r.points) + '</td></tr>';
     });
     html += '</tbody></table></div>';
