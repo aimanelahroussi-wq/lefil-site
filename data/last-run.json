@@ -1,11 +1,9 @@
 {
-  "at": "2026-12-24T03:10:49.989Z",
+  "at": "2026-12-24T03:15:30.581Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
-  "feedsFailed": [
-    "Marrakech 7 : The operation was aborted due to timeout"
-  ],
-  "itemsRead": 36,
+  "feedsFailed": [],
+  "itemsRead": 45,
   "candidates": 1,
   "publishedFiles": 3,
   "failed": 0,
