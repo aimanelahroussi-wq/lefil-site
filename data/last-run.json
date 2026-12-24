@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-24T20:05:45.878Z",
+  "at": "2026-12-24T20:11:08.110Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
   "feedsFailed": [],
@@ -8,7 +8,7 @@
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "etats-unis-les-diplomes-etrangers-face-a-des-retards-de-9180d0"
+    "thierry-marx-denonce-le-poids-excessif-des-charges-sur-l-faa9af"
   ],
   "approval": "required",
   "failed": 0,
