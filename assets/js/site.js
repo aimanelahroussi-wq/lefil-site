@@ -103,9 +103,22 @@
     var root = document.documentElement;
     var btn = document.getElementById('themeToggle');
     if (!btn) return;
+    var ICON_SUN = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+    var ICON_MOON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    var LABELS = {
+      fr: { light: 'Thème clair', dark: 'Thème sombre' },
+      en: { light: 'Light mode', dark: 'Dark mode' },
+      ar: { light: 'الوضع النهاري', dark: 'الوضع الليلي' }
+    };
     function sync() {
       var light = root.getAttribute('data-theme') === 'light';
-      btn.textContent = light ? 'DARK' : 'LIGHT';
+      var lang = (root.getAttribute('lang') || 'fr').toLowerCase();
+      var L = LABELS[lang] || LABELS.fr;
+      // Shows the mode you will switch to: sun in dark mode, moon in light mode.
+      btn.innerHTML = light ? ICON_MOON : ICON_SUN;
+      var label = light ? L.dark : L.light;
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
       btn.setAttribute('aria-pressed', light ? 'true' : 'false');
     }
     sync();

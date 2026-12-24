@@ -184,17 +184,19 @@ header {
 .lang-switch a:hover { color: var(--accent); }
 .lang-switch a.active { color: var(--accent); border-bottom: 2px solid var(--accent); }
 .theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
   background: transparent;
   color: var(--fg);
   border: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
   cursor: pointer;
-  padding: 5px 10px;
   transition: var(--transition);
 }
+.theme-toggle svg { width: 17px; height: 17px; display: block; }
 .theme-toggle:hover { background: var(--fg); color: var(--bg); }
 
 /* ===== HERO ===== */
@@ -738,7 +740,7 @@ html[lang="ar"] .match-team, html[lang="ar"] .match-badge, html[lang="ar"] .matc
   .nav { flex-wrap: nowrap; justify-content: flex-end; gap: 8px; }
   .lang-switch { border-left: 1px solid var(--border); border-top: none; padding: 0 0 0 10px; width: auto; justify-content: flex-end; gap: 2px; }
   .lang-switch a { padding: 10px 6px; }
-  .theme-toggle { padding: 9px 10px; }
+  .theme-toggle { width: 32px; height: 32px; padding: 0; }
   .hero { padding: 32px 0 20px; }
   .main-layout { grid-template-columns: 1fr; gap: 16px; padding: 16px 0; }
   .text-sidebar { border-left: none; border-top: 1px solid var(--border); padding-left: 0; padding-top: 20px; margin-top: 8px; }
@@ -770,7 +772,8 @@ html[lang="ar"] .match-team, html[lang="ar"] .match-badge, html[lang="ar"] .matc
   .side-link { font-size: 24px; padding: 13px 0; }
   .lang-switch { padding-left: 8px; }
   .lang-switch a { padding: 9px 5px; }
-  .theme-toggle { padding: 8px; font-size: 9px; }
+  .theme-toggle { width: 30px; height: 30px; padding: 0; }
+  .theme-toggle svg { width: 15px; height: 15px; }
   .card-body { padding: 14px; }
   .card h3 { font-size: 19px; }
   .article-title { font-size: clamp(30px, 9vw, 40px); }
