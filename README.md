@@ -60,7 +60,8 @@ Sans secrets sociaux, le code de publication ne fait rien (aucune erreur). `GET 
 ## Automatisation
 
 - Cron toutes les minutes ; publication uniquement quand `minute UTC % 5 === 0` (`PUBLISH_MINUTE_MOD`), 1 article source par run (`MAX_POSTS_PER_RUN`).
-- 4 flux par run en rotation (`FEED_BATCH`), déduplication par hash du lien source dans le nom de fichier.
+- 4 flux par run en rotation (`FEED_BATCH`), déduplication par hash du lien source.
+- **Toutes les 15 min** (`minute UTC % 15 === 0`) : le Worker récupère TOUS les flux, sélectionne les 15 articles les plus frais/pertinents et les envoie sur Telegram avec des boutons ✅ Publier / ❌ Tout ignorer. Tu choisis quels articles mettre en attente d’approbation.
 - Longueur cible 450–600 mots ; relance si trop court.
 - **Fiabilité** : liste de modèles Gemini filtrée sur `ListModels` (jamais de modèle retiré en secours). En cas d'échec : `data/last-run.json` est mis à jour avec `consecutiveFailures`, `recentFailures` (10 derniers), et alerte Telegram aux 3ᵉ, 10ᵉ, 20ᵉ… échecs consécutifs. Le sujet non publié sera retenté au run suivant. Message Telegram de rétablissement après une série d'échecs.
 - **Approbation via Telegram** (activée par défaut : `data/control.json` → `requireApproval`, ou bouton dans `admin.html`) : chaque sujet généré est écrit dans `data/pending/<id>.json` (FR+EN+AR groupés) et envoyé sur Telegram avec deux boutons. **Publier** déplace les 3 langues vers `data/posts/` (l'index se reconstruit), lance les réseaux sociaux et supprime le fichier en attente ; **Rejeter** le supprime. Sans `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID`, les sujets restent en attente dans `data/pending/`.
