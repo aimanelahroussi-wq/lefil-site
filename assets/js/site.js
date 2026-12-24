@@ -768,6 +768,10 @@
   function applyLangAttrs(lang) {
     document.documentElement.setAttribute('lang', lang);
     document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    document.querySelectorAll('.footer-legal').forEach(function (a) {
+      a.textContent = a.getAttribute('data-label-' + lang) || a.getAttribute('data-label-fr') || a.textContent;
+      a.setAttribute('href', 'legal.html?lang=' + encodeURIComponent(lang));
+    });
   }
 
   function markActiveLang(lang, linksSelector) {
