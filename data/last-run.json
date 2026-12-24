@@ -1,11 +1,16 @@
 {
-  "at": "2026-12-24T17:15:35.953Z",
+  "at": "2026-12-24T17:20:37.366Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
   "feedsFailed": [],
   "itemsRead": 48,
   "candidates": 1,
-  "publishedFiles": 3,
+  "publishedFiles": 0,
+  "pendingFiles": 3,
+  "pendingBundles": [
+    "quand-les-autorites-prennent-tres-au-serieux-l-arrivee-d-272f41"
+  ],
+  "approval": "required",
   "failed": 0,
   "failures": [],
   "consecutiveFailures": 0,
