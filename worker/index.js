@@ -895,21 +895,25 @@ function pendingHash(bundle, fallback) {
   if (m) return m[1].toLowerCase();
   return String((bundle && bundle.id) || fallback || '').slice(-6).toLowerCase();
 }
-function approvalMessage(bundle) {
-  const fr = (bundle.posts || []).find((p) => p.lang === 'fr') || (bundle.posts || [])[0] || {};
-  const text = stripHtml(fr.content || '').replace(/\s+/g, ' ').trim();
-  const excerpt = String(fr.excerpt || '').trim();
+function approvalPost(bundle) {
+  const posts = bundle.posts || [];
+  return posts.find((p) => p.lang === 'ar') || posts.find((p) => p.lang === 'fr') || posts[0] || {};
+}
+function approvalMessage(bundle, maxLen) {
+  const ar = approvalPost(bundle);
+  const text = stripHtml(ar.content || '').replace(/\s+/g, ' ').trim();
+  const excerpt = String(ar.excerpt || '').trim();
+  const isAr = ar.lang === 'ar';
   const parts = [
-    '📥 À approuver — Scoop212',
+    isAr ? '📥 للموافقة — سكوب 212' : '📥 À approuver — Scoop212',
     '',
-    fr.title || '(sans titre)',
+    ar.title || '',
     excerpt ? '\n' + excerpt : '',
-    text ? '\n' + text.slice(0, 500) + (text.length > 500 ? '…' : '') : '',
+    text ? '\n' + text.slice(0, Math.max(120, (maxLen || 3900) - 700)) + (text.length > Math.max(120, (maxLen || 3900) - 700) ? '…' : '') : '',
     '',
-    'Catégorie : ' + (fr.category || '—') + ' · Langues : ' + (bundle.posts || []).map((p) => (p.lang || '').toUpperCase()).join('/'),
-    'Source : ' + (bundle.sourceTitle || bundle.feed || '—')
+    (isAr ? 'المصدر : ' : 'Source : ') + (bundle.sourceTitle || bundle.feed || '—')
   ];
-  return parts.filter((x) => x !== undefined).join('\n').slice(0, 3900);
+  return parts.join('\n').trim().slice(0, maxLen || 3900);
 }
 async function sendApprovalPrompt(env, bundle, log) {
   if (!env || !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
@@ -917,22 +921,39 @@ async function sendApprovalPrompt(env, bundle, log) {
     return false;
   }
   const hash = pendingHash(bundle);
-  const r = await tgApi(env, 'sendMessage', {
-    chat_id: env.TELEGRAM_CHAT_ID,
-    text: approvalMessage(bundle),
-    disable_web_page_preview: true,
-    reply_markup: {
-      inline_keyboard: [[
-        { text: '✅ Publier', callback_data: 'ap:' + hash },
-        { text: '❌ Rejeter', callback_data: 'rj:' + hash }
-      ]]
-    }
-  });
+  const reply_markup = {
+    inline_keyboard: [[
+      { text: '✅ Publier', callback_data: 'ap:' + hash },
+      { text: '❌ Rejeter', callback_data: 'rj:' + hash }
+    ]]
+  };
+  const ar = approvalPost(bundle);
+  let image = String(ar.image || '').trim();
+  if (image && !/^https?:\/\//i.test(image)) image = SITE_URL + '/' + image.replace(/^\/+/, '');
+  let r = null;
+  if (image) {
+    // carte avec photo + texte arabe (légende limitée à 1024 caractères par Telegram)
+    r = await tgApi(env, 'sendPhoto', {
+      chat_id: env.TELEGRAM_CHAT_ID,
+      photo: image,
+      caption: approvalMessage(bundle, 1024),
+      reply_markup
+    });
+    if (!r.ok && log) log('Scoop212 approbation: sendPhoto refusé (' + String(r.description || '').slice(0, 160) + ') — repli sur message texte');
+  }
+  if (!r || !r.ok) {
+    r = await tgApi(env, 'sendMessage', {
+      chat_id: env.TELEGRAM_CHAT_ID,
+      text: approvalMessage(bundle, 3900),
+      disable_web_page_preview: true,
+      reply_markup
+    });
+  }
   if (!r.ok) {
     if (log) log('Scoop212 approbation: Telegram a refusé l’envoi (' + String(r.description || '').slice(0, 200) + ')');
     return false;
   }
-  if (log) log('Scoop212 approbation: envoyé sur Telegram (' + hash + ')');
+  if (log) log('Scoop212 approbation: envoyé sur Telegram (' + hash + ')' + (image ? ' avec photo' : ' sans photo'));
   return true;
 }
 async function findPendingPath(env, hash) {
