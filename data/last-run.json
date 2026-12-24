@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-24T22:40:34.429Z",
+  "at": "2026-12-24T22:45:38.100Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [],
@@ -8,7 +8,7 @@
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "l-ukraine-celebre-un-noel-en-temps-de-guerre-sous-treve-fdbd02"
+    "la-libye-rouvre-l-aeroport-international-de-tripoli-apre-f0cb8e"
   ],
   "approval": "required",
   "failed": 0,
