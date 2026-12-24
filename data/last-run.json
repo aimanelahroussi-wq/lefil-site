@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-24T21:25:36.534Z",
+  "at": "2026-12-24T21:30:35.808Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
   "feedsFailed": [],
@@ -8,7 +8,7 @@
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "irak-cinq-morts-dans-l-explosion-de-deux-vehicules-de-ka-1c1c4c"
+    "haute-garonne-dix-ans-de-combat-judiciaire-pour-des-copr-416633"
   ],
   "approval": "required",
   "failed": 0,
