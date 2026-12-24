@@ -696,7 +696,6 @@
     function setText(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; }
     setText('fbKicker', L.kicker);
     setText('fbTitle', L.title);
-    setText('fbSub', L.subtitle);
     setText('fbStandingsTitle', L.standings);
     setText('fbScoresTitle', L.scores);
     setText('fbUpcomingTitle', L.upcoming);
@@ -792,7 +791,7 @@
           if (wrapS) wrapS.innerHTML = standingsHTML(data, L);
           if (wrapM) wrapM.innerHTML = scoresHTML(data.matches, L, 'scores');
           if (wrapU) wrapU.innerHTML = scoresHTML(data.matches, L, 'upcoming');
-          if (metaS) metaS.textContent = (data.standings || []).length + ' ' + L.teams + (data.source ? ' · ' + data.source : '');
+          if (metaS) metaS.textContent = (data.standings || []).length + ' ' + L.teams;
           if (upd && data.updatedAt) upd.textContent = L.updated + ' ' + formatClock(data.updatedAt, L.locale);
         })
         .catch(function (err) {

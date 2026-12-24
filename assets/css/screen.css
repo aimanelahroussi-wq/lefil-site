@@ -605,7 +605,6 @@ html[lang="ar"] .section-cta { font-family: var(--font-arabic); text-transform: 
 
 /* ===== FOOTBALL PAGE ===== */
 .football-head { padding: 28px 0 0; }
-.football-sub { color: var(--muted); font-size: 15px; margin: 12px 0 0; max-width: 640px; }
 .league-tabs {
   display: flex; gap: 8px; overflow-x: auto; padding: 18px 0 4px; margin-top: 18px;
   border-top: 1px solid var(--border); -webkit-overflow-scrolling: touch; scrollbar-width: thin;
