@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-24T21:15:34.947Z",
+  "at": "2026-12-24T21:20:36.236Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
   "feedsFailed": [],
@@ -8,7 +8,7 @@
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "comment-transferer-facilement-ses-donnees-vers-un-nouvea-3803b7"
+    "francois-cheng-adresse-une-hymne-de-noel-aux-lecteurs-du-267e1a"
   ],
   "approval": "required",
   "failed": 0,
