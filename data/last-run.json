@@ -1,6 +1,11 @@
 {
-  "at": "2026-12-24T11:12:31.857Z",
-  "failed": 1,
-  "publishedFiles": 0,
-  "error": "échec هل يتحول التوسع الفندقي بالمغرب إلى \"فائض في العرض\" بعد المونديال؟ — Gemini HTTP 404 [gemini-2.5-flash] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs"
+  "at": "2026-12-24T11:15:35.209Z",
+  "model": "gemini-3.5-flash-lite",
+  "feeds": 62,
+  "feedsFailed": [],
+  "itemsRead": 46,
+  "candidates": 1,
+  "publishedFiles": 3,
+  "failed": 0,
+  "failures": []
 }
