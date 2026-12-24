@@ -1495,12 +1495,17 @@ async function runAutomation(env, opts = {}) {
   if (!feeds.length) { log('Scoop212 cron: feeds.json illisible'); return done('feeds illisible'); }
   const approvalOn = control.requireApproval && !!(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID);
   if (control.requireApproval && !approvalOn) log('Scoop212: approbation activée mais Telegram non configuré (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID manquants) → publication directe');
-  log('Scoop212 cron: ' + feeds.length + ' flux, IA = Gemini' + (approvalOn ? ' · approbation Telegram' : ' · publication directe'));
+  log('Scoop212 cron: IA = Gemini' + (approvalOn ? ' · approbation Telegram' : ' · publication directe'));
+
+  // ne garde que les flux activés, triés par priorité (plus haut = sélectionné plus souvent)
+  const enabledFeeds = feeds.filter((f) => f.enabled !== false);
+  enabledFeeds.sort((a, b) => (b.priority || 5) - (a.priority || 5));
+  log('Scoop212 cron: ' + enabledFeeds.length + ' flux activés sur ' + feeds.length + ' total');
 
   // rotation déterministe des flux (pas d'état à stocker)
-  const batches = Math.ceil(feeds.length / FEED_BATCH);
+  const batches = Math.ceil(enabledFeeds.length / FEED_BATCH);
   const batchIdx = Math.floor(now.getTime() / 60000) % batches;
-  const batch = feeds.slice(batchIdx * FEED_BATCH, batchIdx * FEED_BATCH + FEED_BATCH);
+  const batch = enabledFeeds.slice(batchIdx * FEED_BATCH, batchIdx * FEED_BATCH + FEED_BATCH);
 
   const feedErrors = [];
   const results = await Promise.all(batch.map(async (feed) => {
@@ -1529,7 +1534,8 @@ async function runAutomation(env, opts = {}) {
       const fresh = ageH <= MAX_AGE_HOURS && ageH >= -6;
       items.push({
         feed: r.feed, raw, title, link: raw.link || '', key, date: d,
-        fresh, bodyText: raw.bodyText || '', categories: raw.categories || [], image: raw.image || ''
+        fresh, bodyText: raw.bodyText || '', categories: raw.categories || [], image: raw.image || '',
+        priority: r.feed.priority || 5
       });
     }
   }
@@ -1556,6 +1562,8 @@ async function runAutomation(env, opts = {}) {
     if (marocContent) score += 30;
     // Boost sport (El Botola focus)
     if ((it.feed && it.feed.category) === 'SPORT') score += 20;
+    // Boost priorité du flux (défini dans feeds.json, défaut 5)
+    score += (it.priority || 5) * 3;
     // Boost recency (newer = higher)
     const ageH = (now.getTime() - it.date.getTime()) / 36e5;
     score += Math.max(0, 24 - ageH); // max +24 for very recent
