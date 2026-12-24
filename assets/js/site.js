@@ -717,7 +717,6 @@
           if (wrapM) wrapM.innerHTML = scoresHTML(data.matches, L);
           if (metaS) metaS.textContent = (data.standings || []).length + ' ' + L.teams + (data.source ? ' · ' + data.source : '');
           if (upd && data.updatedAt) upd.textContent = L.updated + ' ' + formatClock(data.updatedAt, L.locale);
-          if (note && league === 'botola') { note.hidden = false; note.textContent = L.botolaNote; }
         })
         .catch(function (err) {
           if (seq !== reqSeq) return;

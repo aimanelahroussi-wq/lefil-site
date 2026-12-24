@@ -924,12 +924,12 @@ async function reportFailure(env, label, e) {
 
 /* ================= FOOTBALL (classements + scores) ================= */
 const FOOTBALL_LEAGUES = {
-  botola: { type: 'wiki', page: '2026–27 Botola Pro' },
-  ligue1: { type: 'espn', slug: 'fra.1' },
-  premier: { type: 'espn', slug: 'eng.1' },
-  laliga: { type: 'espn', slug: 'esp.1' },
-  seriea: { type: 'espn', slug: 'ita.1' },
-  ucl: { type: 'espn', slug: 'uefa.champions' }
+  botola: { page: '2026–27 Botola Pro', scores: 'livescore' },
+  ligue1: { page: '2026–27 Ligue 1', scores: 'espn', slug: 'fra.1' },
+  premier: { page: '2026–27 Premier League', scores: 'espn', slug: 'eng.1' },
+  laliga: { page: '2026–27 La Liga', scores: 'espn', slug: 'esp.1' },
+  seriea: { page: '2026–27 Serie A', scores: 'espn', slug: 'ita.1' },
+  ucl: { page: '2026–27 UEFA Champions League', scores: 'espn', slug: 'uefa.champions' }
 };
 const FOOTBALL_TTL = 5 * 60 * 1000;
 const footballCache = new Map();
@@ -1027,7 +1027,7 @@ function parseWikiTables(html) {
   return { standings: rows, matches };
 }
 
-async function getWikiBotola(league) {
+async function getWikiStandings(league) {
   const cfg = FOOTBALL_LEAGUES[league];
   const url = 'https://en.wikipedia.org/w/api.php?action=parse&page=' + encodeURIComponent(cfg.page) + '&prop=text&format=json&formatversion=2&redirects=1';
   const j = await fetchFootballJson(url, { 'User-Agent': 'LeFilBot/1.0 (https://lefil-site.aimanelahroussi.workers.dev)' });
@@ -1035,13 +1035,7 @@ async function getWikiBotola(league) {
   if (!html) throw new Error('Wikipédia: page introuvable');
   const parsed = parseWikiTables(html);
   if (!parsed.standings.length) throw new Error('Wikipédia: classement introuvable');
-  return {
-    league,
-    source: 'Wikipédia',
-    updatedAt: new Date().toISOString(),
-    standings: parsed.standings,
-    matches: parsed.matches.slice(0, 120)
-  };
+  return parsed.standings;
 }
 
 function normEspnEvent(ev) {
@@ -1102,44 +1096,100 @@ function ymdUtc(d) {
   return d.toISOString().slice(0, 10).replace(/-/g, '');
 }
 
-async function getEspnFootball(league) {
-  const slug = FOOTBALL_LEAGUES[league].slug;
-  const base = 'https://site.api.espn.com/apis/site/v2/sports/soccer/' + slug + '/scoreboard';
-  const standUrl = 'https://site.web.api.espn.com/apis/v2/sports/soccer/' + slug + '/standings';
-  const now = new Date();
-  const sbUrls = [base];
-  for (let i = 4; i >= 0; i--) sbUrls.push(base + '?dates=' + ymdUtc(new Date(now.getTime() - i * 86400000)));
-  const [standJ, ...sbs] = await Promise.all([
-    fetchFootballJson(standUrl),
-    ...sbUrls.map(u => fetchFootballJson(u).catch(() => null))
-  ]);
-  const standings = parseEspnStandings(standJ);
-  if (!standings.length) throw new Error('ESPN: classement introuvable');
-  const seen = new Map();
-  for (const sb of sbs) {
-    for (const ev of ((sb && sb.events) || [])) {
-      if (!ev || !ev.id || seen.has(String(ev.id))) continue;
-      const m = normEspnEvent(ev);
-      if (m.home.name && m.away.name) seen.set(String(ev.id), m);
-    }
+function shapeMatches(list) {
+  const seen = new Set();
+  const all = [];
+  for (const m of list) {
+    if (!m || !m.home || !m.away || !m.home.name || !m.away.name) continue;
+    if (m.id && seen.has(m.id)) continue;
+    if (m.id) seen.add(m.id);
+    all.push(m);
   }
-  const all = [...seen.values()].sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
+  all.sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
   const live = all.filter(m => m.state === 'in');
   const results = all.filter(m => m.state === 'post').slice(-8).reverse();
   const upcoming = all.filter(m => m.state === 'pre').slice(0, 8);
-  return {
-    league,
-    source: 'ESPN',
-    updatedAt: new Date().toISOString(),
-    standings,
-    matches: [...live, ...results, ...upcoming]
-  };
+  return [...live, ...results, ...upcoming];
+}
+
+async function getEspnMatches(slug) {
+  const base = 'https://site.api.espn.com/apis/site/v2/sports/soccer/' + slug + '/scoreboard';
+  const now = new Date();
+  const urls = [base];
+  for (let i = 4; i >= 0; i--) urls.push(base + '?dates=' + ymdUtc(new Date(now.getTime() - i * 86400000)));
+  const sbs = await Promise.all(urls.map(u => fetchFootballJson(u).catch(() => null)));
+  const list = [];
+  for (const sb of sbs) {
+    for (const ev of ((sb && sb.events) || [])) {
+      if (!ev || !ev.id) continue;
+      const m = normEspnEvent(ev);
+      m.id = 'espn-' + m.id;
+      list.push(m);
+    }
+  }
+  return shapeMatches(list);
+}
+
+function esdToIso(v) {
+  const s = String(v || '').replace(/\D/g, '');
+  if (s.length < 14) return null;
+  return s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8) + 'T' + s.slice(8, 10) + ':' + s.slice(10, 12) + ':' + s.slice(12, 14) + 'Z';
+}
+
+const LIVESCORE_STAGES = {
+  botola: { c: 'Morocco', n: 'Botola Pro' }
+};
+
+async function getLivescoreMatches(league) {
+  const target = LIVESCORE_STAGES[league];
+  if (!target) return [];
+  const now = new Date();
+  const dates = [];
+  for (let i = -5; i <= 4; i++) dates.push(ymdUtc(new Date(now.getTime() + i * 86400000)));
+  const days = await Promise.all(dates.map(d =>
+    fetchFootballJson('https://prod-public-api.livescore.com/v1/api/app/date/soccer/' + d + '/0?MD=1').catch(() => null)
+  ));
+  const list = [];
+  for (const day of days) {
+    for (const st of ((day && day.Stages) || [])) {
+      if (String(st.Cnm || '').toLowerCase() !== target.c.toLowerCase()) continue;
+      if (String(st.Snm || '').toLowerCase() !== target.n.toLowerCase()) continue;
+      for (const ev of (st.Events || [])) {
+        if (!ev || !ev.Eid) continue;
+        const eps = String(ev.Eps || '');
+        if (/^(Canc\.?|Postp\.?|Aband\.?|Awarded?)$/i.test(eps)) continue;
+        const state = eps === 'NS' ? 'pre' : (eps === 'FT' || eps === 'AET' || eps === 'AP') ? 'post' : 'in';
+        const t1 = (ev.T1 && ev.T1[0]) || {};
+        const t2 = (ev.T2 && ev.T2[0]) || {};
+        list.push({
+          id: 'ls-' + ev.Eid,
+          date: esdToIso(ev.Esd),
+          state,
+          status: eps === 'FT' ? 'FT' : eps,
+          home: { name: t1.Nm || '', short: t1.Abr || '', logo: '', score: ev.Tr1 != null ? String(ev.Tr1) : '' },
+          away: { name: t2.Nm || '', short: t2.Abr || '', logo: '', score: ev.Tr2 != null ? String(ev.Tr2) : '' }
+        });
+      }
+    }
+  }
+  return shapeMatches(list);
 }
 
 async function getFootball(league) {
   const hit = footballCache.get(league);
   if (hit && Date.now() - hit.at < FOOTBALL_TTL) return hit.data;
-  const data = FOOTBALL_LEAGUES[league].type === 'wiki' ? await getWikiBotola(league) : await getEspnFootball(league);
+  const cfg = FOOTBALL_LEAGUES[league];
+  const [standings, matches] = await Promise.all([
+    getWikiStandings(league),
+    cfg.scores === 'livescore' ? getLivescoreMatches(league) : getEspnMatches(cfg.slug)
+  ]);
+  const data = {
+    league,
+    source: 'Wikipédia · ' + (cfg.scores === 'livescore' ? 'LiveScore' : 'ESPN'),
+    updatedAt: new Date().toISOString(),
+    standings,
+    matches
+  };
   footballCache.set(league, { at: Date.now(), data });
   return data;
 }
@@ -1147,32 +1197,6 @@ async function getFootball(league) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === '/__ftest') {
-      const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
-      const tests = [
-        ['espn-web-A', 'https://site.web.api.espn.com/apis/v2/sports/soccer/eng.1/standings', { 'User-Agent': UA, 'Accept': 'application/json' }],
-        ['espn-web-B', 'https://site.web.api.espn.com/apis/v2/sports/soccer/eng.1/standings', { 'User-Agent': UA, 'Accept': 'application/json, text/plain, */*', 'Accept-Language': 'en-US,en;q=0.9', 'Referer': 'https://www.espn.com/soccer/table/_/league/eng.1', 'Origin': 'https://www.espn.com' }],
-        ['espn-site-score', 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard', { 'User-Agent': UA, 'Accept': 'application/json' }],
-        ['espn-core', 'https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events?limit=5', { 'User-Agent': UA, 'Accept': 'application/json' }],
-        ['espn-www', 'https://www.espn.com/soccer/scoreboard', { 'User-Agent': UA }],
-        ['sportsdb-table', 'https://www.thesportsdb.com/api/v1/json/123/lookuptable.php?l=4328&s=2026-2027', { 'User-Agent': UA }],
-        ['sportsdb-events', 'https://www.thesportsdb.com/api/v1/json/123/eventspastleague.php?id=4328', { 'User-Agent': UA }],
-        ['livescore', 'https://prod-public-api.livescore.com/v1/api/app/date/soccer/20261224/0?MD=1', { 'User-Agent': UA, 'Accept': 'application/json' }],
-        ['footballdata', 'https://api.football-data.org/v4/competitions/PL/standings', { 'User-Agent': UA }],
-        ['scorebat', 'https://www.scorebat.com/video-api/v3/', { 'User-Agent': UA }],
-        ['sofascore', 'https://api.sofascore.com/api/v1/unique-tournament/17/season/70000/standings/total', { 'User-Agent': UA }],
-        ['bbc', 'https://www.bbc.com/sport/football/scores-fixtures', { 'User-Agent': UA }]
-      ];
-      const out = {};
-      for (const [name, u, h] of tests) {
-        try {
-          const r = await fetch(u, { headers: h });
-          const t = await r.text();
-          out[name] = { status: r.status, len: t.length, head: t.replace(/\s+/g, ' ').slice(0, 100) };
-        } catch (e) { out[name] = { err: String(e) }; }
-      }
-      return new Response(JSON.stringify(out, null, 2), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
-    }
     if (url.pathname === '/__debug') {
       const info = {
         version: 'debug-2',
