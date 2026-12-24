@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-24T20:25:36.242Z",
+  "at": "2026-12-24T20:31:08.287Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
   "feedsFailed": [],
@@ -8,7 +8,7 @@
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "dans-le-mystere-des-nuits-bleues-de-van-gogh-et-des-mait-b0c465"
+    "entre-decorations-et-restrictions-bethlehem-celebre-noel-1ba001"
   ],
   "approval": "required",
   "failed": 0,
