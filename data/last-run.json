@@ -1,11 +1,6 @@
 {
-  "at": "2026-12-24T09:45:35.242Z",
-  "model": "gemini-3.5-flash-lite",
-  "feeds": 62,
-  "feedsFailed": [],
-  "itemsRead": 46,
-  "candidates": 1,
-  "publishedFiles": 3,
-  "failed": 0,
-  "failures": []
+  "at": "2026-12-24T09:51:09.284Z",
+  "failed": 1,
+  "publishedFiles": 0,
+  "error": "échec زلزال بقوة 5,1 درجات يهز العاصمة دكا ومناطق واسعة من بنغلاديش — Gemini HTTP 404 [gemini-2.5-flash] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs"
 }
