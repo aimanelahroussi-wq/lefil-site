@@ -1,16 +1,14 @@
 {
-  "at": "2026-12-24T23:30:44.372Z",
+  "at": "2026-12-24T23:35:40.660Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [
-    "Al Arabiya : HTTP 403"
-  ],
-  "itemsRead": 36,
+  "feedsFailed": [],
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "un-secret-nucleaire-decouvert-dans-les-archives-de-la-na-d842f2"
+    "l-hymne-de-noel-inattendu-de-l-ecrivain-francois-cheng-267e1a"
   ],
   "approval": "required",
   "failed": 0,
