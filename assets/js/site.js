@@ -591,7 +591,7 @@
     rows.forEach(function (r, i) {
       var mono = '<span class="team-badge" aria-hidden="true">' + esc(monogram(r.team)) + '</span>';
       var badge = r.logo
-        ? '<span class="team-badge-wrap">' + mono + '<img class="team-logo" src="' + esc(r.logo) + '" alt="" loading="lazy" onerror="this.remove()"></span>'
+        ? '<span class="team-badge-wrap">' + mono + '<img class="team-logo" src="' + esc(r.logo) + '" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'is-failed\');this.remove()"></span>'
         : mono;
       var gd = r.gd > 0 ? '+' + r.gd : String(r.gd == null ? '' : r.gd);
       html += '<tr' + (i < 4 ? ' class="qual"' : '') + '>' +
@@ -620,7 +620,7 @@
     function row(t, win) {
       var ph = '<span class="match-logo placeholder" aria-hidden="true">' + esc(monogram(t.name)) + '</span>';
       var logo = t.logo
-        ? '<span class="match-logo-wrap">' + ph + '<img class="match-logo" src="' + esc(t.logo) + '" alt="" loading="lazy" onerror="this.remove()"></span>'
+        ? '<span class="match-logo-wrap">' + ph + '<img class="match-logo" src="' + esc(t.logo) + '" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'is-failed\');this.remove()"></span>'
         : ph;
       return '<div class="match-row' + (win ? ' win' : '') + '">' + logo +
         '<span class="match-team" dir="auto">' + esc(t.name || '') + '</span>' +
