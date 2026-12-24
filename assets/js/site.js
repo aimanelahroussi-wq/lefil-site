@@ -34,11 +34,11 @@
   }
 
   /* ---------- sections ---------- */
-  var SECTIONS = ['maroc', 'international', 'sport', 'culture'];
+  var SECTIONS = ['maroc', 'economic', 'sport', 'culture'];
   var MENU_LABELS = {
-    fr: { title: 'RUBRIQUES', latest: 'À LA UNE', maroc: 'MAROC', international: 'INTERNATIONAL', sport: 'SPORT', culture: 'CULTURE', football: 'FOOTBALL', menu: 'Ouvrir le menu', close: 'Fermer le menu', empty: 'Aucun article dans cette rubrique pour l’instant.', sectionKicker: 'RUBRIQUE' },
-    en: { title: 'SECTIONS', latest: 'LATEST', maroc: 'MOROCCO', international: 'INTERNATIONAL', sport: 'SPORTS', culture: 'CULTURE', football: 'FOOTBALL', menu: 'Open menu', close: 'Close menu', empty: 'No articles in this section yet.', sectionKicker: 'SECTION' },
-    ar: { title: 'الأقسام', latest: 'آخر الأخبار', maroc: 'المغرب', international: 'دولي', sport: 'رياضة', culture: 'ثقافة', football: 'كرة القدم', menu: 'فتح القائمة', close: 'إغلاق القائمة', empty: 'لا توجد مقالات في هذا القسم حالياً.', sectionKicker: 'القسم' }
+    fr: { title: 'RUBRIQUES', latest: 'À LA UNE', maroc: 'MAROC', economic: 'ÉCONOMIE', sport: 'SPORT', culture: 'CULTURE', football: 'FOOTBALL', menu: 'Ouvrir le menu', close: 'Fermer le menu', empty: 'Aucun article dans cette rubrique pour l’instant.', sectionKicker: 'RUBRIQUE' },
+    en: { title: 'SECTIONS', latest: 'LATEST', maroc: 'MOROCCO', economic: 'ECONOMY', sport: 'SPORTS', culture: 'CULTURE', football: 'FOOTBALL', menu: 'Open menu', close: 'Close menu', empty: 'No articles in this section yet.', sectionKicker: 'SECTION' },
+    ar: { title: 'الأقسام', latest: 'آخر الأخبار', maroc: 'المغرب', economic: 'اقتصاد', sport: 'رياضة', culture: 'ثقافة', football: 'كرة القدم', menu: 'فتح القائمة', close: 'إغلاق القائمة', empty: 'لا توجد مقالات في هذا القسم حالياً.', sectionKicker: 'القسم' }
   };
 
   function isMoroccoPost(p) {
@@ -50,11 +50,12 @@
 
   function sectionOf(p) {
     var sec = String(p.section || '').toLowerCase();
-    if (sec === 'maroc' || sec === 'international' || sec === 'sport' || sec === 'culture') return sec;
+    if (sec === 'international') sec = 'economic';
+    if (sec === 'maroc' || sec === 'economic' || sec === 'sport' || sec === 'culture') return sec;
     var cat = String(p.category || '').toUpperCase();
     if (cat === 'SPORT') return 'sport';
     if (cat === 'CULTURE') return 'culture';
-    return isMoroccoPost(p) ? 'maroc' : 'international';
+    return isMoroccoPost(p) ? 'maroc' : 'economic';
   }
 
   /* ---------- side menu ---------- */
@@ -385,6 +386,7 @@
     applyLangAttrs(lang);
     markActiveLang(lang);
     var section = (qs('section') || '').toLowerCase();
+    if (section === 'international') section = 'economic';
     if (SECTIONS.indexOf(section) === -1) section = '';
     initMenu(lang, section);
     var labels = MENU_LABELS[lang] || MENU_LABELS.fr;

@@ -639,7 +639,7 @@ function classifySection(it, story, category) {
   const text = stripAccents([story.title, story.excerpt, stripHtml(story.content), it.feed.name, it.feed.url, it.link].join(' ')).toLowerCase();
   const latin = /\b(maroc|morocco|moroccan|marocain|marocaine|marocains|marocaines|rabat|casablanca|marrakech|agadir|tanger|tangier|tetouan|fes|meknes|oujda|kenitra|laayoune|dakhla|sahara|hespress|aujourdhui|lavieeco|oujdacity|agadir24|marrakech7|tanjanews|zagorapress|medias24|telquel|yabiladi|bladi|h24info|le360|mapexpress|barlamane)\b/;
   const arabic = /(المغرب|المغربية|المغربي|المغاربة|الرباط|الدار البيضاء|مراكش|أكادير|طنجة|فاس|وجدة|تطوان|القنيطرة|العيون|الداخلة|الصحراء)/;
-  return (latin.test(text) || arabic.test(text)) ? 'maroc' : 'international';
+  return (latin.test(text) || arabic.test(text)) ? 'maroc' : 'economic';
 }
 
 function cleanStory(s) {
