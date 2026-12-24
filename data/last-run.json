@@ -1,11 +1,11 @@
 {
-  "at": "2026-12-24T10:05:34.544Z",
+  "at": "2026-12-24T10:10:30.956Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
   "feedsFailed": [],
   "itemsRead": 48,
   "candidates": 1,
-  "publishedFiles": 3,
+  "publishedFiles": 2,
   "failed": 0,
   "failures": []
 }
