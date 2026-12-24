@@ -35,7 +35,8 @@ const MAX_AGE_HOURS = 24;          // âge max d'un article source
 const FEED_BATCH = 4;              // flux traités par invocation (rotation automatique)
 const PUBLISH_MINUTE_MOD = 5;      // publie au plus 1 article toutes les 5 min (minutes UTC % 5 === 0)
 const MAX_POSTS_PER_RUN = 1;       // articles source traités par invocation
-const IMAGE_CANDIDATES_MAX = 4;    // max d'images candidates testées par l'IA (sans logo/texte)
+const IMAGE_CANDIDATES_MAX = 12;   // max d'images candidates testées par l'IA (sans logo/texte)
+const DEFAULT_IMAGE = 'https://placehold.co/1200x630/0b274f/ffffff?text=SCOOP212'; // image par défaut garantie
 const SITE_URL = 'https://lefil-site.aimanelahroussi.workers.dev';
 const ALERT_AFTER = 3;             // échecs consécutifs avant alerte Telegram
 const SOCIAL_MAX_PER_HOUR = 1;     // max 1 post / heure / plateforme
@@ -695,9 +696,15 @@ async function enrichItem(it, env) {
         }
       });
       if (res.ok) {
-        const pageHtml = (await res.text()).slice(0, 400000);
-        const pageImage = extractPageImage(pageHtml);
-        if (pageImage && isValidImage(pageImage)) it.pageImage = pageImage;
+        const pageHtml = (await res.text()).slice(0, 600000);
+        // 1) og:image / twitter:image / image meta
+        const meta = extractPageImage(pageHtml);
+        if (meta && isValidImage(meta) && !it.pageImage) it.pageImage = meta;
+        // 2) toutes les balises <img> de la page (prend la plus grande / la plus probable)
+        const imgs = allPageImages(pageHtml, it.link || '');
+        for (const u of imgs) {
+          if (isValidImage(u) && u !== it.pageImage) { it.pageImage = u; break; }
+        }
         // ne remplace pas le texte Firecrawl (plus propre) par l'extraction brute HTML
         if (!firecrawlText) {
           const pageText = extractArticleText(pageHtml);
@@ -707,6 +714,40 @@ async function enrichItem(it, env) {
     } catch (e) { /* garde le texte RSS / Firecrawl */ }
   }
   return it;
+}
+
+/* Liste toutes les images d'une page HTML, triées par vraisemblance (og:image d'abord, puis img avec width/height). */
+function allPageImages(html, base) {
+  const clean = String(html || '');
+  const found = [];
+  const add = (u, w, h) => {
+    const abs = resolveImageUrl(u, base);
+    if (!abs || !isValidImage(abs) || found.includes(abs)) return;
+    const area = (parseInt(w, 10) || 0) * (parseInt(h, 10) || 0);
+    found.push({ url: abs, area });
+  };
+  // meta og:image / twitter:image / image
+  const tags = clean.match(/<meta\b[^>]*>/gi) || [];
+  for (const tag of tags) {
+    const k = /(?:property|name|itemprop)\s*=\s*["']([^"']+)["']/i.exec(tag);
+    const v = /content\s*=\s*["']([^"']+)["']/i.exec(tag);
+    if (k && v && /^(og:image(?::url)?|twitter:image(?::src)?|image)$/i.test(k[1].trim())) {
+      const wm = /width\s*=\s*["'](\d+)["']/i.exec(tag);
+      const hm = /height\s*=\s*["'](\d+)["']/i.exec(tag);
+      add(v[1], wm ? wm[1] : '', hm ? hm[1] : '');
+    }
+  }
+  // toutes les balises <img>
+  const imgs = clean.match(/<img\b[^>]*>/gi) || [];
+  for (const tag of imgs) {
+    const src = /src\s*=\s*["']([^"']+)["']/i.exec(tag);
+    const wm = /width\s*=\s*["'](\d+)["']/i.exec(tag);
+    const hm = /height\s*=\s*["'](\d+)["']/i.exec(tag);
+    if (src) add(src[1], wm ? wm[1] : '', hm ? hm[1] : '');
+  }
+  // trie par surface décroissante (plus grande image en premier)
+  found.sort((a, b) => b.area - a.area);
+  return found.map((f) => f.url);
 }
 
 function buildPost(it, story, hash) {
@@ -1360,23 +1401,31 @@ async function runAutomation(env, opts = {}) {
   const publish = async (it) => {
     await enrichItem(it, env);
     const { byLang, model, stories } = await generateStories(env, it);
-    // Toute image (source OU de secours) passe le filtre vision : pas de logo, watermark ni texte incrusté.
+    // Image garantie : source → fallback web → vision relaxée → image par défaut.
+    let chosen = '';
     const primary = it.pageImage || it.image || '';
     if (primary) {
       const img = await downloadImage(primary);
       const ok = img ? await isImageClean(env, img) : false;
-      if (ok) {
-        it.pageImage = primary;
-      } else {
-        log('Scoop212 image: image source refusée (logo/texte) — ' + primary.slice(0, 120));
-        it.pageImage = '';
-        it.image = '';
+      if (ok) { chosen = primary; }
+      else { log('Scoop212 image: source refusée (logo/texte) — ' + primary.slice(0, 120)); }
+    }
+    if (!chosen) {
+      const fallback = await findFallbackImage(env, it, stories, primary);
+      if (fallback) { chosen = fallback; }
+      else {
+        // vision relaxée : accepte la première image téléchargeable même si l'IA la refuse (mieux vaut une image imparfaite que pas d'image)
+        const cands = [];
+        if (primary) cands.push(primary);
+        if (it.pageImage && it.pageImage !== primary) cands.push(it.pageImage);
+        for (const u of cands) {
+          const img = await downloadImage(u);
+          if (img) { chosen = u; break; }
+        }
       }
     }
-    if (!it.pageImage) {
-      const fallback = await findFallbackImage(env, it, stories);
-      if (fallback) it.pageImage = fallback;
-    }
+    if (!chosen) chosen = DEFAULT_IMAGE;
+    it.pageImage = chosen;
     const files = {};
     const slugs = [];
     const builtPosts = [];
