@@ -1,14 +1,18 @@
 {
-  "at": "2026-12-24T23:35:40.660Z",
+  "at": "2026-12-24T23:40:36.672Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 48,
+  "feedsFailed": [
+    "Elbotola Botola : HTTP 403",
+    "Elbotola FR : HTTP 403",
+    "Elbotola AR : HTTP 403"
+  ],
+  "itemsRead": 12,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "l-hymne-de-noel-inattendu-de-l-ecrivain-francois-cheng-267e1a"
+    "le-parti-de-l-istiqlal-prend-ses-distances-face-aux-revo-46fc18"
   ],
   "approval": "required",
   "failed": 0,
