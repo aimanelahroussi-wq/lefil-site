@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-24T20:31:08.287Z",
+  "at": "2026-12-24T20:35:33.076Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
   "feedsFailed": [],
-  "itemsRead": 46,
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "entre-decorations-et-restrictions-bethlehem-celebre-noel-1ba001"
+    "treve-de-noel-en-ukraine-malgre-des-accusations-de-viola-f93aa5"
   ],
   "approval": "required",
   "failed": 0,
