@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-24T06:05:41.150Z",
+  "at": "2026-12-24T06:12:33.252Z",
   "failed": 1,
   "publishedFiles": 0,
-  "error": "échec Éducation – Prédictions 2027 : Vers une technologie éducative mieux adaptée aux besoins des établissements — Gemini HTTP 404 [gemini-2.5-flash] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs"
+  "error": "échec Burundi: des experts de l’ONU se «préoccupent» de l’arrestation de réfugiés banyamulenge fuyant l’est de la RDC — Gemini HTTP 404 [gemini-2.5-flash] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs"
 }
