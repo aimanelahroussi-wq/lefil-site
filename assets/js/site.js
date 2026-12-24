@@ -588,15 +588,17 @@
       '<th class="col-center col-opt col-ga">' + esc(L.ga) + '</th>' +
       '<th class="col-center">' + esc(L.gd) + '</th>' +
       '<th class="col-center col-pts">' + esc(L.pts) + '</th></tr></thead><tbody>';
+    var isAr = String(L.locale || '').indexOf('ar') === 0;
     rows.forEach(function (r, i) {
       var mono = '<span class="team-badge" aria-hidden="true">' + esc(monogram(r.team)) + '</span>';
       var badge = r.logo
         ? '<span class="team-badge-wrap">' + mono + '<img class="team-logo" src="' + esc(r.logo) + '" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'is-failed\');this.remove()"></span>'
         : mono;
       var gd = r.gd > 0 ? '+' + r.gd : String(r.gd == null ? '' : r.gd);
+      var dispTeam = (isAr && r.nameAr) ? r.nameAr : r.team;
       html += '<tr' + (i < 4 ? ' class="qual"' : '') + '>' +
         '<td class="col-pos">' + esc(r.rank) + '</td>' +
-        '<td class="col-team"><div class="team-cell">' + badge + '<span class="team-name" dir="auto">' + esc(r.team) + '</span></div></td>' +
+        '<td class="col-team"><div class="team-cell">' + badge + '<span class="team-name" dir="auto">' + esc(dispTeam) + '</span></div></td>' +
         '<td class="col-center">' + esc(r.played) + '</td>' +
         '<td class="col-center col-opt col-w">' + esc(r.win) + '</td>' +
         '<td class="col-center col-opt col-d">' + esc(r.draw) + '</td>' +
@@ -617,13 +619,15 @@
     var a = m.away || {};
     var hs = Number(h.score);
     var as = Number(a.score);
+    var isAr = String(L.locale || '').indexOf('ar') === 0;
     function row(t, win) {
       var ph = '<span class="match-logo placeholder" aria-hidden="true">' + esc(monogram(t.name)) + '</span>';
       var logo = t.logo
         ? '<span class="match-logo-wrap">' + ph + '<img class="match-logo" src="' + esc(t.logo) + '" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'is-failed\');this.remove()"></span>'
         : ph;
+      var dispName = (isAr && t.nameAr) ? t.nameAr : (t.name || '');
       return '<div class="match-row' + (win ? ' win' : '') + '">' + logo +
-        '<span class="match-team" dir="auto">' + esc(t.name || '') + '</span>' +
+        '<span class="match-team" dir="auto">' + esc(dispName) + '</span>' +
         (showScore ? '<span class="match-score">' + esc(t.score == null || t.score === '' ? '0' : t.score) + '</span>' : '') + '</div>';
     }
     var dateTxt = m.date ? formatMatchDate(m.date, L.locale) : '';

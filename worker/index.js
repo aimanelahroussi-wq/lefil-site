@@ -15,6 +15,8 @@
  *   GROQ_MODEL       défaut : llama-3.3-70b-versatile
  */
 
+import { TEAM_NAMES_AR } from './team-names-ar.js';
+
 const DEFAULT_REPO = 'aimanelahroussi-wq/lefil-site';
 const GITHUB_BRANCH = 'main';
 const UA = 'Mozilla/5.0 (compatible; LeFilBot/1.0; +https://github.com/aimanelahroussi-wq/lefil-site)';
@@ -983,6 +985,11 @@ function botolaLogo(name) {
   return img ? LIVESCORE_TEAM_IMG + img : '';
 }
 
+function teamNameAr(name) {
+  const key = normalizeTeamName(name);
+  return TEAM_NAMES_AR[key] || '';
+}
+
 async function getEspnTeams(slug) {
   const j = await fetchFootballJson('https://site.api.espn.com/apis/site/v2/sports/soccer/' + slug + '/teams');
   const leagues = (j && j.sports && j.sports[0] && j.sports[0].leagues) || [];
@@ -1265,6 +1272,11 @@ async function getFootball(league) {
   ]);
   for (const r of standings) {
     r.logo = league === 'botola' ? botolaLogo(r.team) : findTeamLogo(r.team, teams);
+    r.nameAr = teamNameAr(r.team);
+  }
+  for (const m of (matches || [])) {
+    if (m.home) m.home.nameAr = teamNameAr(m.home.name);
+    if (m.away) m.away.nameAr = teamNameAr(m.away.name);
   }
   const data = {
     league,
