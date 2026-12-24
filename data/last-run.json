@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-24T17:40:38.792Z",
+  "at": "2026-12-24T17:45:45.904Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
   "feedsFailed": [],
-  "itemsRead": 48,
+  "itemsRead": 46,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "neige-de-noel-rare-dans-les-snowy-mountains-en-australie-f4f474"
+    "sortie-spatiale-d-urgence-sur-l-iss-la-veille-de-noel-a82425"
   ],
   "approval": "required",
   "failed": 0,
