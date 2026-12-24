@@ -1,0 +1,59 @@
+{
+  "id": "le-kenya-annonce-la-fin-officielle-de-l-epidemie-d-ebola-872b1a",
+  "hash": "872b1a",
+  "createdAt": "2026-12-24T19:30:49.951Z",
+  "model": "gemini-3.5-flash-lite",
+  "sourceUrl": "https://www.france24.com/fr/vid%C3%A9o/20261224-ebola-le-kenya-annonce-la-fin-de-l-%C3%A9pid%C3%A9mie-sur-son-territoire",
+  "sourceTitle": "FRANCE24",
+  "feed": "France 24 Afrique",
+  "posts": [
+    {
+      "slug": "le-kenya-annonce-la-fin-officielle-de-l-epidemie-d-ebola-872b1a-fr",
+      "title": "Le Kenya annonce la fin officielle de l'épidémie d'Ebola",
+      "excerpt": "Le Kenya a déclaré la fin de l'épidémie d'Ebola sur son territoire, après le respect du délai sanitaire requis.",
+      "content": "<p>Les autorités sanitaires du Kenya ont officiellement déclaré la fin de l'épidémie d'Ebola sur l'ensemble du territoire national. Cette décision marque une étape importante pour la gestion sanitaire du pays face à cette maladie hautement contagieuse et souvent mortelle.</p>\n\n<h2>Un délai de 42 jours respecté</h2>\n\n<p>Cette annonce survient précisément 42 jours après la sortie de l'hôpital du dernier patient qui avait été recensé comme atteint par le virus. Ce délai de quarante-deux jours correspond à deux périodes d'incubation maximales du virus Ebola, un standard épidémiologique recommandé par l'Organisation mondiale de la santé pour certifier qu'une épidémie est totalement éteinte.</p>\n\n<p>La fin de cet épisode épidémique soulage les infrastructures médicales et l'ensemble de la population kényane, qui ont dû faire face à la gestion de cette urgence sanitaire. Aucun nouveau cas n'ayant été détecté durant cette période de surveillance, le pays recouvre ainsi un statut exempt de la maladie.</p>",
+      "category": "ÉCONOMIE",
+      "section": "economic",
+      "lang": "fr",
+      "author": "Rédaction",
+      "date": "2026-12-24T16:02:56.000Z",
+      "readingTime": "2 MIN",
+      "image": "",
+      "imageCaption": "",
+      "sourceUrl": "https://www.france24.com/fr/vid%C3%A9o/20261224-ebola-le-kenya-annonce-la-fin-de-l-%C3%A9pid%C3%A9mie-sur-son-territoire",
+      "sourceTitle": "FRANCE24"
+    },
+    {
+      "slug": "kenya-announces-the-official-end-of-the-ebola-epidemic-872b1a-en",
+      "title": "Kenya announces the official end of the Ebola epidemic",
+      "excerpt": "Kenya has officially declared the end of the Ebola outbreak on its territory after meeting health observation periods.",
+      "content": "<p>Health authorities in Kenya have officially announced the end of the Ebola epidemic across the national territory. This statement marks a significant milestone for the country's public health management in the face of this highly contagious and frequently fatal disease.</p>\n\n<h2>A respected forty-two-day observation period</h2>\n\n<p>This announcement comes precisely forty-two days after the discharge from the hospital of the last recorded patient who had been infected with the virus. This forty-two-day window corresponds to two maximum incubation periods for the Ebola virus, which is the epidemiological standard recommended by the World Health Organization to certify the complete end of an outbreak.</p>\n\n<p>The conclusion of this epidemic episode brings relief to medical infrastructures and the entire Kenyan population, who had to manage this health emergency. With no new cases detected during this strict surveillance period, the country has returned to a disease-free status.</p>",
+      "category": "ÉCONOMIE",
+      "section": "economic",
+      "lang": "en",
+      "author": "Rédaction",
+      "date": "2026-12-24T16:02:56.000Z",
+      "readingTime": "2 MIN",
+      "image": "",
+      "imageCaption": "",
+      "sourceUrl": "https://www.france24.com/fr/vid%C3%A9o/20261224-ebola-le-kenya-annonce-la-fin-de-l-%C3%A9pid%C3%A9mie-sur-son-territoire",
+      "sourceTitle": "FRANCE24"
+    },
+    {
+      "slug": "article-872b1a-ar",
+      "title": "كينيا تعلن رسميا نهاية وباء إيبولا على أراضيها",
+      "excerpt": "أعلنت كينيا رسميا انتهاء تفشي وباء إيبولا على أراضيها، وذلك بعد استيفاء الفترة الزمنية الصحية المطلوبة للمراقبة.",
+      "content": "<p>أعلنت السلطات الصحية في كينيا رسميا عن نهاية وباء إيبولا في جميع أنحاء التراب الوطني. ويمثل هذا الإعلان محطة مهمة لإدارة الصحة العامة في البلاد في مواجهة هذا المرض شديد العدوى والذي غالبا ما يكون قاتلا.</p>\n\n<h2>فترة مراقبة مدتها اثنان وأربعون يوما</h2>\n\n<p>يأتي هذا الإعلان بعد تحديد مرور اثنين وأربعين يوما بالضبط منذ خروج آخر مريض تم تسجيل اصابته بالفيروس من المستشفى. وتتطابق فترة الأيام الأربعة والستين هذه مع دورتي حضانة قصويين لفيروس إيبولا، وهو المعيار الوبائي الذي توصي به منظمة الصحة العالمية من أجل إعلان خلو المنطقة تماما من التفشي.</p>\n\n<p>ويجلب انتهاء هذه الموجة الوبائية ارتياحا كبيرا للبنى التحتية الطبية ولعموم السكان في كينيا، الذين اضطروا للتعامل مع هذه الطوارئ الصحية. ومع عدم رصد أي حالات جديدة طوال فترة المراقبة هذه، استعادت البلاد وضعها الخالي من هذا المرض.</p>",
+      "category": "ÉCONOMIE",
+      "section": "economic",
+      "lang": "ar",
+      "author": "Rédaction",
+      "date": "2026-12-24T16:02:56.000Z",
+      "readingTime": "2 MIN",
+      "image": "",
+      "imageCaption": "",
+      "sourceUrl": "https://www.france24.com/fr/vid%C3%A9o/20261224-ebola-le-kenya-annonce-la-fin-de-l-%C3%A9pid%C3%A9mie-sur-son-territoire",
+      "sourceTitle": "FRANCE24"
+    }
+  ]
+}

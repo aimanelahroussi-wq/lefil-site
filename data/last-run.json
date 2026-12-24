@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-24T19:25:45.398Z",
+  "at": "2026-12-24T19:30:49.951Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
   "feedsFailed": [],
@@ -8,7 +8,7 @@
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "technopark-prepare-une-nouvelle-strategie-pour-les-start-292b4d"
+    "le-kenya-annonce-la-fin-officielle-de-l-epidemie-d-ebola-872b1a"
   ],
   "approval": "required",
   "failed": 0,
