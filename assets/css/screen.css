@@ -793,15 +793,12 @@ html[lang="ar"] .carousel-kicker { font-family: var(--font-arabic); font-size: 1
 }
 .carousel-btn:hover, .carousel-btn:focus-visible { background: var(--accent); border-color: var(--accent); color: #fff; outline: none; }
 .carousel-viewport { border: 1px solid var(--border); background: var(--surface); overflow: hidden; }
-.carousel-track { display: grid; }
-.carousel-slide {
-  grid-area: 1 / 1; display: grid; grid-template-columns: 1.4fr 1fr;
-  opacity: 0; visibility: hidden; pointer-events: none;
-  transition: opacity 300ms ease, visibility 0s linear 300ms;
-}
-.carousel-slide.active { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 300ms ease, visibility 0s; }
-.carousel-media { display: block; border: none; background: var(--surface-2); aspect-ratio: 16 / 10; overflow: hidden; }
-.carousel-media img { width: 100%; height: 100%; object-fit: cover; }
+.carousel-track { display: block; }
+.carousel-slide { display: none; grid-template-columns: 1.4fr 1fr; }
+.carousel-slide.active { display: grid; animation: carouselFade 300ms ease; }
+@keyframes carouselFade { from { opacity: 0; } to { opacity: 1; } }
+.carousel-media { position: relative; display: block; border: none; background: var(--surface-2); overflow: hidden; min-height: 340px; }
+.carousel-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .carousel-body { padding: 24px 26px; display: flex; flex-direction: column; min-width: 0; }
 .carousel-meta { display: flex; gap: 8px; margin-bottom: 12px; }
 .carousel-body h2 {
@@ -849,8 +846,8 @@ html[lang="ar"] .carousel-excerpt { line-height: 1.75; }
   .lang-switch a { padding: 10px 6px; }
   .theme-toggle { width: 32px; height: 32px; padding: 0; }
   .carousel { padding-top: 20px; }
-  .carousel-slide { grid-template-columns: 1fr; }
-  .carousel-media { aspect-ratio: 16 / 9; }
+  .carousel-slide.active { grid-template-columns: 1fr; }
+  .carousel-media { aspect-ratio: 16 / 9; min-height: 0; }
   .carousel-body { padding: 18px; }
   .carousel-body h2 { font-size: clamp(26px, 7vw, 36px); }
   .carousel-excerpt { -webkit-line-clamp: 2; }
@@ -900,6 +897,6 @@ html[lang="ar"] .carousel-excerpt { line-height: 1.75; }
 @media (prefers-reduced-motion: reduce) {
   .urgent-track { animation: none; padding-left: 0; }
   .slider-track { transition: none; }
-  .carousel-slide { transition: none; }
+  .carousel-slide { transition: none; animation: none !important; }
   * { transition: none !important; }
 }
