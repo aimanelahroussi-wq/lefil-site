@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-24T20:15:44.914Z",
-  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-24T20:20:44.380Z",
+  "model": "gemini-flash-latest",
   "feeds": 62,
   "feedsFailed": [],
-  "itemsRead": 20,
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "vent-violent-suspension-des-liaisons-maritimes-entre-tan-7010fb"
+    "bethleem-celebre-le-reveillon-de-noel-au-son-des-fanfare-0fe973"
   ],
   "approval": "required",
   "failed": 0,
