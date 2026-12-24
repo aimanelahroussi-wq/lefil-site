@@ -1,16 +1,14 @@
 {
-  "at": "2026-12-24T22:35:36.321Z",
+  "at": "2026-12-24T22:40:34.429Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [
-    "SNRT News : HTTP 404"
-  ],
-  "itemsRead": 20,
+  "feedsFailed": [],
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "amandis-tanger-bilan-de-25-ans-et-transition-vers-la-soc-99babd"
+    "l-ukraine-celebre-un-noel-en-temps-de-guerre-sous-treve-fdbd02"
   ],
   "approval": "required",
   "failed": 0,
