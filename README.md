@@ -10,7 +10,7 @@ Site statique (HTML + CSS + JS) hébergé sur Cloudflare Workers. Un cron Worker
 
 - **Site** : HTML + CSS + JS statique, sans build
 - **Hébergement + automatisation** : Cloudflare Worker `lefil-site` (assets statiques + cron `* * * * *` + routes `/api/football`, `/api/sport`, `/sitemap.xml`, `/robots.txt`)
-- **IA** : Google Gemini (`gemini-3.5-flash-lite` par défaut ; liste des modèles disponibles interrogée dynamiquement pour éviter les 404 de modèles retirés). Si `GROQ_API_KEY` est défini, Groq est essayé en premier et Gemini prend le relais en cas d’échec (quota, panne, modèles épuisés) ; sans clé Groq, Gemini fonctionne seul.
+- **IA** : Google Gemini uniquement (`gemini-3.5-flash-lite` par défaut ; liste des modèles disponibles interrogée dynamiquement pour éviter les 404 de modèles retirés, puis jusqu’à 4 modèles essayés en cas de quota/panne).
 - **Sources** : `feeds.json` (62 flux RSS/Atom FR / EN / AR)
 - **Stockage** : GitHub (`aimanelahroussi-wq/lefil-site`, branche `main`) — pas de base de données
 
@@ -45,10 +45,9 @@ wrangler.jsonc              # Config Worker (cron + assets)
 
 | Nom | Rôle |
 |---|---|
-| `GEMINI_API_KEY` | recommandé - fournisseur principal sans Groq, ou secours de Groq |
+| `GEMINI_API_KEY` | **obligatoire** — seul fournisseur IA |
 | `GITHUB_TOKEN` | **obligatoire** — PAT fine-grained sur `lefil-site`, Contents: Read and write |
 | `GEMINI_MODEL` | optionnel — défaut `gemini-3.5-flash-lite` |
-| `GROQ_API_KEY` | optionnel — si présent, Groq remplace Gemini |
 | `CRON_KEY` | optionnel — `/__cron?key=...` pour lancer à la main |
 | `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` | optionnel — alerte après 3 échecs consécutifs, message de rétablissement |
 | `X_ACCESS_TOKEN` | optionnel — token OAuth2 (write) pour poster sur X |

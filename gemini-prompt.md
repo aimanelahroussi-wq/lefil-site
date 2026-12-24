@@ -23,6 +23,6 @@ Modèles : `GEMINI_MODEL` (défaut `gemini-3.5-flash-lite`) puis modèles de sec
 
 Réponse attendue : blocs `===fr===`, `===en===`, `===ar===` (ou JSON `stories`), chacun avec `TITLE`, `EXCERPT`, `CATEGORY`, `READING` et `CONTENT:`. `parseStories()` accepte aussi un JSON `stories`. La longueur cible est 450–600 mots par langue ; si le texte source dépasse 1 500 caractères et que la version FR fait moins de 320 mots, un second appel est lancé.
 
-Si `GROQ_API_KEY` est défini dans les secrets du Worker, `callGroq` est essayé en premier (`GROQ_MODEL`, défaut `llama-3.3-70b-versatile`) ; en cas d’échec (quota, panne, modèles épuisés), `callGemini` prend le relais automatiquement. Sans clé Groq, Gemini est utilisé seul.
+Fournisseur IA unique : `callAI` appelle `callGemini` (aucun autre fournisseur).
 
 Pour changer le ton, les catégories ou le format : modifier `SYSTEM_PROMPT` dans `worker/index.js`, puis tester avec `/__cron?key=CRON_KEY` ou l'admin → « Exécuter maintenant ».

@@ -4,8 +4,7 @@
  *  - cron (scheduled) : flux RSS -> Gemini FR/EN/AR -> commit GitHub (data/posts/*.json)
  *
  * Secrets à définir dans Cloudflare → Worker lefil-site → Settings → Variables and Secrets :
- *   GROQ_API_KEY     (optionnel) clé Groq — essayé en premier si présente
- *   GEMINI_API_KEY   (optionnel) clé Gemini — secours si Groq échoue, ou fournisseur principal sans Groq
+ *   GEMINI_API_KEY   (obligatoire) clé Google AI Studio — seul fournisseur IA (modèles de secours inclus)
  *   GITHUB_TOKEN     (obligatoire) fine-grained PAT sur aimanelahroussi-wq/lefil-site, Contents: Read and write
  *   CRON_KEY         (optionnel) mot de passe pour déclencher à la main : /__cron?key=CRON_KEY
  *   TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID (optionnel) alertes après 3 échecs consécutifs
@@ -18,7 +17,6 @@
  *   GITHUB_REPO      défaut : aimanelahroussi-wq/lefil-site
  *   GEMINI_MODEL     défaut : gemini-3.5-flash-lite
  *   GEMINI_VISION_MODEL défaut : gemini-2.5-flash-lite (filtre anti-logo/texte des images de secours)
- *   GROQ_MODEL       défaut : llama-3.3-70b-versatile
  */
 
 import { TEAM_NAMES_AR } from './team-names-ar.js';
@@ -526,71 +524,9 @@ async function callGemini(env, it, extra) {
   throw lastErr || new Error('Gemini indisponible');
 }
 
-async function callGroq(env, it, extra) {
-  const models = [];
-  const pref = env.GROQ_MODEL || 'llama-3.3-70b-versatile';
-  models.push(pref);
-  for (const m of ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'llama-3.1-8b-instant']) {
-    if (!models.includes(m)) models.push(m);
-  }
-  const body = {
-    model: models[0],
-    messages: [
-      { role: 'system', content: SYSTEM_PROMPT },
-      { role: 'user', content: buildUserPrompt(it, extra) }
-    ],
-    temperature: 0.4,
-    max_tokens: 6000
-  };
-  let lastErr = null;
-  for (const model of models.slice(0, 3)) {
-    body.model = model;
-    let res;
-    try {
-      res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + env.GROQ_API_KEY },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(120000)
-      });
-    } catch (e) {
-      lastErr = e;
-      continue;
-    }
-    if (res.ok) {
-      const j = await res.json();
-      const choice = j && j.choices && j.choices[0];
-      const text = choice && choice.message ? String(choice.message.content || '') : '';
-      if (!text.trim()) throw new Error('réponse Groq vide');
-      if (choice.finish_reason === 'length') throw new Error('réponse Groq tronquée (length)');
-      return { text, model };
-    }
-    const errText = (await res.text()).slice(0, 300);
-    lastErr = new Error('Groq HTTP ' + res.status + ' [' + model + '] : ' + errText);
-    if (res.status === 404 || res.status === 429 || res.status === 503 || res.status >= 500) continue;
-    throw lastErr;
-  }
-  throw lastErr || new Error('Groq indisponible');
-}
-
-/* Fournisseur principal puis secours : Groq → Gemini (ou Gemini seul).
-   Chaque fournisseur essaie déjà jusqu’à 3-4 modèles avant d’abandonner. */
-async function callAI(env, it, extra) {
-  const providers = [];
-  if (env.GROQ_API_KEY) providers.push(['Groq', callGroq]);
-  if (env.GEMINI_API_KEY) providers.push(['Gemini', callGemini]);
-  if (!providers.length) throw new Error('Aucune clé IA configurée (GROQ_API_KEY ou GEMINI_API_KEY)');
-  let lastErr = null;
-  for (const [name, fn] of providers) {
-    try {
-      return await fn(env, it, extra);
-    } catch (e) {
-      lastErr = e;
-      const msg = e && e.message ? e.message : String(e);
-      log('Scoop212 IA: ' + name + ' a échoué (' + msg.slice(0, 200) + ')' + (name === providers[0][0] && providers.length > 1 ? ' → bascule sur ' + providers[1][0] : ''));
-    }
-  }
-  throw lastErr || new Error('IA indisponible');
+/* Fournisseur IA unique : Gemini (callGemini essaie déjà jusqu'à 4 modèles disponibles). */
+function callAI(env, it, extra) {
+  return callGemini(env, it, extra);
 }
 
 /* ================= parsing des réponses ================= */
@@ -878,9 +814,9 @@ async function runAutomation(env, opts = {}) {
   const logs = [];
   const log = (m) => { logs.push(m); console.log(m); };
   const done = (summary) => ({ summary: summary || '', logs });
-  const hasAI = env.GROQ_API_KEY || env.GEMINI_API_KEY;
+  const hasAI = !!env.GEMINI_API_KEY;
   if (!hasAI || !env.GITHUB_TOKEN) {
-    log('Scoop212 cron: clé IA (GROQ_API_KEY ou GEMINI_API_KEY) ou GITHUB_TOKEN manquante dans les secrets du Worker');
+    log('Scoop212 cron: clé IA (GEMINI_API_KEY) ou GITHUB_TOKEN manquante dans les secrets du Worker');
     return done('secrets manquants');
   }
   const [control, prevLast] = await Promise.all([getControl(env), readRepoJson(env, 'data/last-run.json')]);
@@ -896,7 +832,7 @@ async function runAutomation(env, opts = {}) {
   const now = new Date();
   const feeds = await fetchFeeds(env);
   if (!feeds.length) { log('Scoop212 cron: feeds.json illisible'); return done('feeds illisible'); }
-  log('Scoop212 cron: ' + feeds.length + ' flux, IA = ' + (env.GROQ_API_KEY && env.GEMINI_API_KEY ? 'Groq (secours Gemini)' : env.GROQ_API_KEY ? 'Groq seul' : 'Gemini seul'));
+  log('Scoop212 cron: ' + feeds.length + ' flux, IA = Gemini');
 
   // rotation déterministe des flux (pas d'état à stocker)
   const batches = Math.ceil(feeds.length / FEED_BATCH);
@@ -1776,7 +1712,6 @@ export default {
         version: 'debug-2',
         at: new Date().toISOString(),
         hasGeminiKey: !!(env && env.GEMINI_API_KEY),
-        hasGroqKey: !!(env && env.GROQ_API_KEY),
         hasGithubToken: !!(env && env.GITHUB_TOKEN),
         hasCronKey: !!(env && env.CRON_KEY),
         hasTelegram: !!(env && env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID),
