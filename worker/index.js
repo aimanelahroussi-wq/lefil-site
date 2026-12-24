@@ -838,9 +838,10 @@ async function tgWebhookSecret(env) {
   if (/^[A-Za-z0-9_-]{1,256}$/.test(explicit)) return explicit;
   const cron = String(env.CRON_KEY || '').trim();
   if (/^[A-Za-z0-9_-]{1,256}$/.test(cron)) return cron;
-  if (cron) {
-    // dérive un secret valide pour Telegram (A-Za-z0-9) depuis CRON_KEY
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('scoop212-tg:' + cron));
+  const basis = cron || String(env.TELEGRAM_BOT_TOKEN || '').trim();
+  if (basis) {
+    // dérive un secret valide pour Telegram (A-Za-z0-9) depuis CRON_KEY ou le token du bot
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('scoop212-tg:' + basis));
     return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
   }
   return '';
@@ -1004,7 +1005,9 @@ async function runAutomation(env, opts = {}) {
   const now = new Date();
   const feeds = await fetchFeeds(env);
   if (!feeds.length) { log('Scoop212 cron: feeds.json illisible'); return done('feeds illisible'); }
-  log('Scoop212 cron: ' + feeds.length + ' flux, IA = Gemini');
+  const approvalOn = control.requireApproval && !!(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID);
+  if (control.requireApproval && !approvalOn) log('Scoop212: approbation activée mais Telegram non configuré (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID manquants) → publication directe');
+  log('Scoop212 cron: ' + feeds.length + ' flux, IA = Gemini' + (approvalOn ? ' · approbation Telegram' : ' · publication directe'));
 
   // rotation déterministe des flux (pas d'état à stocker)
   const batches = Math.ceil(feeds.length / FEED_BATCH);
@@ -1088,13 +1091,13 @@ async function runAutomation(env, opts = {}) {
       const st = byLang.get(lang);
       if (!st) continue;
       const post = buildPost(it, st, it.hash);
-      if (!control.requireApproval) files['data/posts/' + post.slug + '.json'] = JSON.stringify(post, null, 2) + '\n';
+      if (!approvalOn) files['data/posts/' + post.slug + '.json'] = JSON.stringify(post, null, 2) + '\n';
       slugs.push(lang + ':' + post.slug);
       builtPosts.push(post);
     }
     if (!slugs.length) throw new Error('aucun fichier article généré');
     const recent = Array.isArray(prevLast && prevLast.recentFailures) ? prevLast.recentFailures.slice(-10) : [];
-    if (control.requireApproval) {
+    if (approvalOn) {
       pendingId = String(builtPosts[0].slug || '').replace(/-[a-z]{2}$/, '') || it.hash;
       // un seul fichier par sujet (FR+EN+AR ensemble) pour approuver/rejeter d'un bloc
       const bundle = {
@@ -1116,10 +1119,10 @@ async function runAutomation(env, opts = {}) {
       feedsFailed: feedErrors.slice(0, 20),
       itemsRead: items.length,
       candidates: selected.length,
-      publishedFiles: control.requireApproval ? 0 : slugs.length,
-      pendingFiles: control.requireApproval ? builtPosts.length : 0,
+      publishedFiles: approvalOn ? 0 : slugs.length,
+      pendingFiles: approvalOn ? builtPosts.length : 0,
       pendingBundles: pendingId ? [pendingId] : [],
-      approval: control.requireApproval ? 'required' : 'off',
+      approval: approvalOn ? 'required' : 'off',
       failed: 0,
       failures: [],
       consecutiveFailures: 0,
@@ -1127,18 +1130,18 @@ async function runAutomation(env, opts = {}) {
       requestHandled: manualReq || (prevLast && prevLast.requestHandled) || ''
     };
     files['data/last-run.json'] = JSON.stringify(report, null, 2) + '\n';
-    const commitMsg = control.requireApproval
+    const commitMsg = approvalOn
       ? 'auto: article en attente d’approbation (' + new Date().toISOString().slice(0, 16) + 'Z)'
       : 'auto: nouveaux articles (' + new Date().toISOString().slice(0, 16) + 'Z)';
     const sha = await commitFiles(env, commitMsg, files);
-    log(control.requireApproval
+    log(approvalOn
       ? 'Scoop212 cron: en attente d’approbation ' + pendingId + ' (' + slugs.join(' · ') + ') @ ' + sha
       : 'Scoop212 cron: publié ' + slugs.join(' · ') + ' @ ' + sha);
     if (prevStreak >= ALERT_AFTER && !recoveryNotified) {
       recoveryNotified = true;
       await sendTelegram(env, '✅ Scoop212 — publication rétablie après ' + prevStreak + ' échec(s). Dernier article : ' + builtPosts[0].title);
     }
-    if (control.requireApproval) {
+    if (approvalOn) {
       // envoie le sujet sur Telegram avec les boutons Publier / Rejeter
       await sendApprovalPrompt(env, { id: pendingId, hash: it.hash, createdAt: new Date().toISOString(), sourceTitle: it.raw && it.raw.creator ? it.raw.creator : (it.feed && it.feed.name) || '', feed: (it.feed && it.feed.name) || '', posts: builtPosts }, log);
     } else {
