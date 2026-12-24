@@ -703,14 +703,13 @@ html[lang="ar"] .team-name { font-family: var(--font-arabic); font-weight: 700; 
 .match-badge.state-post { color: var(--fg); }
 .match-date { font-family: var(--font-mono); font-size: 9px; letter-spacing: .5px; color: var(--muted); text-align: right; }
 html[dir="rtl"] .match-date { text-align: left; }
-.match-row { display: flex; align-items: center; gap: 8px; }
+.match-row { display: flex; align-items: center; gap: 10px; }
 .match-logo { width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; }
 .match-logo.placeholder {
   display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-mono);
   font-size: 8px; font-weight: 700; background: var(--surface); border: 1px solid var(--border); border-radius: 50%;
 }
 .match-team { flex: 1; min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.match-row.win .match-team { font-weight: 700; }
 .match-row.win .match-score { color: var(--accent); }
 .match-score { font-family: var(--font-mono); font-size: 15px; font-weight: 700; min-width: 18px; text-align: center; font-variant-numeric: tabular-nums; }
 html[lang="ar"] .match-team, html[lang="ar"] .match-badge, html[lang="ar"] .match-date { font-family: var(--font-arabic); letter-spacing: 0; }
