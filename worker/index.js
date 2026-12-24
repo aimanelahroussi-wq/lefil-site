@@ -872,6 +872,14 @@ async function telegramChats(env) {
 }
 /* Enregistre (ou met à jour) automatiquement le webhook Telegram au démarrage du cron. */
 let tgWebhookCache = { at: 0, url: '' };
+function botCommands() {
+  return [
+    { command: 'autoapprove_on', description: '⚡ Auto-approbation ON — publication directe' },
+    { command: 'autoapprove_off', description: '✅ Auto-approbation OFF — validation Telegram' },
+    { command: 'autoapprove', description: 'État de l’auto-approbation' },
+    { command: 'cancel', description: 'Annuler la modification en cours' }
+  ];
+}
 async function ensureTelegramWebhook(env) {
   if (!env || !env.TELEGRAM_BOT_TOKEN) return { ok: false, skipped: 'TELEGRAM_BOT_TOKEN manquant' };
   const secret = await tgWebhookSecret(env);
@@ -881,10 +889,7 @@ async function ensureTelegramWebhook(env) {
     return { ok: true, url: webhookUrl, already: true };
   }
   // menu « / » du bot (mis à jour à chaque redémarrage d'isolate)
-  await tgApi(env, 'setMyCommands', { commands: [
-    { command: 'autoapprove', description: 'Auto-approbation : on (publication directe) / off (validation Telegram)' },
-    { command: 'cancel', description: 'Annuler la modification en cours' }
-  ] });
+  await tgApi(env, 'setMyCommands', { commands: botCommands() });
   const info = await tgApi(env, 'getWebhookInfo', {});
   const au = info && info.result && Array.isArray(info.result.allowed_updates) ? info.result.allowed_updates : [];
   if (info && info.ok && info.result && info.result.url === webhookUrl && au.includes('message') && au.includes('callback_query')) {
@@ -895,10 +900,7 @@ async function ensureTelegramWebhook(env) {
   if (r.ok) {
     tgWebhookCache = { at: Date.now(), url: webhookUrl };
     // menu « / » du bot
-    await tgApi(env, 'setMyCommands', { commands: [
-      { command: 'autoapprove', description: 'Auto-approbation : on (publication directe) / off (validation Telegram)' },
-      { command: 'cancel', description: 'Annuler la modification en cours' }
-    ] });
+    await tgApi(env, 'setMyCommands', { commands: botCommands() });
   }
   return { ok: !!r.ok, url: webhookUrl, result: r };
 }
@@ -1023,7 +1025,8 @@ async function handleTelegramMessage(env, msg) {
   if (allowedChat && chatId !== allowedChat) return new Response('forbidden', { status: 403 });
   const text = String((msg && msg.text) || '').trim();
   // commande /autoapprove on|off — on = publication directe (auto-approuvé) ; off = validation Telegram obligatoire
-  const am = /^\/?(?:auto[ _-]?approv(?:al|e)?|approval|approbation)(?:@[A-Za-z0-9_]+)?(?:\s+(on|off|true|false|1|0))?$/i.exec(text);
+  const cmdNorm = text.replace(/^\//, '').replace(/@[A-Za-z0-9_]+/g, '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/[ -]/g, '_');
+  const am = /^(?:auto_?approv(?:al|e)?|approval|approbation)(?:_?(on|off|true|false|1|0))?$/.exec(cmdNorm);
   if (am) {
     const cur = await getControl(env);
     const arg = (am[1] || '').toLowerCase();
