@@ -975,7 +975,7 @@ function parseWikiTables(html) {
       if (cells.length < 10) continue;
       const pos = parseInt(cellText(cells[0]), 10);
       if (!isFinite(pos)) continue;
-      const team = cellText(cells[1]);
+      const team = cellText(cells[1]).replace(/\s*\([A-Z]\)\s*$/, '');
       if (!team) continue;
       const vals = cells.slice(2, 10).map(c => parseInt(cellText(c).replace(/[−–]/g, '-').replace(/^\+/, ''), 10));
       if (vals.slice(0, 8).some(v => !isFinite(v))) continue;
@@ -1147,6 +1147,32 @@ async function getFootball(league) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/__ftest') {
+      const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+      const tests = [
+        ['espn-web-A', 'https://site.web.api.espn.com/apis/v2/sports/soccer/eng.1/standings', { 'User-Agent': UA, 'Accept': 'application/json' }],
+        ['espn-web-B', 'https://site.web.api.espn.com/apis/v2/sports/soccer/eng.1/standings', { 'User-Agent': UA, 'Accept': 'application/json, text/plain, */*', 'Accept-Language': 'en-US,en;q=0.9', 'Referer': 'https://www.espn.com/soccer/table/_/league/eng.1', 'Origin': 'https://www.espn.com' }],
+        ['espn-site-score', 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard', { 'User-Agent': UA, 'Accept': 'application/json' }],
+        ['espn-core', 'https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events?limit=5', { 'User-Agent': UA, 'Accept': 'application/json' }],
+        ['espn-www', 'https://www.espn.com/soccer/scoreboard', { 'User-Agent': UA }],
+        ['sportsdb-table', 'https://www.thesportsdb.com/api/v1/json/123/lookuptable.php?l=4328&s=2026-2027', { 'User-Agent': UA }],
+        ['sportsdb-events', 'https://www.thesportsdb.com/api/v1/json/123/eventspastleague.php?id=4328', { 'User-Agent': UA }],
+        ['livescore', 'https://prod-public-api.livescore.com/v1/api/app/date/soccer/20261224/0?MD=1', { 'User-Agent': UA, 'Accept': 'application/json' }],
+        ['footballdata', 'https://api.football-data.org/v4/competitions/PL/standings', { 'User-Agent': UA }],
+        ['scorebat', 'https://www.scorebat.com/video-api/v3/', { 'User-Agent': UA }],
+        ['sofascore', 'https://api.sofascore.com/api/v1/unique-tournament/17/season/70000/standings/total', { 'User-Agent': UA }],
+        ['bbc', 'https://www.bbc.com/sport/football/scores-fixtures', { 'User-Agent': UA }]
+      ];
+      const out = {};
+      for (const [name, u, h] of tests) {
+        try {
+          const r = await fetch(u, { headers: h });
+          const t = await r.text();
+          out[name] = { status: r.status, len: t.length, head: t.replace(/\s+/g, ' ').slice(0, 100) };
+        } catch (e) { out[name] = { err: String(e) }; }
+      }
+      return new Response(JSON.stringify(out, null, 2), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+    }
     if (url.pathname === '/__debug') {
       const info = {
         version: 'debug-2',
