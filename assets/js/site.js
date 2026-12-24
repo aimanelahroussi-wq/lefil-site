@@ -1,4 +1,4 @@
-/* ===== LE FIL — SITE SCRIPT ===== */
+/* ===== Scoop212 — SITE SCRIPT ===== */
 (function () {
   'use strict';
 
@@ -105,7 +105,7 @@
     setMeta('property', 'og:description', post.excerpt || '');
     setMeta('property', 'og:type', 'article');
     setMeta('property', 'og:url', url);
-    setMeta('property', 'og:site_name', 'LE FIL');
+    setMeta('property', 'og:site_name', 'Scoop212');
     if (img) setMeta('property', 'og:image', img);
     setMeta('name', 'twitter:card', img ? 'summary_large_image' : 'summary');
     setMeta('name', 'twitter:title', post.title || '');
@@ -132,8 +132,8 @@
       dateModified: post.date || undefined,
       inLanguage: lang,
       articleSection: post.section || post.category || '',
-      author: { '@type': 'Organization', name: 'LE FIL' },
-      publisher: { '@type': 'Organization', name: 'LE FIL' },
+      author: { '@type': 'Organization', name: 'Scoop212' },
+      publisher: { '@type': 'Organization', name: 'Scoop212' },
       mainEntityOfPage: { '@type': 'WebPage', '@id': url }
     };
     if (img) data.image = [img];
@@ -145,16 +145,16 @@
     if (!ADSENSE_CLIENT || !ADSENSE_SLOT || !container) return;
     var body = container.querySelector('.article-body');
     if (!body) return;
-    if (!document.querySelector('script[data-lefil-adsense]')) {
+    if (!document.querySelector('script[data-scoop212-adsense]')) {
       var s = document.createElement('script');
       s.async = true;
-      s.setAttribute('data-lefil-adsense', '1');
+      s.setAttribute('data-scoop212-adsense', '1');
       s.crossOrigin = 'anonymous';
       s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(ADSENSE_CLIENT);
       document.head.appendChild(s);
     }
     var ins = document.createElement('ins');
-    ins.className = 'adsbygoogle lefil-ad';
+    ins.className = 'adsbygoogle scoop212-ad';
     ins.style.display = 'block';
     ins.setAttribute('data-ad-client', ADSENSE_CLIENT);
     ins.setAttribute('data-ad-slot', ADSENSE_SLOT);
@@ -175,7 +175,7 @@
 
   var ARTICLE_LABELS = {
     fr: {
-      back: '← RETOUR AU FIL',
+      back: '← RETOUR À L’ACCUEIL',
       by: 'PAR',
       authorFallback: 'RÉDACTION',
       source: 'SOURCE',
@@ -187,7 +187,7 @@
       err404: 'ERREUR 404',
       errTitle: 'Article introuvable',
       errDeck: 'Ce lien ne correspond à aucun article.',
-      errLink: 'Retour au fil'
+      errLink: 'Retour à l’accueil'
     },
     en: {
       back: '← BACK TO THE FEED',
@@ -361,7 +361,7 @@
     var items = posts.slice(0, 5).map(function (p) { return esc(p.title); });
     track.innerHTML = items.length
       ? items.join(' &nbsp;·&nbsp; ') + ' &nbsp;·&nbsp; '
-      : 'LE FIL — L’INFO BRUTE, SANS FILTRE';
+      : 'Scoop212 — L’INFO BRUTE, SANS FILTRE';
   }
 
   function imageHTML(p, cls) {
@@ -759,7 +759,7 @@
     if (!el) return;
     lang = lang || 'fr';
     if (!posts.length) {
-      el.innerHTML = '<div class="empty">' + (emptyMsg ? esc(emptyMsg) : 'Aucun article pour l’instant. <a href="index.html?lang=' + encodeURIComponent(siteLang()) + '">Revenir au fil</a>') + '</div>';
+      el.innerHTML = '<div class="empty">' + (emptyMsg ? esc(emptyMsg) : 'Aucun article pour l’instant. <a href="index.html?lang=' + encodeURIComponent(siteLang()) + '">Revenir à l’accueil</a>') + '</div>';
       return;
     }
     el.innerHTML = posts.map(function (p) { return cardHTML(p, lang); }).join('');
@@ -876,7 +876,7 @@
         }
       }
       document.title = (section ? labels[section] : (lang === 'ar' ? 'الرئيسية' : lang === 'en' ? 'Latest' : 'À la une')) +
-        (page > 1 ? ' — ' + plabels.page + ' ' + page : '') + ' — LE FIL';
+        (page > 1 ? ' — ' + plabels.page + ' ' + page : '') + ' — Scoop212';
 
       var pagePosts = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
       var imagePosts = pagePosts.filter(function (p) { return !!p.image; });
@@ -963,7 +963,7 @@
     }
     var postLang = normLang(post.lang || 'fr') || 'fr';
 
-    document.title = post.title + ' — LE FIL';
+    document.title = post.title + ' — Scoop212';
     applyLangAttrs(lang);
     markActiveLang(lang);
     initMenu(lang, sectionOf(post));
@@ -1337,7 +1337,7 @@
     setText('fbStandingsTitle', L.standings);
     setText('fbScoresTitle', L.scores);
     setText('fbUpcomingTitle', L.upcoming);
-    document.title = L.title + ' — LE FIL';
+    document.title = L.title + ' — Scoop212';
 
     var viewsEl = document.getElementById('fbViews');
     var viewLabels = { standings: L.standings, scores: L.scores, upcoming: L.upcoming };
@@ -1435,7 +1435,7 @@
         })
         .catch(function (err) {
           if (seq !== reqSeq) return;
-          console.error('LE FIL sport:', err);
+          console.error('Scoop212 sport:', err);
           if (wrapS) wrapS.innerHTML = '<div class="fb-loading">' + esc(L.error) + '</div>';
           if (wrapM) wrapM.innerHTML = '<div class="fb-loading">' + esc(L.error) + '</div>';
           if (wrapU) wrapU.innerHTML = '<div class="fb-loading">' + esc(L.error) + '</div>';
@@ -1469,7 +1469,7 @@
     document.querySelectorAll('.legal-lang').forEach(function (el) {
       el.hidden = (el.getAttribute('data-lang') || 'fr') !== lang;
     });
-    var titles = { fr: 'Mentions légales & confidentialité — LE FIL', en: 'Legal & privacy — LE FIL', ar: 'المعلومات القانونية والخصوصية — LE FIL' };
+    var titles = { fr: 'Mentions légales & confidentialité — Scoop212', en: 'Legal & privacy — Scoop212', ar: 'المعلومات القانونية والخصوصية — Scoop212' };
     document.title = titles[lang] || titles.fr;
   }
 
@@ -1485,7 +1485,7 @@
         else renderTicker(posts);
       })
       .catch(function (err) {
-        console.error('LE FIL: failed to load posts.json', err);
+        console.error('Scoop212: failed to load posts.json', err);
         var grid = document.getElementById('postGrid');
         if (grid) {
           grid.innerHTML = '<div class="empty">Impossible de charger les articles. Lancez le site via un serveur local ou Cloudflare Pages.</div>';

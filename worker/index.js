@@ -1,5 +1,5 @@
 /**
- * LE FIL — Cloudflare Worker
+ * Scoop212 — Cloudflare Worker
  *  - sert les fichiers statiques du site (assets)
  *  - cron (scheduled) : flux RSS -> Gemini FR/EN/AR -> commit GitHub (data/posts/*.json)
  *
@@ -25,7 +25,7 @@ import { TEAM_NAMES_AR } from './team-names-ar.js';
 
 const DEFAULT_REPO = 'aimanelahroussi-wq/lefil-site';
 const GITHUB_BRANCH = 'main';
-const UA = 'Mozilla/5.0 (compatible; LeFilBot/1.0; +https://github.com/aimanelahroussi-wq/lefil-site)';
+const UA = 'Mozilla/5.0 (compatible; Scoop212Bot/1.0; +https://github.com/aimanelahroussi-wq/lefil-site)';
 const LANGS = ['fr', 'en', 'ar'];
 const CATEGORIES = ['CULTURE', 'SPORT', 'ÉCONOMIE'];
 
@@ -207,7 +207,7 @@ async function inspectImage(env, img) {
 }
 async function isImageClean(env, img) {
   const r = await inspectImage(env, img);
-  if (!r.clean) console.log('LE FIL image: candidate refusée — ' + r.tries.join(' | ').slice(0, 200));
+  if (!r.clean) console.log('Scoop212 image: candidate refusée — ' + r.tries.join(' | ').slice(0, 200));
   return r.clean;
 }
 function decodeBingLink(raw) {
@@ -392,7 +392,7 @@ async function fetchFeed(feed) {
 }
 
 /* ================= Gemini ================= */
-const SYSTEM_PROMPT = `Tu es rédacteur pour LE FIL, un média d'actualité brut, direct et sans filtre.
+const SYSTEM_PROMPT = `Tu es rédacteur pour Scoop212, un média d'actualité brut, direct et sans filtre.
 À partir de l'article source fourni (flux RSS), tu rédiges une fiche pour le site dans TROIS langues : français (fr), anglais (en) et arabe (ar).
 
 RÈGLES STRICTES
@@ -865,23 +865,23 @@ async function runAutomation(env, opts = {}) {
   const done = (summary) => ({ summary: summary || '', logs });
   const hasAI = env.GROQ_API_KEY || env.GEMINI_API_KEY;
   if (!hasAI || !env.GITHUB_TOKEN) {
-    log('LE FIL cron: clé IA (GROQ_API_KEY ou GEMINI_API_KEY) ou GITHUB_TOKEN manquante dans les secrets du Worker');
+    log('Scoop212 cron: clé IA (GROQ_API_KEY ou GEMINI_API_KEY) ou GITHUB_TOKEN manquante dans les secrets du Worker');
     return done('secrets manquants');
   }
   const [control, prevLast] = await Promise.all([getControl(env), readRepoJson(env, 'data/last-run.json')]);
   if (control.paused && !opts.force) {
-    log('LE FIL cron: automatisation en pause (data/control.json)');
+    log('Scoop212 cron: automatisation en pause (data/control.json)');
     return done('en pause');
   }
   const manualReq = control.runRequest && (!prevLast || prevLast.requestHandled !== control.runRequest) ? control.runRequest : '';
   const forced = !!opts.force || !!manualReq;
-  if (manualReq) log('LE FIL cron: déclenchement manuel demandé (' + manualReq + ')');
+  if (manualReq) log('Scoop212 cron: déclenchement manuel demandé (' + manualReq + ')');
   const prevStreak = Number(prevLast && prevLast.consecutiveFailures) || 0;
   let recoveryNotified = false;
   const now = new Date();
   const feeds = await fetchFeeds(env);
-  if (!feeds.length) { log('LE FIL cron: feeds.json illisible'); return done('feeds illisible'); }
-  log('LE FIL cron: ' + feeds.length + ' flux, fournisseur IA = ' + (env.GROQ_API_KEY ? 'Groq' : 'Gemini'));
+  if (!feeds.length) { log('Scoop212 cron: feeds.json illisible'); return done('feeds illisible'); }
+  log('Scoop212 cron: ' + feeds.length + ' flux, fournisseur IA = ' + (env.GROQ_API_KEY ? 'Groq' : 'Gemini'));
 
   // rotation déterministe des flux (pas d'état à stocker)
   const batches = Math.ceil(feeds.length / FEED_BATCH);
@@ -948,7 +948,7 @@ async function runAutomation(env, opts = {}) {
       if (ok) {
         it.pageImage = primary;
       } else {
-        log('LE FIL image: image source refusée (logo/texte) — ' + primary.slice(0, 120));
+        log('Scoop212 image: image source refusée (logo/texte) — ' + primary.slice(0, 120));
         it.pageImage = '';
         it.image = '';
       }
@@ -986,12 +986,12 @@ async function runAutomation(env, opts = {}) {
     };
     files['data/last-run.json'] = JSON.stringify(report, null, 2) + '\n';
     const sha = await commitFiles(env, 'auto: nouveaux articles (' + new Date().toISOString().slice(0, 16) + 'Z)', files);
-    log('LE FIL cron: publié ' + slugs.join(' · ') + ' @ ' + sha);
+    log('Scoop212 cron: publié ' + slugs.join(' · ') + ' @ ' + sha);
     if (prevStreak >= ALERT_AFTER && !recoveryNotified) {
       recoveryNotified = true;
-      await sendTelegram(env, '✅ LE FIL — publication rétablie après ' + prevStreak + ' échec(s). Dernier article : ' + builtPosts[0].title);
+      await sendTelegram(env, '✅ Scoop212 — publication rétablie après ' + prevStreak + ' échec(s). Dernier article : ' + builtPosts[0].title);
     }
-    try { await runSocial(env, builtPosts, log); } catch (e) { log('LE FIL social: ' + (e && e.message ? e.message : e)); }
+    try { await runSocial(env, builtPosts, log); } catch (e) { log('Scoop212 social: ' + (e && e.message ? e.message : e)); }
   };
 
   let publishedItems = 0;
@@ -1002,7 +1002,7 @@ async function runAutomation(env, opts = {}) {
       publishedItems++;
     } catch (e) {
       const msg = (e && e.message ? e.message : String(e));
-      log('LE FIL cron: échec ' + it.title + ' — ' + (e && e.stack ? e.stack : msg));
+      log('Scoop212 cron: échec ' + it.title + ' — ' + (e && e.stack ? e.stack : msg));
       errors.push(it.title + ' : ' + msg);
     }
   }
@@ -1036,11 +1036,11 @@ async function recordFailure(env, label, e, prevReport) {
         'data/last-run.json': JSON.stringify(report, null, 2) + '\n'
       });
     } catch (err) {
-      console.error('LE FIL cron: impossible d’écrire le rapport d’erreur — ' + (err && err.message ? err.message : err));
+      console.error('Scoop212 cron: impossible d’écrire le rapport d’erreur — ' + (err && err.message ? err.message : err));
     }
   }
   if (streak === ALERT_AFTER || (streak > ALERT_AFTER && streak % 10 === 0)) {
-    await sendTelegram(env, '⚠️ LE FIL — ' + streak + ' échecs consécutifs\n' + errorText.slice(0, 500));
+    await sendTelegram(env, '⚠️ Scoop212 — ' + streak + ' échecs consécutifs\n' + errorText.slice(0, 500));
   }
   return report;
 }
@@ -1053,9 +1053,9 @@ function socialUrl(post) {
   return SITE_URL + '/article?slug=' + encodeURIComponent(post.slug) + '&lang=' + encodeURIComponent(post.lang);
 }
 function socialHashtags(lang) {
-  if (lang === 'ar') return '#LEFIL #المغرب #أخبار';
-  if (lang === 'en') return '#LEFIL #Morocco #News';
-  return '#LEFIL #Maroc #Actu';
+  if (lang === 'ar') return '#SCOOP212 #المغرب #أخبار';
+  if (lang === 'en') return '#SCOOP212 #Morocco #News';
+  return '#SCOOP212 #Maroc #Actu';
 }
 function socialCaption(post, short) {
   const url = socialUrl(post);
@@ -1121,15 +1121,15 @@ async function runSocial(env, posts, log) {
       if (count >= SOCIAL_MAX_PER_HOUR) break;
       try {
         const r = await postToSocial(env, platform, post);
-        if (r && r.skipped) { log('LE FIL social ' + platform + ': ' + r.skipped); break; }
+        if (r && r.skipped) { log('Scoop212 social ' + platform + ': ' + r.skipped); break; }
         state.last[platform] = { at: now.toISOString(), lang: post.lang, slug: post.slug };
         state.recent.push({ at: now.toISOString(), platform, lang: post.lang, slug: post.slug });
         state.recent = state.recent.slice(-30);
         dirty = true;
         count++;
-        log('LE FIL social: ' + platform + ' ← ' + post.slug);
+        log('Scoop212 social: ' + platform + ' ← ' + post.slug);
       } catch (e) {
-        log('LE FIL social ' + platform + ': échec — ' + (e && e.message ? e.message : e));
+        log('Scoop212 social ' + platform + ': échec — ' + (e && e.message ? e.message : e));
       }
     }
   }
@@ -1138,7 +1138,7 @@ async function runSocial(env, posts, log) {
       await commitFiles(env, 'auto: réseaux sociaux (' + now.toISOString().slice(0, 16) + 'Z)', {
         'data/social.json': JSON.stringify(state, null, 2) + '\n'
       });
-    } catch (e) { log('LE FIL social: état non enregistré — ' + (e && e.message ? e.message : e)); }
+    } catch (e) { log('Scoop212 social: état non enregistré — ' + (e && e.message ? e.message : e)); }
   }
 }
 
@@ -1334,7 +1334,7 @@ function parseWikiTables(html) {
 async function getWikiStandings(league) {
   const cfg = FOOTBALL_LEAGUES[league];
   const url = 'https://en.wikipedia.org/w/api.php?action=parse&page=' + encodeURIComponent(cfg.page) + '&prop=text&format=json&formatversion=2&redirects=1';
-  const j = await fetchFootballJson(url, { 'User-Agent': 'LeFilBot/1.0 (https://lefil-site.aimanelahroussi.workers.dev)' });
+  const j = await fetchFootballJson(url, { 'User-Agent': 'Scoop212Bot/1.0 (https://lefil-site.aimanelahroussi.workers.dev)' });
   const html = j && j.parse && j.parse.text;
   if (!html) throw new Error('Wikipédia: page introuvable');
   const parsed = parseWikiTables(html);
@@ -1845,11 +1845,11 @@ export default {
     if (env && env.ASSETS && typeof env.ASSETS.fetch === 'function') {
       return env.ASSETS.fetch(request);
     }
-    return new Response('LE FIL', { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    return new Response('Scoop212', { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8' } });
   },
   async scheduled(event, env, ctx) {
     const task = runAutomation(env).catch(async (e) => {
-      console.error('LE FIL cron: erreur fatale — ' + (e && e.stack ? e.stack : e));
+      console.error('Scoop212 cron: erreur fatale — ' + (e && e.stack ? e.stack : e));
       await reportFailure(env, 'erreur fatale', e);
     });
     if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(task);

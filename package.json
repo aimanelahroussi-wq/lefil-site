@@ -1,9 +1,9 @@
 {
-  "name": "lefil-site",
+  "name": "scoop212",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "LE FIL — site d'actualité statique FR/EN/AR + automatisation RSS → Gemini → GitHub → Cloudflare Worker",
+  "description": "Scoop212 — site d'actualité statique FR/EN/AR + automatisation RSS → Gemini → GitHub → Cloudflare Worker",
   "scripts": {
     "index": "node scripts/build-index.mjs"
   }

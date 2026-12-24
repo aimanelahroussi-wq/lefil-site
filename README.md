@@ -1,4 +1,6 @@
-# LE FIL — site d'actualité statique automatisé (FR / EN / AR)
+# Scoop212 (ex LE FIL) — site d'actualité statique automatisé (FR / EN / AR)
+
+> Marque : **Scoop212**. Les noms techniques historiques — dépôt GitHub `lefil-site`, Worker Cloudflare `lefil-site`, URL `lefil-site.aimanelahroussi.workers.dev` — n'ont pas encore été changés.
 
 Site statique (HTML + CSS + JS) hébergé sur Cloudflare Workers. Un cron Worker (toutes les minutes) lit 4 flux RSS en rotation, demande à Gemini de rédiger chaque sujet en FR / EN / AR, écrit les fichiers dans `data/posts/`, reconstruit `data/posts.json` et commit sur GitHub (`main`) — le déploiement suit automatiquement.
 

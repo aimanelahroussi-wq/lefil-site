@@ -1,11 +1,11 @@
-# LE FIL - upload local files to GitHub without drag & drop
+# Scoop212 - upload local files to GitHub without drag & drop
 # Usage:  powershell -ExecutionPolicy Bypass -File .\push-to-github.ps1
 # The token is asked in secret (nothing shows while you paste) and is never saved.
 
 Set-Location $PSScriptRoot
 
 Write-Host ""
-Write-Host "=== LE FIL -> GitHub ===" -ForegroundColor Cyan
+Write-Host "=== Scoop212 -> GitHub ===" -ForegroundColor Cyan
 Write-Host "Paste your GitHub token (github_pat_... or ghp_...), then press Enter."
 Write-Host "Nothing appears while you paste: that's normal." -ForegroundColor DarkGray
 $sec = Read-Host "Token" -AsSecureString
@@ -35,7 +35,7 @@ Write-Host "1/3 - Preparing local files..."
 git add -A
 Run-Git @("diff", "--cached", "--quiet") | Out-Null
 if ($LASTEXITCODE -ne 0) {
-  Run-Git @("commit", "-m", "chore: update LE FIL site and automation") | Out-Null
+  Run-Git @("commit", "-m", "chore: update Scoop212 site and automation") | Out-Null
   Write-Host "      Changes committed."
 } else {
   Write-Host "      Nothing new to commit."

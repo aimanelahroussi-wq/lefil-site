@@ -1,4 +1,4 @@
-/* ===== LE FIL — SITE STYLES ===== */
+/* ===== Scoop212 — SITE STYLES ===== */
 
 @font-face {
   font-family: "Pandai Junior";
@@ -923,4 +923,4 @@ html[lang="ar"] .carousel-excerpt { line-height: 1.75; }
 html[lang="ar"] .legal-wrap h1, html[lang="ar"] .legal-wrap h2, html[lang="ar"] .legal-wrap p { font-family: var(--font-arabic); }
 
 /* Emplacement publicitaire (actif seulement si AdSense configuré) */
-.lefil-ad { min-height: 120px; margin: 8px 0 32px; }
+.scoop212-ad { min-height: 120px; margin: 8px 0 32px; }

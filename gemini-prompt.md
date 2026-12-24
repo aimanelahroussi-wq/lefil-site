@@ -1,4 +1,4 @@
-# Prompt Gemini — LE FIL
+# Prompt Gemini — Scoop212
 
 Le prompt de production est intégré au Worker : `worker/index.js`.
 
