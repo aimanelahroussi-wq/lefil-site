@@ -172,7 +172,7 @@ function visionModels(env) {
 async function inspectImage(env, img) {
   const tries = [];
   try {
-    const prompt = 'You moderate images for a news website. Inspect the image carefully. Does it contain ANY visible text (letters, numbers), a logo, a watermark, a caption, a banner, a TV/graphic overlay, or is it a screenshot? Answer strictly YES or NO.';
+    const prompt = 'You moderate images for a news website. Inspect the image carefully. Does it contain ANY visible text or lettering (in any language, including Arabic, French, English), a logo, a broadcaster watermark, a corner bug, a lower-third caption, a title card, a graphic overlay, a banner, a social-media handle, or is it a screenshot? Even a small or semi-transparent logo/watermark counts as YES. Answer strictly YES or NO.';
     const body = {
       contents: [{ role: 'user', parts: [
         { inlineData: { mimeType: img.mime, data: bytesToBase64(img.bytes) } },
@@ -940,7 +940,20 @@ async function runAutomation(env, opts = {}) {
   const publish = async (it) => {
     await enrichItem(it);
     const { byLang, model, stories } = await generateStories(env, it);
-    if (!it.pageImage && !it.image) {
+    // Toute image (source OU de secours) passe le filtre vision : pas de logo, watermark ni texte incrusté.
+    const primary = it.pageImage || it.image || '';
+    if (primary) {
+      const img = await downloadImage(primary);
+      const ok = img ? await isImageClean(env, img) : false;
+      if (ok) {
+        it.pageImage = primary;
+      } else {
+        log('LE FIL image: image source refusée (logo/texte) — ' + primary.slice(0, 120));
+        it.pageImage = '';
+        it.image = '';
+      }
+    }
+    if (!it.pageImage) {
       const fallback = await findFallbackImage(env, it, stories);
       if (fallback) it.pageImage = fallback;
     }
