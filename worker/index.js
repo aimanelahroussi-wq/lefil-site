@@ -880,6 +880,11 @@ async function ensureTelegramWebhook(env) {
   if (tgWebhookCache.url === webhookUrl && Date.now() - tgWebhookCache.at < 6 * 3600 * 1000) {
     return { ok: true, url: webhookUrl, already: true };
   }
+  // menu « / » du bot (mis à jour à chaque redémarrage d'isolate)
+  await tgApi(env, 'setMyCommands', { commands: [
+    { command: 'autoapprove', description: 'Auto-approbation : on (publication directe) / off (validation Telegram)' },
+    { command: 'cancel', description: 'Annuler la modification en cours' }
+  ] });
   const info = await tgApi(env, 'getWebhookInfo', {});
   const au = info && info.result && Array.isArray(info.result.allowed_updates) ? info.result.allowed_updates : [];
   if (info && info.ok && info.result && info.result.url === webhookUrl && au.includes('message') && au.includes('callback_query')) {
@@ -891,7 +896,7 @@ async function ensureTelegramWebhook(env) {
     tgWebhookCache = { at: Date.now(), url: webhookUrl };
     // menu « / » du bot
     await tgApi(env, 'setMyCommands', { commands: [
-      { command: 'autoapprove', description: 'Auto-approbation : on / off (sans argument = état)' },
+      { command: 'autoapprove', description: 'Auto-approbation : on (publication directe) / off (validation Telegram)' },
       { command: 'cancel', description: 'Annuler la modification en cours' }
     ] });
   }
@@ -1017,27 +1022,29 @@ async function handleTelegramMessage(env, msg) {
   const allowedChat = String(env.TELEGRAM_CHAT_ID || '');
   if (allowedChat && chatId !== allowedChat) return new Response('forbidden', { status: 403 });
   const text = String((msg && msg.text) || '').trim();
-  // commande /autoapprove on|off — active/désactive la validation Telegram des nouveaux articles
+  // commande /autoapprove on|off — on = publication directe (auto-approuvé) ; off = validation Telegram obligatoire
   const am = /^\/?(?:auto[ _-]?approv(?:al|e)?|approval|approbation)(?:@[A-Za-z0-9_]+)?(?:\s+(on|off|true|false|1|0))?$/i.exec(text);
   if (am) {
     const cur = await getControl(env);
     const arg = (am[1] || '').toLowerCase();
+    const autoApprove = !cur.requireApproval; // auto-approbation = publication directe
     if (!arg) {
-      await sendTelegram(env, '⚙️ Auto-approbation : ' + (cur.requireApproval ? 'ACTIVÉE ✅' : 'DÉSACTIVÉE ⚡') + '\n\nCommandes :\n/autoapprove on — chaque nouvel article attend Publier/Rejeter\n/autoapprove off — publication directe automatique');
+      await sendTelegram(env, '⚙️ Auto-approbation : ' + (autoApprove ? 'ON ⚡ (publication directe)' : 'OFF ✅ (validation Telegram obligatoire)') + '\n\nCommandes :\n/autoapprove on — les nouveaux articles sont publiés directement (sans carte Telegram)\n/autoapprove off — chaque nouvel article attend Publier / Corriger / Rejeter');
       return new Response('ok', { status: 200 });
     }
     const on = arg === 'on' || arg === 'true' || arg === '1';
+    const requireApproval = !on; // on = auto-approuvé donc plus de validation
     const prev = await readRepoJson(env, 'data/control.json') || {};
-    const next = Object.assign({}, prev, { requireApproval: on, updatedAt: new Date().toISOString() });
+    const next = Object.assign({}, prev, { requireApproval, updatedAt: new Date().toISOString() });
     try {
-      await commitFiles(env, 'telegram: auto-approbation ' + (on ? 'activée' : 'désactivée'), { 'data/control.json': JSON.stringify(next, null, 2) + '\n' });
+      await commitFiles(env, 'telegram: auto-approbation ' + (on ? 'ON (publication directe)' : 'OFF (validation Telegram)'), { 'data/control.json': JSON.stringify(next, null, 2) + '\n' });
     } catch (e) {
       await sendTelegram(env, '❌ Échec mise à jour : ' + (e && e.message ? e.message : e));
       return new Response('ok', { status: 200 });
     }
     await sendTelegram(env, on
-      ? '✅ Auto-approbation ACTIVÉE — chaque nouvel article sera envoyé ici pour Publier / Corriger / Rejeter.'
-      : '⚡ Auto-approbation DÉSACTIVÉE — les nouveaux articles sont publiés directement, sans validation Telegram.' + '\n(Les articles déjà en attente restent à valider.)');
+      ? '⚡ Auto-approbation ON — les nouveaux articles sont publiés directement, sans carte Telegram.\n(Les articles déjà en attente restent à valider.)'
+      : '✅ Auto-approbation OFF — chaque nouvel article attend ici : Publier / Corriger / Rejeter.');
     return new Response('ok', { status: 200 });
   }
   if (!text || text.startsWith('/')) return new Response('ok', { status: 200 });
