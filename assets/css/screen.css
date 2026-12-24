@@ -154,6 +154,7 @@ header {
   z-index: 100;
 }
 .header-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+.header-left { display: flex; align-items: center; gap: 10px; }
 .logo {
   font-family: var(--font-display);
   font-size: 30px;
