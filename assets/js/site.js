@@ -97,7 +97,7 @@
           '</div>' +
           '<h3><a href="' + postUrl(p) + '">' + esc(p.title) + '</a></h3>' +
           '<p>' + esc(p.excerpt || '') + '</p>' +
-          '<div class="card-footer">' + esc(formatDate(p.date)) + ' · ' + esc(p.readingTime || '') + '</div>' +
+          '<div class="card-footer" dir="ltr">' + esc(formatDate(p.date)) + ' · ' + esc(p.readingTime || '') + '</div>' +
         '</div>' +
       '</article>';
   }
@@ -113,13 +113,13 @@
           ? '<div class="slider-image"><img src="' + esc(p.image) + '" alt="' + esc(p.title) + '" loading="lazy"></div>'
           : '<div class="slider-image slider-image--noimage"><div class="ph">[IMAGE]</div></div>') +
         '<div class="slider-body">' +
-          '<div class="slider-meta">' +
+          '<div class="slider-meta" dir="ltr">' +
             '<span class="tag accent">' + esc(p.category || '') + '</span>' +
             '<span class="tag">' + esc(LANG_LABEL[lang] || lang.toUpperCase()) + '</span>' +
           '</div>' +
           '<h2><a href="' + postUrl(p) + '">' + esc(p.title) + '</a></h2>' +
           '<p class="slider-excerpt">' + esc(p.excerpt || '') + '</p>' +
-          '<div class="slider-footer">' + esc(formatDate(p.date)) + ' · ' + esc(p.readingTime || '') + '</div>' +
+          '<div class="slider-footer" dir="ltr">' + esc(formatDate(p.date)) + ' · ' + esc(p.readingTime || '') + '</div>' +
         '</div>' +
       '</article>';
   }
@@ -261,7 +261,7 @@
           '<span class="tag">' + esc(LANG_LABEL[lang] || lang.toUpperCase()) + '</span>' +
         '</div>' +
         '<h4><a href="' + postUrl(p) + '">' + esc(p.title) + '</a></h4>' +
-        '<div class="text-item-footer">' + esc(formatDate(p.date)) + ' · ' + esc(p.readingTime || '') + '</div>' +
+        '<div class="text-item-footer" dir="ltr">' + esc(formatDate(p.date)) + ' · ' + esc(p.readingTime || '') + '</div>' +
       '</article>';
   }
 
@@ -360,10 +360,10 @@
       '<h1 class="article-title" dir="auto">' + esc(post.title) + '</h1>' +
       (post.excerpt ? '<p class="article-deck" dir="auto">' + esc(post.excerpt) + '</p>' : '') +
       '<div class="article-meta">' +
-        '<span>PAR <strong>' + esc(post.author || 'RÉDACTION') + '</strong></span>' +
-        '<span>' + esc(formatDate(post.date)) + '</span>' +
-        '<span>' + esc(post.readingTime || '') + '</span>' +
-        (post.sourceUrl ? '<span>SOURCE <a href="' + esc(post.sourceUrl) + '" target="_blank" rel="noopener nofollow">' + esc(post.sourceTitle || 'ORIGINALE') + ' ↗</a></span>' : '') +
+        '<span dir="ltr">PAR <strong>' + esc(post.author || 'RÉDACTION') + '</strong></span>' +
+        '<span dir="ltr">' + esc(formatDate(post.date)) + '</span>' +
+        '<span dir="ltr">' + esc(post.readingTime || '') + '</span>' +
+        (post.sourceUrl ? '<span dir="ltr">SOURCE <a href="' + esc(post.sourceUrl) + '" target="_blank" rel="noopener nofollow">' + esc(post.sourceTitle || 'ORIGINALE') + ' ↗</a></span>' : '') +
       '</div>' +
       (post.image
         ? '<figure class="article-image"><img src="' + esc(post.image) + '" alt="' + esc(post.title) + '">' + (post.imageCaption ? '<figcaption>' + esc(post.imageCaption) + '</figcaption>' : '') + '</figure>'
