@@ -72,13 +72,23 @@
   }
 
   async function ghPut(path, content, message) {
+    let sha = null;
+    const head = await fetch(API + '/' + path, { headers: apiHeaders() });
+    if (head.ok) {
+      const j = await head.json();
+      sha = j.sha || null;
+    } else if (head.status === 401) {
+      throw new Error('Token invalide ou expiré');
+    }
+    const body = {
+      message: message,
+      content: b64enc(content)
+    };
+    if (sha) body.sha = sha;
     const r = await fetch(API + '/' + path, {
       method: 'PUT',
       headers: apiHeaders(),
-      body: JSON.stringify({
-        message: message,
-        content: b64enc(content)
-      })
+      body: JSON.stringify(body)
     });
     if (r.status === 401) throw new Error('Token invalide ou expiré');
     if (!r.ok) throw new Error('GitHub ' + r.status + ' : ' + (await r.text()).slice(0, 200));
@@ -115,11 +125,108 @@
     elBody.innerHTML = '';
   });
 
+  /* ---------- panneau automatisation ---------- */
+  const elCtrlStatus = document.getElementById('ctrlStatus');
+  const elCtrlFailures = document.getElementById('ctrlFailures');
+  const elCtrlPause = document.getElementById('ctrlPause');
+  const elCtrlRun = document.getElementById('ctrlRun');
+  const CONTROL_PATH = 'data/control.json';
+  let control = { paused: false, pausedAt: '', runRequest: '', updatedAt: '' };
+
+  async function readControl() {
+    try {
+      const f = await ghGet(CONTROL_PATH);
+      const j = JSON.parse(b64dec(f.content));
+      return { paused: !!j.paused, pausedAt: j.pausedAt || '', runRequest: j.runRequest || '', updatedAt: j.updatedAt || '' };
+    } catch (e) {
+      return { paused: false, pausedAt: '', runRequest: '', updatedAt: '' };
+    }
+  }
+
+  async function writeControl(next, msg) {
+    const fresh = await readControl();
+    control = Object.assign({}, fresh, next, { updatedAt: new Date().toISOString() });
+    await ghPut(CONTROL_PATH, JSON.stringify(control, null, 2) + '\n', msg);
+  }
+
+  function renderPanel(last) {
+    if (elCtrlPause) {
+      elCtrlPause.textContent = control.paused ? 'Reprendre le cron' : 'Mettre en pause';
+      elCtrlPause.className = control.paused ? 'btn btn-primary' : 'btn btn-secondary';
+    }
+    if (elCtrlStatus) {
+      let html = '';
+      if (control.paused) html += '<div class="panel-line panel-warn">⏸ Cron EN PAUSE' + (control.pausedAt ? ' depuis ' + esc(control.pausedAt.slice(0, 16).replace('T', ' ')) : '') + '</div>';
+      if (last) {
+        const at = last.at ? String(last.at).slice(0, 16).replace('T', ' ') + ' UTC' : '';
+        if (last.failed) {
+          html += '<div class="panel-line panel-err">✗ Dernier run en échec — ' + esc(at) + ' · ' + (Number(last.consecutiveFailures) || 1) + ' échec(s) consécutif(s)</div>';
+          if (last.error) html += '<div class="panel-line panel-err-detail">' + esc(last.error) + '</div>';
+        } else {
+          html += '<div class="panel-line panel-ok">✓ Dernier run OK — ' + esc(at) + ' · ' + esc(last.publishedFiles || 0) + ' fichier(s) publié(s)' + (last.model ? ' · modèle ' + esc(last.model) : '') + '</div>';
+        }
+        if (last.requestHandled) html += '<div class="panel-line panel-muted">Dernière demande manuelle traitée : ' + esc(String(last.requestHandled).slice(0, 16).replace('T', ' ')) + ' UTC</div>';
+      } else {
+        html += '<div class="panel-line panel-muted">Aucun run enregistré.</div>';
+      }
+      elCtrlStatus.innerHTML = html;
+    }
+    if (elCtrlFailures) {
+      const list = (last && Array.isArray(last.recentFailures)) ? last.recentFailures : [];
+      if (!list.length) {
+        elCtrlFailures.innerHTML = '<div class="panel-line panel-muted">Aucun échec récent.</div>';
+      } else {
+        elCtrlFailures.innerHTML = '<div class="panel-sub">10 derniers échecs</div>' + list.slice().reverse().map(function (f) {
+          return '<div class="panel-fail"><span>' + esc(String(f.at || '').slice(0, 16).replace('T', ' ')) + '</span> ' + esc(f.error || '') + '</div>';
+        }).join('');
+      }
+    }
+  }
+
+  async function loadPanel() {
+    if (!elCtrlStatus) return;
+    elCtrlStatus.textContent = 'Chargement…';
+    try {
+      control = await readControl();
+      const r = await fetch('data/last-run.json?t=' + Date.now(), { cache: 'no-store' });
+      const last = r.ok ? await r.json() : null;
+      renderPanel(last);
+    } catch (e) {
+      elCtrlStatus.textContent = 'État indisponible : ' + e.message;
+    }
+  }
+
+  if (elCtrlPause) {
+    elCtrlPause.addEventListener('click', async function () {
+      try {
+        const next = !control.paused;
+        await writeControl({ paused: next, pausedAt: next ? new Date().toISOString() : '' }, next ? 'admin: cron en pause' : 'admin: cron repris');
+        status(next ? 'Cron mis en pause' : 'Cron repris', 'ok');
+        loadPanel();
+      } catch (e) {
+        status(e.message, 'err');
+      }
+    });
+  }
+
+  if (elCtrlRun) {
+    elCtrlRun.addEventListener('click', async function () {
+      try {
+        await writeControl({ runRequest: new Date().toISOString() }, 'admin: exécution immédiate demandée');
+        status('Exécution demandée — le cron passe dans la minute (résultat dans le panneau)', 'ok');
+        loadPanel();
+      } catch (e) {
+        status(e.message, 'err');
+      }
+    });
+  }
+
   /* ---------- load ---------- */
   async function loadAll() {
     elLogin.hidden = true;
     elApp.hidden = false;
     status('Chargement…', '');
+    loadPanel();
     try {
       const index = await ghGet(INDEX_PATH);
       const raw = b64dec(index.content);

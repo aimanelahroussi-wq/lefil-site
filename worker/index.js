@@ -8,6 +8,12 @@
  *   GEMINI_API_KEY   (optionnel) clé Gemini — utilisée si GROQ_API_KEY est absente
  *   GITHUB_TOKEN     (obligatoire) fine-grained PAT sur aimanelahroussi-wq/lefil-site, Contents: Read and write
  *   CRON_KEY         (optionnel) mot de passe pour déclencher à la main : /__cron?key=CRON_KEY
+ *   TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID (optionnel) alertes après 3 échecs consécutifs
+ *   X_ACCESS_TOKEN   (optionnel) token OAuth2 user (write) pour poster sur X
+ *   FB_PAGE_TOKEN + FB_PAGE_ID (optionnel) Page Facebook (feed)
+ *   IG_BUSINESS_ID   (optionnel) compte Instagram Business lié à la Page (réutilise FB_PAGE_TOKEN)
+ * Contrôle manuel : data/control.json { "paused": false, "runRequest": "<ISO>" } (géré par admin.html)
+ * État social : data/social.json (max 1 post/heure/plateforme, alternance FR/AR)
  * Variables optionnelles :
  *   GITHUB_REPO      défaut : aimanelahroussi-wq/lefil-site
  *   GEMINI_MODEL     défaut : gemini-3.5-flash-lite
@@ -28,6 +34,10 @@ const FEED_BATCH = 4;              // flux traités par invocation (rotation aut
 const PUBLISH_MINUTE_MOD = 5;      // publie au plus 1 article toutes les 5 min (minutes UTC % 5 === 0)
 const MAX_POSTS_PER_RUN = 1;       // articles source traités par invocation
 const IMAGE_CANDIDATES_MAX = 4;    // max d'images candidates testées par l'IA (sans logo/texte)
+const SITE_URL = 'https://lefil-site.aimanelahroussi.workers.dev';
+const ALERT_AFTER = 3;             // échecs consécutifs avant alerte Telegram
+const SOCIAL_MAX_PER_HOUR = 1;     // max 1 post / heure / plateforme
+const SOCIAL_PLATFORMS = ['x', 'facebook', 'instagram'];
 
 /* ================= texte ================= */
 function stripAccents(s) {
@@ -170,7 +180,7 @@ async function inspectImage(env, img) {
       ] }],
       generationConfig: { temperature: 0, maxOutputTokens: 16 }
     };
-    for (const model of visionModels(env)) {
+    for (const model of await modelCandidates(env)) {
       let res;
       try {
         res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
@@ -433,12 +443,42 @@ function buildUserPrompt(it, extra) {
     + '\nContenu source :\n' + text;
 }
 
-function modelCandidates(env) {
+let geminiModelsCache = null;
+async function listGeminiModels(env) {
+  if (geminiModelsCache && Date.now() - geminiModelsCache.at < 30 * 60 * 1000) return geminiModelsCache.names;
+  try {
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {
+      headers: { 'x-goog-api-key': env.GEMINI_API_KEY },
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!res.ok) return null;
+    const j = await res.json();
+    const names = (j.models || [])
+      .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+      .map((m) => String(m.name || '').replace(/^models\//, ''))
+      .filter((n) => /^gemini/.test(n) && !/embedding|tts|image|audio|live|realtime|veo|robotics|computer-use|deep-research/i.test(n));
+    if (!names.length) return null;
+    geminiModelsCache = { at: Date.now(), names };
+    return names;
+  } catch (e) { return null; }
+}
+async function modelCandidates(env) {
   const list = [];
   const pref = env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-  list.push(pref);
-  for (const m of ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash-lite']) {
-    if (!list.includes(m)) list.push(m);
+  const want = [pref, 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-3.5-flash', 'gemini-2.5-flash-lite'];
+  const available = await listGeminiModels(env);
+  if (available && available.length) {
+    // n'utilise que des modèles réellement disponibles pour cette clé (évite les 404 « no longer available »)
+    for (const m of want) if (available.includes(m) && !list.includes(m)) list.push(m);
+    for (const m of available) {
+      if (list.length >= 4) break;
+      if (list.includes(m) || !/flash/i.test(m)) continue;
+      if (/preview|exp|thinking|vision/i.test(m)) continue;
+      list.push(m);
+    }
+    if (!list.length) for (const m of want) if (available.includes(m)) list.push(m);
+  } else {
+    for (const m of want) if (!list.includes(m)) list.push(m);
   }
   return list.slice(0, 4);
 }
@@ -450,7 +490,7 @@ async function callGemini(env, it, extra) {
     generationConfig: { temperature: 0.4, maxOutputTokens: 16384 }
   };
   let lastErr = null;
-  for (const model of modelCandidates(env)) {
+  for (const model of await modelCandidates(env)) {
     const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
     let res;
     try {
@@ -791,6 +831,34 @@ async function generateStories(env, it) {
   return { byLang, model, stories };
 }
 
+/* ================= état / contrôle / alertes ================= */
+async function readRepoJson(env, path) {
+  try {
+    const res = await fetch('https://raw.githubusercontent.com/' + repoOf(env) + '/' + GITHUB_BRANCH + '/' + path + '?t=' + Date.now(), {
+      headers: { 'User-Agent': UA },
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (e) { return null; }
+}
+async function getControl(env) {
+  const c = await readRepoJson(env, 'data/control.json');
+  return { paused: !!(c && c.paused), runRequest: (c && c.runRequest) || '', pausedAt: (c && c.pausedAt) || '' };
+}
+async function sendTelegram(env, text) {
+  if (!env || !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return false;
+  try {
+    const res = await fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/sendMessage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: String(text).slice(0, 4000), disable_web_page_preview: true }),
+      signal: AbortSignal.timeout(15000)
+    });
+    return res.ok;
+  } catch (e) { return false; }
+}
+
 async function runAutomation(env, opts = {}) {
   const logs = [];
   const log = (m) => { logs.push(m); console.log(m); };
@@ -800,6 +868,16 @@ async function runAutomation(env, opts = {}) {
     log('LE FIL cron: clé IA (GROQ_API_KEY ou GEMINI_API_KEY) ou GITHUB_TOKEN manquante dans les secrets du Worker');
     return done('secrets manquants');
   }
+  const [control, prevLast] = await Promise.all([getControl(env), readRepoJson(env, 'data/last-run.json')]);
+  if (control.paused && !opts.force) {
+    log('LE FIL cron: automatisation en pause (data/control.json)');
+    return done('en pause');
+  }
+  const manualReq = control.runRequest && (!prevLast || prevLast.requestHandled !== control.runRequest) ? control.runRequest : '';
+  const forced = !!opts.force || !!manualReq;
+  if (manualReq) log('LE FIL cron: déclenchement manuel demandé (' + manualReq + ')');
+  const prevStreak = Number(prevLast && prevLast.consecutiveFailures) || 0;
+  let recoveryNotified = false;
   const now = new Date();
   const feeds = await fetchFeeds(env);
   if (!feeds.length) { log('LE FIL cron: feeds.json illisible'); return done('feeds illisible'); }
@@ -846,7 +924,7 @@ async function runAutomation(env, opts = {}) {
   if (!fresh.length) return done('aucun article frais dans ce lot de flux');
 
   // n'appelle GitHub/IA que dans les fenêtres de publication (sauf déclenchement manuel forcé)
-  if (!opts.force && now.getUTCMinutes() % PUBLISH_MINUTE_MOD !== 0) return done('fenêtre de publication fermée');
+  if (!forced && now.getUTCMinutes() % PUBLISH_MINUTE_MOD !== 0) return done('fenêtre de publication fermée');
 
   const paths = await getTreePaths(env);
   const selected = [];
@@ -868,14 +946,17 @@ async function runAutomation(env, opts = {}) {
     }
     const files = {};
     const slugs = [];
+    const builtPosts = [];
     for (const lang of LANGS) {
       const st = byLang.get(lang);
       if (!st) continue;
       const post = buildPost(it, st, it.hash);
       files['data/posts/' + post.slug + '.json'] = JSON.stringify(post, null, 2) + '\n';
       slugs.push(lang + ':' + post.slug);
+      builtPosts.push(post);
     }
     if (!slugs.length) throw new Error('aucun fichier article généré');
+    const recent = Array.isArray(prevLast && prevLast.recentFailures) ? prevLast.recentFailures.slice(-10) : [];
     const report = {
       at: new Date().toISOString(),
       model,
@@ -885,42 +966,166 @@ async function runAutomation(env, opts = {}) {
       candidates: selected.length,
       publishedFiles: slugs.length,
       failed: 0,
-      failures: []
+      failures: [],
+      consecutiveFailures: 0,
+      recentFailures: recent,
+      requestHandled: manualReq || (prevLast && prevLast.requestHandled) || ''
     };
     files['data/last-run.json'] = JSON.stringify(report, null, 2) + '\n';
     const sha = await commitFiles(env, 'auto: nouveaux articles (' + new Date().toISOString().slice(0, 16) + 'Z)', files);
     log('LE FIL cron: publié ' + slugs.join(' · ') + ' @ ' + sha);
+    if (prevStreak >= ALERT_AFTER && !recoveryNotified) {
+      recoveryNotified = true;
+      await sendTelegram(env, '✅ LE FIL — publication rétablie après ' + prevStreak + ' échec(s). Dernier article : ' + builtPosts[0].title);
+    }
+    try { await runSocial(env, builtPosts, log); } catch (e) { log('LE FIL social: ' + (e && e.message ? e.message : e)); }
   };
 
   let publishedItems = 0;
+  const errors = [];
   for (const it of selected) {
     try {
       await publish(it);
       publishedItems++;
     } catch (e) {
-      const msg = (e && e.stack ? e.stack : String(e));
-      log('LE FIL cron: échec ' + it.title + ' — ' + msg);
-      await reportFailure(env, 'échec ' + it.title, e);
+      const msg = (e && e.message ? e.message : String(e));
+      log('LE FIL cron: échec ' + it.title + ' — ' + (e && e.stack ? e.stack : msg));
+      errors.push(it.title + ' : ' + msg);
     }
+  }
+  if (!publishedItems && errors.length) {
+    await recordFailure(env, 'échec auto', new Error(errors.join(' | ')), prevLast);
   }
   return done(publishedItems + ' article(s) publié(s)');
 }
 
-/* Écrit l'erreur dans data/last-run.json pour qu'elle soit visible sur le site (data/last-run.json). */
+/* Enregistre l'erreur dans data/last-run.json, compte les échecs consécutifs et alerte sur Telegram. */
+async function recordFailure(env, label, e, prevReport) {
+  const prev = prevReport !== undefined ? prevReport : await readRepoJson(env, 'data/last-run.json');
+  const streak = (Number(prev && prev.consecutiveFailures) || 0) + 1;
+  const nowIso = new Date().toISOString();
+  const errorText = (label ? label + ' — ' : '') + (e && e.message ? e.message : e);
+  const recent = Array.isArray(prev && prev.recentFailures) ? prev.recentFailures.slice(-9) : [];
+  recent.push({ at: nowIso, error: errorText.slice(0, 300) });
+  const report = {
+    at: nowIso,
+    failed: 1,
+    publishedFiles: 0,
+    error: errorText.slice(0, 900),
+    consecutiveFailures: streak,
+    failures: [errorText.slice(0, 900)],
+    recentFailures: recent.slice(-10),
+    requestHandled: (prev && prev.requestHandled) || ''
+  };
+  if (env && env.GITHUB_TOKEN) {
+    try {
+      await commitFiles(env, 'chore: erreur auto (' + nowIso.slice(0, 16) + 'Z)', {
+        'data/last-run.json': JSON.stringify(report, null, 2) + '\n'
+      });
+    } catch (err) {
+      console.error('LE FIL cron: impossible d’écrire le rapport d’erreur — ' + (err && err.message ? err.message : err));
+    }
+  }
+  if (streak === ALERT_AFTER || (streak > ALERT_AFTER && streak % 10 === 0)) {
+    await sendTelegram(env, '⚠️ LE FIL — ' + streak + ' échecs consécutifs\n' + errorText.slice(0, 500));
+  }
+  return report;
+}
 async function reportFailure(env, label, e) {
-  if (!env || !env.GITHUB_TOKEN) return;
-  try {
-    const report = {
-      at: new Date().toISOString(),
-      failed: 1,
-      publishedFiles: 0,
-      error: (label + ' — ' + (e && e.message ? e.message : e)).slice(0, 900)
-    };
-    await commitFiles(env, 'chore: erreur auto (' + new Date().toISOString().slice(0, 16) + 'Z)', {
-      'data/last-run.json': JSON.stringify(report, null, 2) + '\n'
+  return recordFailure(env, label, e);
+}
+
+/* ================= réseaux sociaux (X / Facebook / Instagram) ================= */
+function socialUrl(post) {
+  return SITE_URL + '/article?slug=' + encodeURIComponent(post.slug) + '&lang=' + encodeURIComponent(post.lang);
+}
+function socialHashtags(lang) {
+  if (lang === 'ar') return '#LEFIL #المغرب #أخبار';
+  if (lang === 'en') return '#LEFIL #Morocco #News';
+  return '#LEFIL #Maroc #Actu';
+}
+function socialCaption(post, short) {
+  const url = socialUrl(post);
+  if (short) {
+    const title = String(post.title || '');
+    const shortTitle = title.length > 110 ? title.slice(0, 107).trimEnd() + '…' : title;
+    return (shortTitle + '\n\n' + url + '\n\n' + socialHashtags(post.lang)).slice(0, 280);
+  }
+  const lead = post.excerpt ? post.excerpt + '\n\n' : '';
+  return post.title + '\n\n' + lead + '👉 ' + url + '\n\n' + socialHashtags(post.lang);
+}
+async function postToSocial(env, platform, post) {
+  if (platform === 'x') {
+    if (!env.X_ACCESS_TOKEN) return { skipped: 'X_ACCESS_TOKEN absent' };
+    const res = await fetch('https://api.x.com/2/tweets', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + env.X_ACCESS_TOKEN, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: socialCaption(post, true) }),
+      signal: AbortSignal.timeout(20000)
     });
-  } catch (err) {
-    console.error('LE FIL cron: impossible d’écrire le rapport d’erreur — ' + (err && err.message ? err.message : err));
+    if (!res.ok) throw new Error('X HTTP ' + res.status + ' : ' + (await res.text()).slice(0, 200));
+    return { ok: true };
+  }
+  if (platform === 'facebook') {
+    if (!env.FB_PAGE_TOKEN || !env.FB_PAGE_ID) return { skipped: 'FB_PAGE_TOKEN / FB_PAGE_ID absents' };
+    const body = new URLSearchParams({ message: socialCaption(post), link: socialUrl(post), access_token: env.FB_PAGE_TOKEN });
+    const res = await fetch('https://graph.facebook.com/v21.0/' + encodeURIComponent(env.FB_PAGE_ID) + '/feed', {
+      method: 'POST', body, signal: AbortSignal.timeout(20000)
+    });
+    if (!res.ok) throw new Error('Facebook HTTP ' + res.status + ' : ' + (await res.text()).slice(0, 200));
+    return { ok: true };
+  }
+  if (platform === 'instagram') {
+    if (!env.FB_PAGE_TOKEN || !env.IG_BUSINESS_ID) return { skipped: 'FB_PAGE_TOKEN / IG_BUSINESS_ID absents' };
+    if (!post.image || !/^https?:\/\//.test(post.image)) return { skipped: 'image manquante' };
+    const base = 'https://graph.facebook.com/v21.0/' + encodeURIComponent(env.IG_BUSINESS_ID);
+    const cRes = await fetch(base + '/media?' + new URLSearchParams({ image_url: post.image, caption: socialCaption(post), access_token: env.FB_PAGE_TOKEN }), { method: 'POST', signal: AbortSignal.timeout(30000) });
+    if (!cRes.ok) throw new Error('Instagram media HTTP ' + cRes.status + ' : ' + (await cRes.text()).slice(0, 200));
+    const cj = await cRes.json();
+    const pRes = await fetch(base + '/media_publish?' + new URLSearchParams({ creation_id: cj.id || '', access_token: env.FB_PAGE_TOKEN }), { method: 'POST', signal: AbortSignal.timeout(30000) });
+    if (!pRes.ok) throw new Error('Instagram publish HTTP ' + pRes.status + ' : ' + (await pRes.text()).slice(0, 200));
+    return { ok: true };
+  }
+  return { skipped: 'plateforme inconnue' };
+}
+async function runSocial(env, posts, log) {
+  if (!posts || !posts.length) return;
+  if (!env.X_ACCESS_TOKEN && !env.FB_PAGE_TOKEN) return;
+  const state = (await readRepoJson(env, 'data/social.json')) || { last: {}, recent: [] };
+  if (!state.last) state.last = {};
+  if (!Array.isArray(state.recent)) state.recent = [];
+  const now = new Date();
+  const hourSlot = now.toISOString().slice(0, 13);
+  let dirty = false;
+  for (const platform of SOCIAL_PLATFORMS) {
+    const last = state.last[platform];
+    if (last && String(last.at || '').slice(0, 13) === hourSlot) continue; // déjà posté cette heure
+    const prefer = last && last.lang === 'fr' ? 'ar' : 'fr';              // alterne FR / AR
+    const rank = (l) => (l === prefer ? 0 : (l === 'fr' || l === 'ar' ? 1 : 2));
+    const sorted = posts.slice().sort((a, b) => rank(a.lang) - rank(b.lang));
+    let count = 0;
+    for (const post of sorted) {
+      if (count >= SOCIAL_MAX_PER_HOUR) break;
+      try {
+        const r = await postToSocial(env, platform, post);
+        if (r && r.skipped) { log('LE FIL social ' + platform + ': ' + r.skipped); break; }
+        state.last[platform] = { at: now.toISOString(), lang: post.lang, slug: post.slug };
+        state.recent.push({ at: now.toISOString(), platform, lang: post.lang, slug: post.slug });
+        state.recent = state.recent.slice(-30);
+        dirty = true;
+        count++;
+        log('LE FIL social: ' + platform + ' ← ' + post.slug);
+      } catch (e) {
+        log('LE FIL social ' + platform + ': échec — ' + (e && e.message ? e.message : e));
+      }
+    }
+  }
+  if (dirty && env.GITHUB_TOKEN) {
+    try {
+      await commitFiles(env, 'auto: réseaux sociaux (' + now.toISOString().slice(0, 16) + 'Z)', {
+        'data/social.json': JSON.stringify(state, null, 2) + '\n'
+      });
+    } catch (e) { log('LE FIL social: état non enregistré — ' + (e && e.message ? e.message : e)); }
   }
 }
 
@@ -1489,6 +1694,52 @@ async function getSport(league) {
   return data;
 }
 
+/* ================= SEO : robots.txt + sitemap.xml ================= */
+const SITEMAP_TTL = 30 * 60 * 1000;
+let sitemapCache = null;
+
+function xmlEsc(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+}
+function articleUrl(slug, lang) {
+  return SITE_URL + '/article?slug=' + encodeURIComponent(slug) + '&lang=' + encodeURIComponent(lang);
+}
+function buildSitemap(posts) {
+  const byHash = new Map();
+  for (const p of posts || []) {
+    const m = /-([a-f0-9]{6})-(fr|en|ar)$/.exec(p.slug || '');
+    if (!m) continue;
+    if (!byHash.has(m[1])) byHash.set(m[1], {});
+    byHash.get(m[1])[m[2]] = p;
+  }
+  const urls = [];
+  const staticPages = ['fr', 'en', 'ar'].flatMap((l) => [
+    { loc: SITE_URL + '/?lang=' + l, prio: '1.0' },
+    { loc: SITE_URL + '/legal?lang=' + l, prio: '0.3' }
+  ]).concat([
+    { loc: SITE_URL + '/football?lang=fr', prio: '0.8' },
+    { loc: SITE_URL + '/sport?lang=fr&sport=basketball&league=nba', prio: '0.8' },
+    { loc: SITE_URL + '/sport?lang=fr&sport=tennis&league=atp', prio: '0.8' }
+  ]);
+  for (const s of staticPages) urls.push('<url><loc>' + xmlEsc(s.loc) + '</loc><priority>' + s.prio + '</priority></url>');
+  for (const group of byHash.values()) {
+    for (const lang of Object.keys(group)) {
+      const p = group[lang];
+      let alternates = '';
+      for (const l of ['fr', 'en', 'ar']) {
+        if (group[l]) alternates += '<xhtml:link rel="alternate" hreflang="' + l + '" href="' + xmlEsc(articleUrl(group[l].slug, l)) + '"/>';
+      }
+      if (group.fr) alternates += '<xhtml:link rel="alternate" hreflang="x-default" href="' + xmlEsc(articleUrl(group.fr.slug, 'fr')) + '"/>';
+      urls.push('<url><loc>' + xmlEsc(articleUrl(p.slug, lang)) + '</loc>' +
+        (p.date ? '<lastmod>' + xmlEsc(String(p.date).slice(0, 10)) + '</lastmod>' : '') +
+        '<changefreq>weekly</changefreq><priority>0.7</priority>' + alternates + '</url>');
+    }
+  }
+  return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
+    urls.join('\n') + '\n</urlset>\n';
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -1500,12 +1751,33 @@ export default {
         hasGroqKey: !!(env && env.GROQ_API_KEY),
         hasGithubToken: !!(env && env.GITHUB_TOKEN),
         hasCronKey: !!(env && env.CRON_KEY),
+        hasTelegram: !!(env && env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID),
+        hasX: !!(env && env.X_ACCESS_TOKEN),
+        hasFacebook: !!(env && env.FB_PAGE_TOKEN && env.FB_PAGE_ID),
+        hasInstagram: !!(env && env.FB_PAGE_TOKEN && env.IG_BUSINESS_ID),
         publishMinuteMod: PUBLISH_MINUTE_MOD,
         imageFallback: 'bing+wikipedia+vision'
       };
       return new Response(JSON.stringify(info, null, 2), {
         headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
       });
+    }
+    if (url.pathname === '/robots.txt') {
+      const body = 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /__cron\nDisallow: /__debug\nDisallow: /api/\n\nSitemap: ' + SITE_URL + '/sitemap.xml\n';
+      return new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+    }
+    if (url.pathname === '/sitemap.xml') {
+      try {
+        if (!sitemapCache || Date.now() - sitemapCache.at > SITEMAP_TTL) {
+          const idx = await readRepoJson(env, 'data/posts.json');
+          const posts = Array.isArray(idx) ? idx : (idx && idx.posts) || [];
+          if (!posts.length) throw new Error('index vide');
+          sitemapCache = { at: Date.now(), body: buildSitemap(posts) };
+        }
+        return new Response(sitemapCache.body, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=1800' } });
+      } catch (e) {
+        return new Response('sitemap indisponible : ' + (e && e.message ? e.message : e), { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
+      }
     }
     if (url.pathname === '/api/football') {
       const league = String(url.searchParams.get('league') || 'botola').toLowerCase();

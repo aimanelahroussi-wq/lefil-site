@@ -1,37 +1,28 @@
-# Prompt Gemini â€” LE FIL
+# Prompt Gemini — LE FIL
 
-Le prompt utilisÃ© en production est intÃ©grÃ© dans `scripts/auto-posts.mjs` :
+Le prompt de production est intégré au Worker : `worker/index.js`.
 
-- `SYSTEM_PROMPT` : instructions de rÃ©daction (FR / EN / AR, JSON strict, rÃ¨gles de fidÃ©litÃ©, HTML simple, catÃ©gories).
-- `buildUserPrompt(it)` : construit le message utilisateur Ã  partir de l'article RSS (source, catÃ©gorie indicative, langue, date, titre, lien, catÃ©gories du flux, contenu texte tronquÃ© Ã  5 000 caractÃ¨res).
+- `SYSTEM_PROMPT` : instructions de rédaction (FR / EN / AR, blocs `===fr===` / `===en===` / `===ar===`, règles de fidélité, HTML simple, catégories).
+- `buildUserPrompt(it, extra)` : construit le message utilisateur à partir de l'article source (source, catégorie indicative, langue, date, titre, lien, catégories du flux, contenu texte tronqué).
 
-Appel API :
+Appel API (`callGemini`) :
 
 ```
-POST https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}
+POST https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent
+x-goog-api-key: ${GEMINI_API_KEY}
 Content-Type: application/json
 
 {
   "systemInstruction": { "parts": [{ "text": SYSTEM_PROMPT }] },
   "contents": [{ "role": "user", "parts": [{ "text": userPrompt }] }],
-  "generationConfig": {
-    "responseMimeType": "application/json",
-    "temperature": 0.4,
-    "maxOutputTokens": 4096
-  }
+  "generationConfig": { "temperature": 0.4, "maxOutputTokens": 16384 }
 }
 ```
 
-RÃ©ponse attendue (`candidates[0].content.parts[*].text`, concatÃ©nÃ©s puis `JSON.parse`) :
+Modèles : `GEMINI_MODEL` (défaut `gemini-3.5-flash-lite`) puis modèles de secours choisis dynamiquement parmi ceux réellement disponibles pour la clé (`GET /v1beta/models`), ce qui évite les erreurs 404 « no longer available ».
 
-```json
-{
-  "stories": [
-    { "lang": "fr", "title": "â€¦", "excerpt": "â€¦", "contentHtml": "<p>â€¦</p>", "category": "CULTURE", "readingTime": "3 MIN" },
-    { "lang": "en", "title": "â€¦", "excerpt": "â€¦", "contentHtml": "<p>â€¦</p>", "category": "CULTURE", "readingTime": "3 MIN" },
-    { "lang": "ar", "title": "â€¦", "excerpt": "â€¦", "contentHtml": "<p>â€¦</p>", "category": "CULTURE", "readingTime": "3 MIN" }
-  ]
-}
-```
+Réponse attendue : blocs `===fr===`, `===en===`, `===ar===` (ou JSON `stories`), chacun avec `TITLE`, `EXCERPT`, `CATEGORY`, `READING` et `CONTENT:`. `parseStories()` accepte aussi un JSON `stories`. La longueur cible est 450–600 mots par langue ; si le texte source dépasse 1 500 caractères et que la version FR fait moins de 320 mots, un second appel est lancé.
 
-Pour changer le ton, les catÃ©gories ou le format : modifier `SYSTEM_PROMPT` dans `scripts/auto-posts.mjs`. Tester d'abord avec `DRY_RUN=1` (sÃ©lection sans IA) puis un run rÃ©el sur 1 article (`MAX_PER_RUN=1`).
+Si `GROQ_API_KEY` est défini dans les secrets du Worker, `callGroq` remplace Gemini (`GROQ_MODEL`, défaut `llama-3.3-70b-versatile`).
+
+Pour changer le ton, les catégories ou le format : modifier `SYSTEM_PROMPT` dans `worker/index.js`, puis tester avec `/__cron?key=CRON_KEY` ou l'admin → « Exécuter maintenant ».

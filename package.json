@@ -3,11 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "LE FIL — site statique + automatisation RSS → Gemini → GitHub → Cloudflare Pages",
+  "description": "LE FIL — site d'actualité statique FR/EN/AR + automatisation RSS → Gemini → GitHub → Cloudflare Worker",
   "scripts": {
     "index": "node scripts/build-index.mjs"
-  },
-  "dependencies": {
-    "rss-parser": "^3.13.0"
   }
 }

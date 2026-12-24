@@ -72,6 +72,99 @@
     return (page || 'index.html') + '?lang=' + encodeURIComponent(lang) + (extra || '');
   }
 
+  /* ---------- SEO (canonical / Open Graph / JSON-LD) ---------- */
+  var SITE_ORIGIN = 'https://lefil-site.aimanelahroussi.workers.dev';
+
+  /* AdSense : laisser vide tant que le compte n'est pas approuvé (aucun script chargé).
+     Après approbation : renseigner ADSENSE_CLIENT ('ca-pub-…') et ADSENSE_SLOT ('…'). */
+  var ADSENSE_CLIENT = '';
+  var ADSENSE_SLOT = '';
+
+  function setMeta(attr, key, content) {
+    var el = document.head.querySelector('meta[' + attr + '="' + key + '"]');
+    if (!el) { el = document.createElement('meta'); el.setAttribute(attr, key); document.head.appendChild(el); }
+    el.setAttribute('content', content);
+  }
+  function setLinkRel(rel, href, hreflang) {
+    var sel = 'link[rel="' + rel + '"]' + (hreflang ? '[hreflang="' + hreflang + '"]' : ':not([hreflang])');
+    var el = document.head.querySelector(sel);
+    if (!el) {
+      el = document.createElement('link');
+      el.setAttribute('rel', rel);
+      if (hreflang) el.setAttribute('hreflang', hreflang);
+      document.head.appendChild(el);
+    }
+    el.setAttribute('href', href);
+  }
+  function injectArticleSeo(post, lang, posts) {
+    var url = SITE_ORIGIN + '/article?slug=' + encodeURIComponent(post.slug) + '&lang=' + encodeURIComponent(lang);
+    var img = post.image || '';
+    setLinkRel('canonical', url);
+    setMeta('name', 'description', post.excerpt || post.title || '');
+    setMeta('property', 'og:title', post.title || '');
+    setMeta('property', 'og:description', post.excerpt || '');
+    setMeta('property', 'og:type', 'article');
+    setMeta('property', 'og:url', url);
+    setMeta('property', 'og:site_name', 'LE FIL');
+    if (img) setMeta('property', 'og:image', img);
+    setMeta('name', 'twitter:card', img ? 'summary_large_image' : 'summary');
+    setMeta('name', 'twitter:title', post.title || '');
+    setMeta('name', 'twitter:description', post.excerpt || '');
+    if (img) setMeta('name', 'twitter:image', img);
+    var key = storyKey(post);
+    var alts = key ? posts.filter(function (p) { return storyKey(p) === key; }) : [];
+    if (alts.length) {
+      alts.forEach(function (p) {
+        var l = (p.lang || 'fr').toLowerCase();
+        setLinkRel('alternate', SITE_ORIGIN + '/article?slug=' + encodeURIComponent(p.slug) + '&lang=' + encodeURIComponent(l), l);
+      });
+      var fr = alts.filter(function (p) { return (p.lang || 'fr').toLowerCase() === 'fr'; })[0];
+      if (fr) setLinkRel('alternate', SITE_ORIGIN + '/article?slug=' + encodeURIComponent(fr.slug) + '&lang=fr', 'x-default');
+    }
+    var ld = document.getElementById('articleJsonLd');
+    if (!ld) { ld = document.createElement('script'); ld.type = 'application/ld+json'; ld.id = 'articleJsonLd'; document.head.appendChild(ld); }
+    var data = {
+      '@context': 'https://schema.org',
+      '@type': 'NewsArticle',
+      headline: post.title || '',
+      description: post.excerpt || '',
+      datePublished: post.date || undefined,
+      dateModified: post.date || undefined,
+      inLanguage: lang,
+      articleSection: post.section || post.category || '',
+      author: { '@type': 'Organization', name: 'LE FIL' },
+      publisher: { '@type': 'Organization', name: 'LE FIL' },
+      mainEntityOfPage: { '@type': 'WebPage', '@id': url }
+    };
+    if (img) data.image = [img];
+    ld.textContent = JSON.stringify(data);
+  }
+
+  /* ---------- publicité (désactivée tant que ADSENSE_CLIENT est vide) ---------- */
+  function renderAds(container) {
+    if (!ADSENSE_CLIENT || !ADSENSE_SLOT || !container) return;
+    var body = container.querySelector('.article-body');
+    if (!body) return;
+    if (!document.querySelector('script[data-lefil-adsense]')) {
+      var s = document.createElement('script');
+      s.async = true;
+      s.setAttribute('data-lefil-adsense', '1');
+      s.crossOrigin = 'anonymous';
+      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(ADSENSE_CLIENT);
+      document.head.appendChild(s);
+    }
+    var ins = document.createElement('ins');
+    ins.className = 'adsbygoogle lefil-ad';
+    ins.style.display = 'block';
+    ins.setAttribute('data-ad-client', ADSENSE_CLIENT);
+    ins.setAttribute('data-ad-slot', ADSENSE_SLOT);
+    ins.setAttribute('data-ad-format', 'auto');
+    ins.setAttribute('data-full-width-responsive', 'true');
+    var ps = body.querySelectorAll('p');
+    if (ps.length > 2) body.insertBefore(ins, ps[2]); else body.appendChild(ins);
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+  }
+
   /* ---------- sections ---------- */
   var SECTIONS = ['maroc', 'economic', 'sport', 'culture'];
   var MENU_LABELS = {
@@ -792,6 +885,7 @@
     applyLangAttrs(lang);
     markActiveLang(lang);
     initMenu(lang, sectionOf(post));
+    injectArticleSeo(post, lang, posts);
 
     document.querySelectorAll('.lang-switch a').forEach(function (a) {
       var l = normLang(a.getAttribute('data-lang')) || 'fr';
@@ -836,6 +930,7 @@
       '</div>';
 
     if (root) root.innerHTML = html;
+    renderAds(root);
 
     var copyBtn = document.getElementById('copyLink');
     if (copyBtn) {
@@ -1278,6 +1373,24 @@
     load();
   }
 
+  /* ---------- page: legal ---------- */
+  function initLegal() {
+    var lang = siteLang();
+    rememberLang(lang);
+    applyLangAttrs(lang);
+    markActiveLang(lang);
+    initMenu(lang, '');
+    document.querySelectorAll('.lang-switch a').forEach(function (a) {
+      var l = normLang(a.getAttribute('data-lang')) || 'fr';
+      a.setAttribute('href', langSwitchHref(l, 'legal.html', ''));
+    });
+    document.querySelectorAll('.legal-lang').forEach(function (el) {
+      el.hidden = (el.getAttribute('data-lang') || 'fr') !== lang;
+    });
+    var titles = { fr: 'Mentions légales & confidentialité — LE FIL', en: 'Legal & privacy — LE FIL', ar: 'المعلومات القانونية والخصوصية — LE FIL' };
+    document.title = titles[lang] || titles.fr;
+  }
+
   /* ---------- boot ---------- */
   function boot() {
     var page = document.body.getAttribute('data-page');
@@ -1286,6 +1399,7 @@
         if (page === 'index') initIndex(posts);
         else if (page === 'article') initArticle(posts);
         else if (page === 'football' || page === 'sport') initSport(posts);
+        else if (page === 'legal') { initLegal(); renderTicker(posts); }
         else renderTicker(posts);
       })
       .catch(function (err) {

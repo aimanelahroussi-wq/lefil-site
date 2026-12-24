@@ -25,6 +25,18 @@
     </section>
 
     <section class="admin-app" id="adminApp" hidden>
+      <div class="admin-panel" id="adminPanel">
+        <div class="panel-head">
+          <h2>Automatisation</h2>
+          <div class="panel-actions">
+            <button class="btn btn-secondary" id="ctrlPause" type="button">Mettre en pause</button>
+            <button class="btn btn-primary" id="ctrlRun" type="button">Exécuter maintenant</button>
+          </div>
+        </div>
+        <div class="panel-status" id="ctrlStatus">Chargement…</div>
+        <div class="panel-failures" id="ctrlFailures"></div>
+      </div>
+
       <div class="admin-toolbar">
         <h2>Articles</h2>
         <div>

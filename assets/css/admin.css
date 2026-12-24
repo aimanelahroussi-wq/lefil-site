@@ -222,3 +222,37 @@ body {
   .admin-table { font-size: 11px; }
   .admin-table th, .admin-table td { padding: 8px; }
 }
+
+/* Panneau automatisation */
+.admin-panel {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 18px 20px;
+  margin: 24px 0 32px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.panel-head h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.panel-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.panel-line { padding: 4px 0; line-height: 1.5; }
+.panel-ok { color: #3ddc84; }
+.panel-err { color: var(--accent); }
+.panel-err-detail { color: var(--muted); white-space: pre-wrap; word-break: break-word; padding-left: 14px; }
+.panel-warn { color: #ffd400; }
+.panel-muted { color: var(--muted); }
+.panel-sub { color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-size: 10px; margin: 14px 0 6px; }
+.panel-fail { padding: 3px 0; color: var(--muted); word-break: break-word; }
+.panel-fail span { color: var(--fg); margin-right: 8px; }
