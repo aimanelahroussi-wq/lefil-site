@@ -846,6 +846,30 @@ async function tgWebhookSecret(env) {
   }
   return '';
 }
+/* Liste les chats qui ont écrit au bot (getUpdates) pour retrouver TELEGRAM_CHAT_ID. */
+async function telegramChats(env) {
+  if (!env || !env.TELEGRAM_BOT_TOKEN) return { ok: false, error: 'TELEGRAM_BOT_TOKEN manquant dans les secrets du Worker' };
+  const r = await tgApi(env, 'getUpdates', { allowed_updates: ['message', 'channel_post', 'edited_message', 'my_chat_member'], timeout: 0 });
+  if (!r.ok) {
+    const d = String(r.description || 'getUpdates refusé');
+    return { ok: false, error: d, hint: /webhook/i.test(d) ? 'Un webhook Telegram est déjà actif pour ce bot : impossible de lire getUpdates.' : '' };
+  }
+  const chats = new Map();
+  for (const u of (r.result || [])) {
+    const msg = u.message || u.channel_post || u.edited_message || u.my_chat_member;
+    const chat = msg && msg.chat;
+    if (!chat || chat.id == null) continue;
+    chats.set(String(chat.id), {
+      id: chat.id,
+      type: chat.type || '',
+      title: chat.title || '',
+      username: chat.username || '',
+      name: [chat.first_name, chat.last_name].filter(Boolean).join(' ')
+    });
+  }
+  const list = [...chats.values()];
+  return { ok: true, chats: list, hint: list.length ? '' : 'Envoie un message au bot depuis Telegram (ou ajoute-le à un groupe et écris dedans), puis relance.' };
+}
 /* Enregistre (ou met à jour) automatiquement le webhook Telegram au démarrage du cron. */
 let tgWebhookCache = { at: 0, url: '' };
 async function ensureTelegramWebhook(env) {
@@ -1993,9 +2017,31 @@ export default {
         return new Response('error', { status: 500 });
       }
     }
+    if (url.pathname === '/api/telegram/chats') {
+      // protégé par le token GitHub de l'admin (permission push sur le repo)
+      const ghTok = String(request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
+      if (!ghTok) return new Response(JSON.stringify({ ok: false, error: 'Token GitHub requis' }), { status: 401, headers: { 'content-type': 'application/json; charset=utf-8' } });
+      try {
+        const vr = await fetch('https://api.github.com/repos/' + repoOf(env), {
+          headers: { 'Authorization': 'Bearer ' + ghTok, 'Accept': 'application/vnd.github+json', 'User-Agent': UA }
+        });
+        if (!vr.ok) return new Response(JSON.stringify({ ok: false, error: 'Token GitHub invalide ou expiré' }), { status: 401, headers: { 'content-type': 'application/json; charset=utf-8' } });
+        const repo = await vr.json();
+        if (!(repo && repo.permissions && repo.permissions.push)) {
+          return new Response(JSON.stringify({ ok: false, error: 'Le token GitHub n’a pas la permission d’écriture sur le repo' }), { status: 403, headers: { 'content-type': 'application/json; charset=utf-8' } });
+        }
+        const out = await telegramChats(env);
+        return new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+      } catch (e) {
+        return new Response(JSON.stringify({ ok: false, error: String(e && e.message ? e.message : e) }), { status: 500, headers: { 'content-type': 'application/json; charset=utf-8' } });
+      }
+    }
     if (url.pathname === '/__telegram') {
       if (!env || !env.CRON_KEY || url.searchParams.get('key') !== env.CRON_KEY) {
         return new Response('403 — clé incorrecte ou CRON_KEY manquant (?key=CRON_KEY).', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+      }
+      if (url.searchParams.get('chats') === '1') {
+        return new Response(JSON.stringify(await telegramChats(env), null, 2), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
       }
       if (!env.TELEGRAM_BOT_TOKEN) {
         return new Response('TELEGRAM_BOT_TOKEN manquant dans les secrets du Worker.', { status: 400, headers: { 'content-type': 'text/plain; charset=utf-8' } });

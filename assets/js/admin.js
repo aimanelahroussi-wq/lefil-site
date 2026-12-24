@@ -131,6 +131,8 @@
   const elCtrlPause = document.getElementById('ctrlPause');
   const elCtrlRun = document.getElementById('ctrlRun');
   const elCtrlApproval = document.getElementById('ctrlApproval');
+  const elCtrlChatId = document.getElementById('ctrlChatId');
+  const elCtrlChats = document.getElementById('ctrlChats');
   const CONTROL_PATH = 'data/control.json';
   let control = { paused: false, pausedAt: '', runRequest: '', requireApproval: true, updatedAt: '' };
 
@@ -211,6 +213,31 @@
         loadPanel();
       } catch (e) {
         status(e.message, 'err');
+      }
+    });
+  }
+
+  if (elCtrlChatId) {
+    elCtrlChatId.addEventListener('click', async function () {
+      if (!elCtrlChats) return;
+      elCtrlChats.innerHTML = '<div class="panel-line panel-muted">Recherche des chats Telegram…</div>';
+      try {
+        const r = await fetch('api/telegram/chats', { headers: { 'Authorization': 'Bearer ' + token } });
+        const j = await r.json().catch(function () { return {}; });
+        if (!j.ok) {
+          elCtrlChats.innerHTML = '<div class="panel-line panel-err">' + esc(j.error || ('Erreur HTTP ' + r.status)) + (j.hint ? ' — ' + esc(j.hint) : '') + '</div>';
+          return;
+        }
+        if (!j.chats || !j.chats.length) {
+          elCtrlChats.innerHTML = '<div class="panel-line panel-muted">' + esc(j.hint || 'Aucun chat trouvé : écris au bot depuis Telegram puis relance.') + '</div>';
+          return;
+        }
+        elCtrlChats.innerHTML = '<div class="panel-sub">Chat IDs trouvés — à coller dans le secret Cloudflare TELEGRAM_CHAT_ID</div>' + j.chats.map(function (c) {
+          const label = c.title || c.name || (c.username ? '@' + c.username : '') || '';
+          return '<div class="panel-fail"><code style="user-select:all">' + esc(c.id) + '</code> — ' + esc(c.type || '') + (label ? ' · ' + esc(label) : '') + '</div>';
+        }).join('');
+      } catch (e) {
+        elCtrlChats.innerHTML = '<div class="panel-line panel-err">' + esc(e.message) + '</div>';
       }
     });
   }
