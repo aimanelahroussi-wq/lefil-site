@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-24T21:45:42.049Z",
+  "at": "2026-12-24T21:50:45.951Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
   "feedsFailed": [],
@@ -8,7 +8,7 @@
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "dans-le-mystere-des-nuits-bleues-de-van-gogh-et-des-mait-b0c465"
+    "cloture-a-agadir-de-la-journee-sur-la-gouvernance-des-en-ba5b26"
   ],
   "approval": "required",
   "failed": 0,
