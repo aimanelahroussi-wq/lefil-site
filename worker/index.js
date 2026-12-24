@@ -267,13 +267,13 @@ async function wikipediaImage(title) {
   } catch (e) { /* rien */ }
   return '';
 }
-async function findFallbackImage(env, it, stories) {
+async function findFallbackImage(env, it, stories, exclude) {
   const en = stories.find((s) => s.lang === 'en') || stories[0];
   const fr = stories.find((s) => s.lang === 'fr') || en;
   const candidates = [];
   const add = (u) => {
     const abs = resolveImageUrl(u, it.link || '');
-    if (abs && isValidImage(abs) && !candidates.some((c) => c === abs)) candidates.push(abs);
+    if (abs && isValidImage(abs) && !candidates.some((c) => c === abs) && (!exclude || abs !== exclude)) candidates.push(abs);
   };
 
   // 1) même sujet couvert par d'autres sites (Bing News)
@@ -881,11 +881,12 @@ async function ensureTelegramWebhook(env) {
     return { ok: true, url: webhookUrl, already: true };
   }
   const info = await tgApi(env, 'getWebhookInfo', {});
-  if (info && info.ok && info.result && info.result.url === webhookUrl) {
+  const au = info && info.result && Array.isArray(info.result.allowed_updates) ? info.result.allowed_updates : [];
+  if (info && info.ok && info.result && info.result.url === webhookUrl && au.includes('message') && au.includes('callback_query')) {
     tgWebhookCache = { at: Date.now(), url: webhookUrl };
     return { ok: true, url: webhookUrl, already: true };
   }
-  const r = await tgApi(env, 'setWebhook', { url: webhookUrl, secret_token: secret, allowed_updates: ['callback_query'] });
+  const r = await tgApi(env, 'setWebhook', { url: webhookUrl, secret_token: secret, allowed_updates: ['callback_query', 'message'] });
   if (r.ok) tgWebhookCache = { at: Date.now(), url: webhookUrl };
   return { ok: !!r.ok, url: webhookUrl, result: r };
 }
@@ -915,18 +916,28 @@ function approvalMessage(bundle, maxLen) {
   ];
   return parts.join('\n').trim().slice(0, maxLen || 3900);
 }
+const TG_ALLOWED_UPDATES = ['callback_query', 'message'];
+function approvalKeyboard(hash) {
+  return {
+    inline_keyboard: [
+      [
+        { text: '✅ Publier', callback_data: 'ap:' + hash },
+        { text: '❌ Rejeter', callback_data: 'rj:' + hash }
+      ],
+      [
+        { text: '✏️ Corriger le texte', callback_data: 'et:' + hash },
+        { text: '🖼️ Changer l’image', callback_data: 'im:' + hash }
+      ]
+    ]
+  };
+}
 async function sendApprovalPrompt(env, bundle, log) {
   if (!env || !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
     if (log) log('Scoop212 approbation: Telegram non configuré (TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID) — l’article reste en attente dans data/pending/');
     return false;
   }
   const hash = pendingHash(bundle);
-  const reply_markup = {
-    inline_keyboard: [[
-      { text: '✅ Publier', callback_data: 'ap:' + hash },
-      { text: '❌ Rejeter', callback_data: 'rj:' + hash }
-    ]]
-  };
+  const reply_markup = approvalKeyboard(hash);
   const ar = approvalPost(bundle);
   let image = String(ar.image || '').trim();
   if (image && !/^https?:\/\//i.test(image)) image = SITE_URL + '/' + image.replace(/^\/+/, '');
@@ -964,7 +975,94 @@ async function findPendingPath(env, hash) {
   }
   return '';
 }
+async function listPendingPaths(env) {
+  const paths = await getTreePaths(env);
+  return [...paths].filter((p) => p.indexOf('data/pending/') === 0 && p.endsWith('.json'));
+}
+/* Convertit un texte simple (envoyé depuis Telegram) en HTML sûr pour l’article. */
+function plainToHtml(text) {
+  const esc = (x) => String(x || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return String(text || '').replace(/\r\n/g, '\n').split(/\n{2,}/).map((b) => b.trim()).filter(Boolean)
+    .map((b) => '<p>' + esc(b).replace(/\n/g, '<br>') + '</p>').join('\n');
+}
+function bundleTitle(bundle) {
+  const ar = approvalPost(bundle);
+  return String(ar.title || bundle.id || '').slice(0, 80);
+}
+async function savePendingBundle(env, path, bundle, message) {
+  await commitFiles(env, message, { [path]: JSON.stringify(bundle, null, 2) + '\n' });
+}
+async function findEditingBundle(env) {
+  const paths = await listPendingPaths(env);
+  let best = null;
+  for (const path of paths) {
+    const bundle = await readRepoJson(env, path);
+    if (!bundle || !bundle.editing || !bundle.editing.at) continue;
+    const at = Date.parse(bundle.editing.at);
+    if (!at || Date.now() - at > 30 * 60 * 1000) continue;
+    if (!best || at > best.at) best = { path, bundle, at };
+  }
+  return best;
+}
+/* Message texte envoyé par l’utilisateur sur Telegram (réponse à une demande de correction). */
+async function handleTelegramMessage(env, msg) {
+  const chatId = msg && msg.chat ? String(msg.chat.id) : '';
+  const allowedChat = String(env.TELEGRAM_CHAT_ID || '');
+  if (allowedChat && chatId !== allowedChat) return new Response('forbidden', { status: 403 });
+  const text = String((msg && msg.text) || '').trim();
+  if (!text || text.startsWith('/')) return new Response('ok', { status: 200 });
+  if (/^\/?(cancel|annuler|إلغاء)$/i.test(text)) {
+    const found = await findEditingBundle(env);
+    if (found) {
+      delete found.bundle.editing;
+      await savePendingBundle(env, found.path, found.bundle, 'edit: annulé — ' + pendingHash(found.bundle));
+    }
+    await sendTelegram(env, '✖️ Modification annulée.');
+    return new Response('ok', { status: 200 });
+  }
+  const found = await findEditingBundle(env);
+  if (!found) {
+    await sendTelegram(env, 'Aucune modification en attente. Utilise les boutons de la carte d’un article.');
+    return new Response('ok', { status: 200 });
+  }
+  const { path, bundle } = found;
+  const hash = pendingHash(bundle);
+  const editing = bundle.editing;
+  if (editing.kind === 'text') {
+    const lang = editing.lang;
+    const post = (bundle.posts || []).find((p) => p.lang === lang);
+    if (!post) {
+      delete bundle.editing;
+      await savePendingBundle(env, path, bundle, 'edit: langue introuvable — ' + hash);
+      await sendTelegram(env, '❌ Version ' + String(lang || '').toUpperCase() + ' introuvable.');
+      return new Response('ok', { status: 200 });
+    }
+    post.content = plainToHtml(text);
+    post.readingTime = Math.max(1, Math.ceil(wordCount(post.content) / 200)) + ' MIN';
+    delete bundle.editing;
+    await savePendingBundle(env, path, bundle, 'edit: texte ' + lang + ' corrigé — ' + hash);
+    await sendTelegram(env, '✏️ Texte ' + String(lang).toUpperCase() + ' corrigé pour « ' + bundleTitle(bundle) + ' ».');
+    await sendApprovalPrompt(env, bundle, () => {});
+    return new Response('ok', { status: 200 });
+  }
+  if (editing.kind === 'image-url') {
+    const url = text.trim();
+    if (!/^https?:\/\/[^\s]+$/i.test(url)) {
+      await sendTelegram(env, '❌ URL invalide. Envoie une URL d’image http(s) valide, ou écris cancel.');
+      return new Response('ok', { status: 200 });
+    }
+    for (const post of (bundle.posts || [])) post.image = url;
+    delete bundle.editing;
+    await savePendingBundle(env, path, bundle, 'edit: image changée — ' + hash);
+    await sendTelegram(env, '🖼️ Image mise à jour pour « ' + bundleTitle(bundle) + ' ».');
+    await sendApprovalPrompt(env, bundle, () => {});
+    return new Response('ok', { status: 200 });
+  }
+  await sendTelegram(env, 'Aucune modification en attente.');
+  return new Response('ok', { status: 200 });
+}
 async function handleTelegramUpdate(env, update) {
+  if (update && update.message) return handleTelegramMessage(env, update.message);
   const cq = update && update.callback_query;
   if (!cq) return new Response('ok', { status: 200 });
   const chatId = cq && cq.message && cq.message.chat ? String(cq.message.chat.id) : '';
@@ -976,10 +1074,11 @@ async function handleTelegramUpdate(env, update) {
     await answer('Non autorisé');
     return new Response('forbidden', { status: 403 });
   }
-  const m = /^(ap|rj):([a-zA-Z0-9_-]{1,40})$/.exec(data);
-  if (!m) { await answer('Action inconnue'); return new Response('bad data', { status: 400 }); }
-  const action = m[1];
-  const hash = m[2].toLowerCase();
+  const m = /^(ap|rj|et|im|is|iu|cx):([a-zA-Z0-9_-]{1,40})$/.exec(data) || null;
+  const lm = /^el:([a-zA-Z0-9_-]{1,40}):(ar|fr|en)$/.exec(data);
+  if (!m && !lm) { await answer('Action inconnue'); return new Response('bad data', { status: 400 }); }
+  const action = lm ? 'el' : m[1];
+  const hash = (lm ? lm[1] : m[2]).toLowerCase();
   const path = await findPendingPath(env, hash);
   if (!path) {
     await answer('Article introuvable (déjà traité ?)');
@@ -991,6 +1090,82 @@ async function handleTelegramUpdate(env, update) {
     await answer('Fichier en attente illisible');
     return new Response('bad bundle', { status: 500 });
   }
+  // --- menus d’édition ---
+  if (action === 'et') {
+    await tgApi(env, 'sendMessage', {
+      chat_id: chatId,
+      text: '✏️ Quelle langue veux-tu corriger ?\n« ' + bundleTitle(bundle) + ' »',
+      reply_markup: { inline_keyboard: [[
+        { text: '🇲🇦 العربية', callback_data: 'el:' + hash + ':ar' },
+        { text: '🇫🇷 Français', callback_data: 'el:' + hash + ':fr' },
+        { text: '🇬🇧 English', callback_data: 'el:' + hash + ':en' }
+      ]] }
+    });
+    await answer('Choisis la langue');
+    return new Response('ok', { status: 200 });
+  }
+  if (action === 'im') {
+    await tgApi(env, 'sendMessage', {
+      chat_id: chatId,
+      text: '🖼️ Changer l’image — « ' + bundleTitle(bundle) + ' »',
+      reply_markup: { inline_keyboard: [
+        [{ text: '🔍 Chercher une image', callback_data: 'is:' + hash }],
+        [{ text: '🔗 Coller une URL d’image', callback_data: 'iu:' + hash }]
+      ] }
+    });
+    await answer('Choisis une option');
+    return new Response('ok', { status: 200 });
+  }
+  if (action === 'el') {
+    const lang = lm[2];
+    bundle.editing = { kind: 'text', lang, at: new Date().toISOString() };
+    await savePendingBundle(env, path, bundle, 'edit: attente texte ' + lang + ' — ' + hash);
+    await tgApi(env, 'sendMessage', {
+      chat_id: chatId,
+      text: '✏️ Envoie le nouveau texte ' + lang.toUpperCase() + ' pour « ' + bundleTitle(bundle) + ' » en répondant à ce message.\n(écris cancel pour annuler)',
+      reply_markup: { force_reply: true, selective: true, input_field_placeholder: 'Nouveau texte ' + lang.toUpperCase() + '…' }
+    });
+    await answer('Envoie le nouveau texte ' + lang.toUpperCase());
+    return new Response('ok', { status: 200 });
+  }
+  if (action === 'iu') {
+    bundle.editing = { kind: 'image-url', at: new Date().toISOString() };
+    await savePendingBundle(env, path, bundle, 'edit: attente URL image — ' + hash);
+    await tgApi(env, 'sendMessage', {
+      chat_id: chatId,
+      text: '🔗 Envoie l’URL de la nouvelle image (http/https) pour « ' + bundleTitle(bundle) + ' » en répondant à ce message.\n(écris cancel pour annuler)',
+      reply_markup: { force_reply: true, selective: true, input_field_placeholder: 'https://…' }
+    });
+    await answer('Envoie l’URL de l’image');
+    return new Response('ok', { status: 200 });
+  }
+  if (action === 'cx') {
+    if (bundle.editing) {
+      delete bundle.editing;
+      await savePendingBundle(env, path, bundle, 'edit: annulé — ' + hash);
+    }
+    await answer('Annulé');
+    return new Response('ok', { status: 200 });
+  }
+  if (action === 'is') {
+    await answer('Recherche d’une image…');
+    const ar = approvalPost(bundle);
+    const fr = (bundle.posts || []).find((p) => p.lang === 'fr') || ar;
+    const it = { link: bundle.sourceUrl || '', title: ar.title || fr.title || '', image: '', pageImage: '' };
+    let found = '';
+    try { found = await findFallbackImage(env, it, bundle.posts || [], String(ar.image || '')); } catch (e) { found = ''; }
+    if (!found) {
+      await sendTelegram(env, '😕 Aucune image propre trouvée pour « ' + bundleTitle(bundle) + ' ». Essaie « Coller une URL d’image ».');
+      return new Response('ok', { status: 200 });
+    }
+    for (const post of (bundle.posts || [])) post.image = found;
+    delete bundle.editing;
+    await savePendingBundle(env, path, bundle, 'edit: image recherchée — ' + hash);
+    await sendTelegram(env, '🖼️ Nouvelle image trouvée pour « ' + bundleTitle(bundle) + ' ».');
+    await sendApprovalPrompt(env, bundle, () => {});
+    return new Response('ok', { status: 200 });
+  }
+  // --- publier / rejeter ---
   let resultText = '';
   if (action === 'ap') {
     const files = {};
@@ -2073,7 +2248,7 @@ export default {
           return new Response('Secret webhook introuvable : définis TELEGRAM_WEBHOOK_SECRET ou CRON_KEY dans les secrets du Worker.', { status: 400, headers: { 'content-type': 'text/plain; charset=utf-8' } });
         }
         const webhookUrl = SITE_URL + '/api/telegram/webhook';
-        const r = await tgApi(env, 'setWebhook', { url: webhookUrl, secret_token: secret, allowed_updates: ['callback_query'] });
+        const r = await tgApi(env, 'setWebhook', { url: webhookUrl, secret_token: secret, allowed_updates: ['callback_query', 'message'] });
         return new Response(JSON.stringify({ webhook: webhookUrl, result: r }, null, 2), {
           headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
         });
