@@ -1,14 +1,18 @@
 {
-  "at": "2026-12-24T22:55:42.562Z",
+  "at": "2026-12-24T23:00:45.623Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 48,
+  "feedsFailed": [
+    "Elbotola Botola : HTTP 403",
+    "Elbotola FR : HTTP 403",
+    "Elbotola AR : HTTP 403"
+  ],
+  "itemsRead": 12,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "francois-cheng-adresse-par-surprise-une-hymne-de-noel-au-267e1a"
+    "partenariat-renforce-entre-l-inde-et-le-maroc-dans-la-de-1a4d2c"
   ],
   "approval": "required",
   "failed": 0,
