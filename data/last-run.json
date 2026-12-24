@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-24T20:35:33.076Z",
+  "at": "2026-12-24T20:40:38.129Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
   "feedsFailed": [],
@@ -8,7 +8,7 @@
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "treve-de-noel-en-ukraine-malgre-des-accusations-de-viola-f93aa5"
+    "aude-quatre-mois-apres-la-tornade-pomas-celebre-noel-7ec08c"
   ],
   "approval": "required",
   "failed": 0,
