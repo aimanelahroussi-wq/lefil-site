@@ -20,11 +20,13 @@
     return new URLSearchParams(location.search).get(name);
   }
 
-  function formatDate(iso) {
+  var DATE_LOCALE = { fr: 'fr-FR', en: 'en-GB', ar: 'ar-MA' };
+
+  function formatDate(iso, lang) {
     var d = new Date(iso);
     if (isNaN(d.getTime())) return 'Date inconnue';
     try {
-      return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+      return new Intl.DateTimeFormat(DATE_LOCALE[lang] || 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
     } catch (e) {
       return d.toLocaleString();
     }
@@ -76,6 +78,54 @@
     fr: { title: 'RUBRIQUES', latest: 'À LA UNE', maroc: 'MAROC', economic: 'ÉCONOMIE', sport: 'SPORT', sportnews: 'ACTUS SPORT', football: 'FOOTBALL', basketball: 'BASKETBALL', tennis: 'TENNIS', culture: 'CULTURE', menu: 'Ouvrir le menu', close: 'Fermer le menu', empty: 'Aucun article dans cette rubrique pour l’instant.', sectionKicker: 'RUBRIQUE' },
     en: { title: 'SECTIONS', latest: 'LATEST', maroc: 'MOROCCO', economic: 'ECONOMY', sport: 'SPORTS', sportnews: 'SPORTS NEWS', football: 'FOOTBALL', basketball: 'BASKETBALL', tennis: 'TENNIS', culture: 'CULTURE', menu: 'Open menu', close: 'Close menu', empty: 'No articles in this section yet.', sectionKicker: 'SECTION' },
     ar: { title: 'الأقسام', latest: 'آخر الأخبار', maroc: 'المغرب', economic: 'اقتصاد', sport: 'رياضة', sportnews: 'أخبار الرياضة', football: 'كرة القدم', basketball: 'كرة السلة', tennis: 'التنس', culture: 'ثقافة', menu: 'فتح القائمة', close: 'إغلاق القائمة', empty: 'لا توجد مقالات في هذا القسم حالياً.', sectionKicker: 'القسم' }
+  };
+
+  var ARTICLE_LABELS = {
+    fr: {
+      back: '← RETOUR AU FIL',
+      by: 'PAR',
+      authorFallback: 'RÉDACTION',
+      source: 'SOURCE',
+      sourceOriginal: 'ORIGINALE',
+      share: 'PARTAGER',
+      copy: 'COPIER LE LIEN',
+      copied: 'LIEN COPIÉ',
+      related: 'À LIRE AUSSI',
+      err404: 'ERREUR 404',
+      errTitle: 'Article introuvable',
+      errDeck: 'Ce lien ne correspond à aucun article.',
+      errLink: 'Retour au fil'
+    },
+    en: {
+      back: '← BACK TO THE FEED',
+      by: 'BY',
+      authorFallback: 'STAFF',
+      source: 'SOURCE',
+      sourceOriginal: 'ORIGINAL',
+      share: 'SHARE',
+      copy: 'COPY LINK',
+      copied: 'LINK COPIED',
+      related: 'READ NEXT',
+      err404: '404 NOT FOUND',
+      errTitle: 'Article not found',
+      errDeck: 'This link does not match any article.',
+      errLink: 'Back to the feed'
+    },
+    ar: {
+      back: '→ العودة إلى آخر الأخبار',
+      by: 'بقلم',
+      authorFallback: 'التحرير',
+      source: 'المصدر',
+      sourceOriginal: 'المصدر الأصلي',
+      share: 'مشاركة',
+      copy: 'نسخ الرابط',
+      copied: 'تم نسخ الرابط',
+      related: 'اقرأ أيضاً',
+      err404: 'الخطأ 404',
+      errTitle: 'المقال غير موجود',
+      errDeck: 'هذا الرابط لا يقود إلى أي مقال.',
+      errLink: 'العودة إلى آخر الأخبار'
+    }
   };
 
   function isMoroccoPost(p) {
@@ -228,8 +278,9 @@
     return '';
   }
 
-  function cardHTML(p) {
-    var lang = (p.lang || 'fr').toLowerCase();
+  function cardHTML(p, lang) {
+    lang = lang || 'fr';
+    var plang = (p.lang || 'fr').toLowerCase();
     var noImg = !p.image ? ' card--noimage' : '';
     return '' +
       '<article class="card' + noImg + '">' +
@@ -237,11 +288,11 @@
         '<div class="card-body">' +
           '<div class="card-meta">' +
             '<span class="tag">' + esc(p.category || '') + '</span>' +
-            '<span class="tag">' + esc(LANG_LABEL[lang] || lang.toUpperCase()) + '</span>' +
+            '<span class="tag">' + esc(LANG_LABEL[plang] || plang.toUpperCase()) + '</span>' +
           '</div>' +
           '<h3><a href="' + postUrl(p) + '">' + esc(p.title) + '</a></h3>' +
           '<p>' + esc(p.excerpt || '') + '</p>' +
-          '<div class="card-footer" dir="ltr">' + esc(formatDate(p.date)) + ' · ' + esc(p.readingTime || '') + '</div>' +
+          '<div class="card-footer" dir="ltr">' + esc(formatDate(p.date, lang)) + ' · ' + esc(p.readingTime || '') + '</div>' +
         '</div>' +
       '</article>';
   }
@@ -462,7 +513,8 @@
     return picked;
   }
 
-  function carouselHTML(p, idx) {
+  function carouselHTML(p, idx, lang) {
+    lang = lang || 'fr';
     var plang = (p.lang || 'fr').toLowerCase();
     var sec = sectionOf(p);
     var tags = MENU_LABELS[plang] || MENU_LABELS.fr;
@@ -478,7 +530,7 @@
           '</div>' +
           '<h2><a href="' + postUrl(p) + '">' + esc(p.title) + '</a></h2>' +
           (p.excerpt ? '<p class="carousel-excerpt">' + esc(p.excerpt) + '</p>' : '') +
-          '<div class="carousel-foot" dir="ltr">' + esc(formatDate(p.date)) + ' · ' + esc(p.readingTime || '') + '</div>' +
+          '<div class="carousel-foot" dir="ltr">' + esc(formatDate(p.date, lang)) + ' · ' + esc(p.readingTime || '') + '</div>' +
         '</div>' +
       '</article>';
   }
@@ -507,7 +559,7 @@
     nextBtn.setAttribute('aria-label', CL.next);
     prevBtn.textContent = isAr ? '→' : '←';
     nextBtn.textContent = isAr ? '←' : '→';
-    track.innerHTML = picked.map(carouselHTML).join('');
+    track.innerHTML = picked.map(function (p, i) { return carouselHTML(p, i, lang); }).join('');
     dotsEl.innerHTML = picked.map(function (_, i) {
       return '<button class="carousel-dot' + (i === 0 ? ' active' : '') + '" type="button" data-slide="' + i + '" aria-label="' + esc(CL.slide + ' ' + (i + 1)) + '"></button>';
     }).join('');
@@ -580,20 +632,22 @@
     start();
   }
 
-  function textCardHTML(p) {
-    var lang = (p.lang || 'fr').toLowerCase();
+  function textCardHTML(p, lang) {
+    lang = lang || 'fr';
+    var plang = (p.lang || 'fr').toLowerCase();
     return '' +
       '<article class="text-item">' +
         '<div class="text-item-meta">' +
           '<span class="tag">' + esc(p.category || '') + '</span>' +
-          '<span class="tag">' + esc(LANG_LABEL[lang] || lang.toUpperCase()) + '</span>' +
+          '<span class="tag">' + esc(LANG_LABEL[plang] || plang.toUpperCase()) + '</span>' +
         '</div>' +
         '<h4><a href="' + postUrl(p) + '">' + esc(p.title) + '</a></h4>' +
-        '<div class="text-item-footer" dir="ltr">' + esc(formatDate(p.date)) + ' · ' + esc(p.readingTime || '') + '</div>' +
+        '<div class="text-item-footer" dir="ltr">' + esc(formatDate(p.date, lang)) + ' · ' + esc(p.readingTime || '') + '</div>' +
       '</article>';
   }
 
-  function renderTextSidebar(posts) {
+  function renderTextSidebar(posts, lang) {
+    lang = lang || 'fr';
     var section = document.getElementById('textSidebar');
     var list = document.getElementById('textList');
     if (!section || !list) return;
@@ -604,17 +658,18 @@
       return;
     }
     section.hidden = false;
-    list.innerHTML = textPosts.map(textCardHTML).join('');
+    list.innerHTML = textPosts.map(function (p) { return textCardHTML(p, lang); }).join('');
   }
 
   /* ---------- main grid (images only) ---------- */
-  function renderCards(el, posts, emptyMsg) {
+  function renderCards(el, posts, emptyMsg, lang) {
     if (!el) return;
+    lang = lang || 'fr';
     if (!posts.length) {
       el.innerHTML = '<div class="empty">' + (emptyMsg ? esc(emptyMsg) : 'Aucun article pour l’instant. <a href="index.html?lang=' + encodeURIComponent(siteLang()) + '">Revenir au fil</a>') + '</div>';
       return;
     }
-    el.innerHTML = posts.map(cardHTML).join('');
+    el.innerHTML = posts.map(function (p) { return cardHTML(p, lang); }).join('');
   }
 
   function applyLangAttrs(lang) {
@@ -686,10 +741,10 @@
     // Main grid: only articles WITH images, equal heights
     var imagePosts = filtered.filter(function (p) { return !!p.image; });
     var grid = document.getElementById('postGrid');
-    if (grid) renderCards(grid, imagePosts, section ? labels.empty : '');
+    if (grid) renderCards(grid, imagePosts, section ? labels.empty : '', lang);
 
     // Text-only sidebar: articles without images
-    renderTextSidebar(filtered);
+    renderTextSidebar(filtered, lang);
   }
 
   /* ---------- page: article ---------- */
@@ -702,6 +757,9 @@
     var relatedSec = document.getElementById('relatedSection');
     var relatedGrid = document.getElementById('relatedGrid');
     var backHref = langSwitchHref(lang, 'index.html', '');
+    var labels = ARTICLE_LABELS[lang] || ARTICLE_LABELS.fr;
+    var relatedTitle = document.querySelector('.related-title');
+    if (relatedTitle) relatedTitle.textContent = labels.related;
 
     if (!post) {
       applyLangAttrs(lang);
@@ -709,10 +767,10 @@
       initMenu(lang, '');
       if (root) {
         root.innerHTML = '' +
-          '<a href="' + esc(backHref) + '" class="back">← RETOUR AU FIL</a>' +
-          '<div class="cat-eyebrow">ERREUR 404</div>' +
-          '<h1 class="article-title">Article introuvable</h1>' +
-          '<p class="article-deck">Ce lien ne correspond à aucun article. <a href="' + esc(backHref) + '">Retour au fil</a>.</p>';
+          '<a href="' + esc(backHref) + '" class="back">' + esc(labels.back) + '</a>' +
+          '<div class="cat-eyebrow">' + esc(labels.err404) + '</div>' +
+          '<h1 class="article-title">' + esc(labels.errTitle) + '</h1>' +
+          '<p class="article-deck">' + esc(labels.errDeck) + ' <a href="' + esc(backHref) + '">' + esc(labels.errLink) + '</a>.</p>';
       }
       if (relatedSec) relatedSec.hidden = true;
       document.querySelectorAll('.lang-switch a').forEach(function (a) {
@@ -751,29 +809,29 @@
     var shareTitle = encodeURIComponent(post.title);
 
     var html = '' +
-      '<a href="' + esc(backHref) + '" class="back">← RETOUR AU FIL</a>' +
+      '<a href="' + esc(backHref) + '" class="back">' + esc(labels.back) + '</a>' +
       '<div class="article-tags-row">' +
         '<span class="tag">' + esc(LANG_LABEL[postLang] || postLang.toUpperCase()) + '</span>' +
       '</div>' +
       '<h1 class="article-title" dir="auto">' + esc(post.title) + '</h1>' +
       (post.excerpt ? '<p class="article-deck" dir="auto">' + esc(post.excerpt) + '</p>' : '') +
       '<div class="article-meta">' +
-        '<span dir="ltr">PAR <strong>' + esc(post.author || 'RÉDACTION') + '</strong></span>' +
-        '<span dir="ltr">' + esc(formatDate(post.date)) + '</span>' +
+        '<span dir="ltr">' + esc(labels.by) + ' <strong>' + esc(post.author || labels.authorFallback) + '</strong></span>' +
+        '<span dir="ltr">' + esc(formatDate(post.date, lang)) + '</span>' +
         '<span dir="ltr">' + esc(post.readingTime || '') + '</span>' +
-        (post.sourceUrl ? '<span dir="ltr">SOURCE <a href="' + esc(post.sourceUrl) + '" target="_blank" rel="noopener nofollow">' + esc(post.sourceTitle || 'ORIGINALE') + ' ↗</a></span>' : '') +
+        (post.sourceUrl ? '<span dir="ltr">' + esc(labels.source) + ' <a href="' + esc(post.sourceUrl) + '" target="_blank" rel="noopener nofollow">' + esc(post.sourceTitle || labels.sourceOriginal) + ' ↗</a></span>' : '') +
       '</div>' +
       (post.image
         ? '<figure class="article-image"><img src="' + esc(post.image) + '" alt="' + esc(post.title) + '">' + (post.imageCaption ? '<figcaption>' + esc(post.imageCaption) + '</figcaption>' : '') + '</figure>'
         : '') +
       '<div class="article-body" dir="auto">' + (post.content || '') + '</div>' +
       '<div class="article-footer">' +
-        '<div class="share-label">PARTAGER</div>' +
+        '<div class="share-label">' + esc(labels.share) + '</div>' +
         '<div class="share-buttons">' +
           '<a class="btn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?url=' + encodeURIComponent(shareUrl) + '&text=' + shareTitle + '">X</a>' +
           '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + shareTitle + '%20' + encodeURIComponent(shareUrl) + '">WHATSAPP</a>' +
           '<a class="btn" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(shareUrl) + '">FACEBOOK</a>' +
-          '<button class="btn" type="button" id="copyLink" data-url="' + esc(shareUrl) + '">COPIER LE LIEN</button>' +
+          '<button class="btn" type="button" id="copyLink" data-url="' + esc(shareUrl) + '">' + esc(labels.copy) + '</button>' +
         '</div>' +
       '</div>';
 
@@ -785,8 +843,8 @@
         var url = copyBtn.getAttribute('data-url') || location.href;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(url).then(function () {
-            copyBtn.textContent = 'LIEN COPIÉ';
-            setTimeout(function () { copyBtn.textContent = 'COPIER LE LIEN'; }, 2000);
+            copyBtn.textContent = labels.copied;
+            setTimeout(function () { copyBtn.textContent = labels.copy; }, 2000);
           });
         }
       });
@@ -809,7 +867,7 @@
 
     if (related.length) {
       relatedSec.hidden = false;
-      relatedGrid.innerHTML = related.map(cardHTML).join('');
+      relatedGrid.innerHTML = related.map(function (p) { return cardHTML(p, lang); }).join('');
     }
   }
 
