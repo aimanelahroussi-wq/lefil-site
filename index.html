@@ -75,6 +75,21 @@
       </div>
     </div>
 
+    <section class="carousel" id="homeCarousel" hidden aria-roledescription="carrousel" aria-label="À la une">
+      <div class="carousel-top">
+        <span class="carousel-kicker" id="carouselKicker">À LA UNE</span>
+        <div class="carousel-controls">
+          <button class="carousel-btn" id="carouselPrev" type="button" aria-label="Diapositive précédente">←</button>
+          <span class="carousel-count" id="carouselCount" aria-hidden="true"></span>
+          <button class="carousel-btn" id="carouselNext" type="button" aria-label="Diapositive suivante">→</button>
+        </div>
+      </div>
+      <div class="carousel-viewport" id="carouselViewport">
+        <div class="carousel-track" id="carouselTrack"></div>
+      </div>
+      <div class="carousel-dots" id="carouselDots"></div>
+    </section>
+
     <div class="main-layout">
       <div class="grid" id="postGrid" aria-live="polite"></div>
       <aside class="text-sidebar" id="textSidebar">

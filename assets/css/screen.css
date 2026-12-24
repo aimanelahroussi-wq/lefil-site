@@ -613,7 +613,7 @@ html.menu-open, html.menu-open body { overflow: hidden; }
 .section-heading { font-family: var(--font-display); font-size: clamp(42px, 8vw, 76px); line-height: 0.95; text-transform: uppercase; overflow-wrap: anywhere; }
 .section-count { font-family: var(--font-mono); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 html[lang="ar"] .section-heading, html[lang="ar"] .section-kicker, html[lang="ar"] .section-count { font-family: var(--font-arabic); text-transform: none; letter-spacing: 0; }
-.section-head:not([hidden]) + .main-layout { padding-top: 20px; }
+.section-head:not([hidden]) ~ .main-layout { padding-top: 20px; }
 
 /* ===== DESKTOP: horizontal news cards (image left, text right) ===== */
 @media (min-width: 769px) {
@@ -776,6 +776,55 @@ html[lang="ar"] .match-team, html[lang="ar"] .match-badge, html[lang="ar"] .matc
   .section-head-meta { justify-content: flex-start; }
 }
 
+/* ===== HOME CAROUSEL ===== */
+.carousel { padding: 32px 0 0; }
+.carousel-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 10px; }
+.carousel-kicker {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--accent); font-weight: 700;
+}
+html[lang="ar"] .carousel-kicker { font-family: var(--font-arabic); font-size: 13px; letter-spacing: 0; text-transform: none; }
+.carousel-controls { display: flex; align-items: center; gap: 8px; }
+.carousel-count { font-family: var(--font-mono); font-size: 11px; letter-spacing: 1px; color: var(--muted); min-width: 52px; text-align: center; direction: ltr; }
+.carousel-btn {
+  width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--fg); border: 1px solid var(--border); cursor: pointer;
+  font-family: var(--font-mono); font-size: 13px; line-height: 1; transition: var(--transition);
+}
+.carousel-btn:hover, .carousel-btn:focus-visible { background: var(--accent); border-color: var(--accent); color: #fff; outline: none; }
+.carousel-viewport { border: 1px solid var(--border); background: var(--surface); overflow: hidden; }
+.carousel-track { display: grid; }
+.carousel-slide {
+  grid-area: 1 / 1; display: grid; grid-template-columns: 1.4fr 1fr;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 300ms ease, visibility 0s linear 300ms;
+}
+.carousel-slide.active { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 300ms ease, visibility 0s; }
+.carousel-media { display: block; border: none; background: var(--surface-2); aspect-ratio: 16 / 10; overflow: hidden; }
+.carousel-media img { width: 100%; height: 100%; object-fit: cover; }
+.carousel-body { padding: 24px 26px; display: flex; flex-direction: column; min-width: 0; }
+.carousel-meta { display: flex; gap: 8px; margin-bottom: 12px; }
+.carousel-body h2 {
+  font-family: var(--font-display); font-size: clamp(28px, 4.2vw, 44px); line-height: 1.02;
+  text-transform: uppercase; letter-spacing: .01em; margin-bottom: 12px;
+}
+.carousel-body h2 a { color: var(--fg); border: none; }
+.carousel-body h2 a:hover { color: var(--accent); }
+.carousel-excerpt {
+  color: var(--muted); font-size: 15px; line-height: 1.5; margin-bottom: 16px;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.carousel-foot {
+  font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .5px;
+  color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; margin-top: auto;
+}
+.carousel-dots { display: flex; gap: 6px; padding-top: 10px; }
+.carousel-dot { width: 22px; height: 4px; border: 0; padding: 0; background: var(--border); cursor: pointer; transition: var(--transition); }
+.carousel-dot:hover { background: var(--fg); }
+.carousel-dot.active { background: var(--accent); }
+html[lang="ar"] .carousel-body h2 { font-family: var(--font-arabic); text-transform: none; letter-spacing: 0; line-height: 1.3; }
+html[lang="ar"] .carousel-excerpt { line-height: 1.75; }
+
 /* ===== RESPONSIVE ===== */
 @media (max-width: 768px) {
   .grid { grid-template-columns: 1fr; gap: 16px; padding: 24px 0; }
@@ -799,6 +848,12 @@ html[lang="ar"] .match-team, html[lang="ar"] .match-badge, html[lang="ar"] .matc
   .lang-switch { border-left: 1px solid var(--border); border-top: none; padding: 0 0 0 10px; width: auto; justify-content: flex-end; gap: 2px; }
   .lang-switch a { padding: 10px 6px; }
   .theme-toggle { width: 32px; height: 32px; padding: 0; }
+  .carousel { padding-top: 20px; }
+  .carousel-slide { grid-template-columns: 1fr; }
+  .carousel-media { aspect-ratio: 16 / 9; }
+  .carousel-body { padding: 18px; }
+  .carousel-body h2 { font-size: clamp(26px, 7vw, 36px); }
+  .carousel-excerpt { -webkit-line-clamp: 2; }
   .hero { padding: 32px 0 20px; }
   .main-layout { grid-template-columns: 1fr; gap: 16px; padding: 16px 0; }
   .text-sidebar { border-left: none; border-top: 1px solid var(--border); padding-left: 0; padding-top: 20px; margin-top: 8px; }
@@ -845,5 +900,6 @@ html[lang="ar"] .match-team, html[lang="ar"] .match-badge, html[lang="ar"] .matc
 @media (prefers-reduced-motion: reduce) {
   .urgent-track { animation: none; padding-left: 0; }
   .slider-track { transition: none; }
+  .carousel-slide { transition: none; }
   * { transition: none !important; }
 }

@@ -359,6 +359,188 @@
   }
   function resetTimer() { clearInterval(sliderState.timer); startTimer(); }
 
+  /* ---------- home carousel (top stories, scored) ---------- */
+  var CAROUSEL_LABELS = {
+    fr: { kicker: 'À LA UNE', prev: 'Diapositive précédente', next: 'Diapositive suivante', slide: 'Diapositive' },
+    en: { kicker: 'TOP STORIES', prev: 'Previous slide', next: 'Next slide', slide: 'Slide' },
+    ar: { kicker: 'أبرز الأخبار', prev: 'الشريحة السابقة', next: 'الشريحة التالية', slide: 'شريحة' }
+  };
+  var CAROUSEL_MAX = 4;
+  var CAROUSEL_WINDOW_MS = 24 * 60 * 60 * 1000;
+  var CAROUSEL_WEIGHT = { maroc: 30, economic: 26, sport: 15, culture: 12 };
+  var CAROUSEL_NEWS_RE = /(annonce|devoile|dévoile|revele|révèle|signe|bat|battu|remporte|lance|accuse|suspend|nomme|investit|augmente|baisse|chute|record|victoire|defaite|défaite|resultat|résultat|accord|\bloi\b|decision|décision|greve|grève|manifestation|attaque|\bmort\b|blesse|blessé|crise|hausse|budget|\bplan\b|projet|election|élection|vote|\barret|prix|wins|beats|signs|launches|announces|reveals|victory|defeat|\bdeal\b|\blaw\b|crisis|attack|dies|killed|election|strike|arrest|prices|invest|billion|million|unveils|appoints|suspends|cuts|raises|surges|plunges|يعلن|يكشف|يفوز|يهزم|يسجل|يوقع|يطلق|يدين|يعلق|يعين|يستثمر|يرتفع|ينخفض|فوز|خسارة|نتيجة|اتفاق|قانون|قرار|إضراب|احتجاج|هجوم|مقتل|وفاة|أزمة|ارتفاع|انخفاض|ميزانية|خطة|مشروع|انتخابات|تصويت|اعتقال|أسعار)/i;
+
+  function carouselSourceKey(p) {
+    var u = String(p.sourceUrl || '');
+    if (u) {
+      try {
+        var host = new URL(u).hostname.replace(/^www\./, '');
+        if (host) return host;
+      } catch (e) {}
+    }
+    var title = String(p.sourceTitle || '').toLowerCase().trim();
+    return title || ('slug:' + p.slug);
+  }
+
+  function carouselScore(p, now) {
+    var t = new Date(p.date).getTime();
+    var age = isNaN(t) ? CAROUSEL_WINDOW_MS : Math.max(0, now - t);
+    var s = 20; // has an image
+    s += Math.max(0, 1 - age / CAROUSEL_WINDOW_MS) * 40;
+    s += CAROUSEL_WEIGHT[sectionOf(p)] || 10;
+    var title = String(p.title || '');
+    if (/\d/.test(title)) s += 6;
+    if (CAROUSEL_NEWS_RE.test(title)) s += 6;
+    if (title.length >= 45 && title.length <= 130) s += 4;
+    if (p.excerpt && p.excerpt.length >= 60) s += 4;
+    return s;
+  }
+
+  function pickCarousel(posts) {
+    var newest = 0;
+    posts.forEach(function (p) {
+      var t = new Date(p.date).getTime();
+      if (!isNaN(t) && t > newest) newest = t;
+    });
+    var now = Math.max(Date.now(), newest);
+    var rows = posts.filter(function (p) {
+      if (!p.image) return false;
+      var t = new Date(p.date).getTime();
+      return !isNaN(t) && (now - t) <= CAROUSEL_WINDOW_MS;
+    }).map(function (p) {
+      return { post: p, score: carouselScore(p, now), sec: sectionOf(p), src: carouselSourceKey(p) };
+    });
+    rows.sort(function (a, b) {
+      if (b.score !== a.score) return b.score - a.score;
+      return new Date(b.post.date).getTime() - new Date(a.post.date).getTime();
+    });
+    var picked = [], usedSec = {}, usedSrc = {};
+    for (var i = 0; i < rows.length && picked.length < CAROUSEL_MAX; i++) {
+      var r = rows[i];
+      if (usedSec[r.sec] || usedSrc[r.src]) continue;
+      usedSec[r.sec] = true;
+      usedSrc[r.src] = true;
+      picked.push(r.post);
+    }
+    return picked;
+  }
+
+  function carouselHTML(p, idx) {
+    var plang = (p.lang || 'fr').toLowerCase();
+    return '' +
+      '<article class="carousel-slide' + (idx === 0 ? ' active' : '') + '" data-slug="' + esc(p.slug) + '">' +
+        '<a class="carousel-media" href="' + postUrl(p) + '" tabindex="-1" aria-hidden="true">' +
+          '<img src="' + esc(p.image) + '" alt="" loading="' + (idx === 0 ? 'eager' : 'lazy') + '">' +
+        '</a>' +
+        '<div class="carousel-body">' +
+          '<div class="carousel-meta">' +
+            '<span class="tag accent">' + esc(p.category || '') + '</span>' +
+            '<span class="tag">' + esc(LANG_LABEL[plang] || plang.toUpperCase()) + '</span>' +
+          '</div>' +
+          '<h2><a href="' + postUrl(p) + '">' + esc(p.title) + '</a></h2>' +
+          (p.excerpt ? '<p class="carousel-excerpt">' + esc(p.excerpt) + '</p>' : '') +
+          '<div class="carousel-foot" dir="ltr">' + esc(formatDate(p.date)) + ' · ' + esc(p.readingTime || '') + '</div>' +
+        '</div>' +
+      '</article>';
+  }
+
+  function initCarousel(posts, lang) {
+    var root = document.getElementById('homeCarousel');
+    if (!root) return;
+    var track = document.getElementById('carouselTrack');
+    var dotsEl = document.getElementById('carouselDots');
+    var countEl = document.getElementById('carouselCount');
+    var prevBtn = document.getElementById('carouselPrev');
+    var nextBtn = document.getElementById('carouselNext');
+    var kicker = document.getElementById('carouselKicker');
+    if (!track || !dotsEl || !countEl || !prevBtn || !nextBtn) return;
+    var CL = CAROUSEL_LABELS[lang] || CAROUSEL_LABELS.fr;
+    var isAr = lang === 'ar';
+    var picked = pickCarousel(posts);
+    if (picked.length < 2) {
+      root.hidden = true;
+      return;
+    }
+    root.hidden = false;
+    root.setAttribute('aria-label', CL.kicker);
+    if (kicker) kicker.textContent = CL.kicker;
+    prevBtn.setAttribute('aria-label', CL.prev);
+    nextBtn.setAttribute('aria-label', CL.next);
+    prevBtn.textContent = isAr ? '→' : '←';
+    nextBtn.textContent = isAr ? '←' : '→';
+    track.innerHTML = picked.map(carouselHTML).join('');
+    dotsEl.innerHTML = picked.map(function (_, i) {
+      return '<button class="carousel-dot' + (i === 0 ? ' active' : '') + '" type="button" data-slide="' + i + '" aria-label="' + esc(CL.slide + ' ' + (i + 1)) + '"></button>';
+    }).join('');
+
+    var index = 0, timer = null, hovered = false, focused = false, stopped = false;
+    var reduce = false;
+    try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+    var slides = track.querySelectorAll('.carousel-slide');
+    var dots = dotsEl.querySelectorAll('.carousel-dot');
+
+    function pad(n) { return n < 10 ? '0' + n : String(n); }
+    function show(i) {
+      index = (i % picked.length + picked.length) % picked.length;
+      for (var k = 0; k < slides.length; k++) slides[k].classList.toggle('active', k === index);
+      for (var d = 0; d < dots.length; d++) dots[d].classList.toggle('active', d === index);
+      countEl.textContent = pad(index + 1) + ' / ' + pad(picked.length);
+    }
+    function clearTimer() { if (timer) { clearInterval(timer); timer = null; } }
+    function start() {
+      clearTimer();
+      if (stopped || hovered || focused || reduce || picked.length < 2) return;
+      timer = setInterval(function () { show(index + 1); }, 6500);
+    }
+    function manual(i) {
+      stopped = true;
+      clearTimer();
+      show(i);
+    }
+
+    prevBtn.addEventListener('click', function () { manual(index - 1); });
+    nextBtn.addEventListener('click', function () { manual(index + 1); });
+    dotsEl.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.carousel-dot') : null;
+      if (!b) return;
+      manual(parseInt(b.getAttribute('data-slide'), 10) || 0);
+    });
+    root.addEventListener('mouseenter', function () { hovered = true; clearTimer(); });
+    root.addEventListener('mouseleave', function () { hovered = false; start(); });
+    root.addEventListener('focusin', function () { focused = true; clearTimer(); });
+    root.addEventListener('focusout', function (e) {
+      if (e.relatedTarget && root.contains(e.relatedTarget)) return;
+      focused = false;
+      start();
+    });
+    root.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') manual(isAr ? index + 1 : index - 1);
+      else if (e.key === 'ArrowRight') manual(isAr ? index - 1 : index + 1);
+    });
+
+    var startX = 0, currentX = 0, touching = false;
+    var viewport = document.getElementById('carouselViewport') || root;
+    viewport.addEventListener('touchstart', function (e) {
+      touching = true;
+      startX = e.touches[0].clientX;
+      currentX = startX;
+      clearTimer();
+    }, { passive: true });
+    viewport.addEventListener('touchmove', function (e) {
+      if (touching) currentX = e.touches[0].clientX;
+    }, { passive: true });
+    viewport.addEventListener('touchend', function () {
+      if (!touching) return;
+      touching = false;
+      var diff = startX - currentX;
+      if (Math.abs(diff) > 40) manual(diff > 0 ? index + 1 : index - 1);
+      else start();
+    });
+
+    show(0);
+    start();
+  }
+
   function textCardHTML(p) {
     var lang = (p.lang || 'fr').toLowerCase();
     return '' +
@@ -450,8 +632,13 @@
 
     renderTicker(filtered.length ? filtered : (langPosts.length ? langPosts : posts));
 
-    // Slider: top stories (with images preferred)
-    renderSlider(filtered);
+    // Carousel (home only): scored top stories from the last 24h
+    if (!section) {
+      initCarousel(langPosts, lang);
+    } else {
+      var carousel = document.getElementById('homeCarousel');
+      if (carousel) carousel.hidden = true;
+    }
 
     // Main grid: only articles WITH images, equal heights
     var imagePosts = filtered.filter(function (p) { return !!p.image; });
