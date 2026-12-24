@@ -49,7 +49,8 @@ wrangler.jsonc              # Config Worker (cron + assets)
 | `GITHUB_TOKEN` | **obligatoire** — PAT fine-grained sur `lefil-site`, Contents: Read and write |
 | `GEMINI_MODEL` | optionnel — défaut `gemini-3.5-flash-lite` |
 | `CRON_KEY` | optionnel — `/__cron?key=...` pour lancer à la main |
-| `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` | optionnel — alerte après 3 échecs consécutifs, message de rétablissement |
+| `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` | optionnel — alerte après 3 échecs consécutifs, message de rétablissement, et approbation des articles (boutons Publier / Rejeter) |
+| `TELEGRAM_WEBHOOK_SECRET` | optionnel — secret du webhook Telegram (défaut : `CRON_KEY` si format `A-Za-z0-9_-` valide) |
 | `X_ACCESS_TOKEN` | optionnel — token OAuth2 (write) pour poster sur X |
 | `FB_PAGE_TOKEN` + `FB_PAGE_ID` | optionnel — Page Facebook (`/feed`) |
 | `IG_BUSINESS_ID` | optionnel — compte Instagram Business lié à la Page (réutilise `FB_PAGE_TOKEN`) |
@@ -62,6 +63,9 @@ Sans secrets sociaux, le code de publication ne fait rien (aucune erreur). `GET 
 - 4 flux par run en rotation (`FEED_BATCH`), déduplication par hash du lien source dans le nom de fichier.
 - Longueur cible 450–600 mots ; relance si trop court.
 - **Fiabilité** : liste de modèles Gemini filtrée sur `ListModels` (jamais de modèle retiré en secours). En cas d'échec : `data/last-run.json` est mis à jour avec `consecutiveFailures`, `recentFailures` (10 derniers), et alerte Telegram aux 3ᵉ, 10ᵉ, 20ᵉ… échecs consécutifs. Le sujet non publié sera retenté au run suivant. Message Telegram de rétablissement après une série d'échecs.
+- **Approbation via Telegram** (activée par défaut : `data/control.json` → `requireApproval`, ou bouton dans `admin.html`) : chaque sujet généré est écrit dans `data/pending/<id>.json` (FR+EN+AR groupés) et envoyé sur Telegram avec deux boutons. **Publier** déplace les 3 langues vers `data/posts/` (l'index se reconstruit), lance les réseaux sociaux et supprime le fichier en attente ; **Rejeter** le supprime. Sans `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID`, les sujets restent en attente dans `data/pending/`.
+  - Activer le webhook Telegram : `GET /__telegram?key=CRON_KEY&set=1` (à faire une fois après le déploiement) ; `GET /__telegram?key=CRON_KEY` affiche l'état (`getWebhookInfo`).
+  - `requireApproval: false` → publication directe comme avant (pas de message Telegram).
 - **Pause / reprise / exécution immédiate** : via `admin.html` (écrit `data/control.json`) ou à la main. Le cron ignore `paused: true` (sauf `/__cron` manuel).
 - **Réseaux sociaux** : après chaque publication, post max 1×/heure/plateforme (X, Facebook, Instagram), alternance FR/AR, légendes par gabarit (titre + extrait + lien + hashtags). État dans `data/social.json`.
 

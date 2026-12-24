@@ -130,16 +130,17 @@
   const elCtrlFailures = document.getElementById('ctrlFailures');
   const elCtrlPause = document.getElementById('ctrlPause');
   const elCtrlRun = document.getElementById('ctrlRun');
+  const elCtrlApproval = document.getElementById('ctrlApproval');
   const CONTROL_PATH = 'data/control.json';
-  let control = { paused: false, pausedAt: '', runRequest: '', updatedAt: '' };
+  let control = { paused: false, pausedAt: '', runRequest: '', requireApproval: true, updatedAt: '' };
 
   async function readControl() {
     try {
       const f = await ghGet(CONTROL_PATH);
       const j = JSON.parse(b64dec(f.content));
-      return { paused: !!j.paused, pausedAt: j.pausedAt || '', runRequest: j.runRequest || '', updatedAt: j.updatedAt || '' };
+      return { paused: !!j.paused, pausedAt: j.pausedAt || '', runRequest: j.runRequest || '', requireApproval: j.requireApproval !== false, updatedAt: j.updatedAt || '' };
     } catch (e) {
-      return { paused: false, pausedAt: '', runRequest: '', updatedAt: '' };
+      return { paused: false, pausedAt: '', runRequest: '', requireApproval: true, updatedAt: '' };
     }
   }
 
@@ -153,6 +154,11 @@
     if (elCtrlPause) {
       elCtrlPause.textContent = control.paused ? 'Reprendre le cron' : 'Mettre en pause';
       elCtrlPause.className = control.paused ? 'btn btn-primary' : 'btn btn-secondary';
+    }
+    if (elCtrlApproval) {
+      const on = control.requireApproval !== false;
+      elCtrlApproval.textContent = on ? 'Approbation Telegram : activée' : 'Approbation Telegram : désactivée';
+      elCtrlApproval.className = on ? 'btn btn-primary' : 'btn btn-secondary';
     }
     if (elCtrlStatus) {
       let html = '';
@@ -202,6 +208,19 @@
         const next = !control.paused;
         await writeControl({ paused: next, pausedAt: next ? new Date().toISOString() : '' }, next ? 'admin: cron en pause' : 'admin: cron repris');
         status(next ? 'Cron mis en pause' : 'Cron repris', 'ok');
+        loadPanel();
+      } catch (e) {
+        status(e.message, 'err');
+      }
+    });
+  }
+
+  if (elCtrlApproval) {
+    elCtrlApproval.addEventListener('click', async function () {
+      try {
+        const next = control.requireApproval === false; // était désactivée -> activer
+        await writeControl({ requireApproval: next }, next ? 'admin: approbation activée' : 'admin: approbation désactivée (publication directe)');
+        status(next ? 'Approbation activée — les nouveaux articles passeront par Telegram' : 'Approbation désactivée — publication directe', 'ok');
         loadPanel();
       } catch (e) {
         status(e.message, 'err');

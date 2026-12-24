@@ -7,7 +7,10 @@
  *   GEMINI_API_KEY   (obligatoire) clé Google AI Studio — seul fournisseur IA (modèles de secours inclus)
  *   GITHUB_TOKEN     (obligatoire) fine-grained PAT sur aimanelahroussi-wq/lefil-site, Contents: Read and write
  *   CRON_KEY         (optionnel) mot de passe pour déclencher à la main : /__cron?key=CRON_KEY
- *   TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID (optionnel) alertes après 3 échecs consécutifs
+ *   TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID (optionnel) alertes + approbation des articles (boutons Publier / Rejeter)
+ *   TELEGRAM_WEBHOOK_SECRET (optionnel) secret du webhook Telegram (défaut : CRON_KEY si format valide)
+ *   Approbation : data/control.json { "requireApproval": false } pour republier directement (défaut : true)
+ *   Activer le webhook Telegram : GET /__telegram?key=CRON_KEY&set=1
  *   X_ACCESS_TOKEN   (optionnel) token OAuth2 user (write) pour poster sur X
  *   FB_PAGE_TOKEN + FB_PAGE_ID (optionnel) Page Facebook (feed)
  *   IG_BUSINESS_ID   (optionnel) compte Instagram Business lié à la Page (réutilise FB_PAGE_TOKEN)
@@ -732,6 +735,11 @@ async function commitFiles(env, message, files) {
       const parent = await gh(env, 'GET', '/git/commits/' + parentSha);
       const entries = [];
       for (const [path, content] of Object.entries(files)) {
+        if (content === null) {
+          // sha: null supprime le fichier dans l'arbre (GitHub git trees API)
+          entries.push({ path, mode: '100644', type: 'blob', sha: null });
+          continue;
+        }
         const blob = await gh(env, 'POST', '/git/blobs', { content: toBase64(content), encoding: 'base64' });
         entries.push({ path, mode: '100644', type: 'blob', sha: blob.sha });
       }
@@ -795,19 +803,159 @@ async function readRepoJson(env, path) {
 }
 async function getControl(env) {
   const c = await readRepoJson(env, 'data/control.json');
-  return { paused: !!(c && c.paused), runRequest: (c && c.runRequest) || '', pausedAt: (c && c.pausedAt) || '' };
+  return {
+    paused: !!(c && c.paused),
+    runRequest: (c && c.runRequest) || '',
+    pausedAt: (c && c.pausedAt) || '',
+    // approbation activée par défaut ; seule la valeur explicite false la désactive
+    requireApproval: !(c && c.requireApproval === false),
+    autoPublish: !!(c && c.autoPublish)
+  };
+}
+async function tgApi(env, method, payload) {
+  if (!env || !env.TELEGRAM_BOT_TOKEN) return { ok: false, description: 'TELEGRAM_BOT_TOKEN manquant' };
+  try {
+    const res = await fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/' + method, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload || {}),
+      signal: AbortSignal.timeout(15000)
+    });
+    const j = await res.json().catch(() => ({}));
+    return j && typeof j === 'object' ? { ok: !!j.ok, ...j } : { ok: res.ok };
+  } catch (e) { return { ok: false, description: String(e && e.message ? e.message : e) }; }
 }
 async function sendTelegram(env, text) {
   if (!env || !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return false;
-  try {
-    const res = await fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/sendMessage', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: String(text).slice(0, 4000), disable_web_page_preview: true }),
-      signal: AbortSignal.timeout(15000)
-    });
-    return res.ok;
-  } catch (e) { return false; }
+  const r = await tgApi(env, 'sendMessage', { chat_id: env.TELEGRAM_CHAT_ID, text: String(text).slice(0, 4000), disable_web_page_preview: true });
+  return !!r.ok;
+}
+
+/* ================= approbation via Telegram ================= */
+function tgWebhookSecret(env) {
+  if (!env) return '';
+  const explicit = String(env.TELEGRAM_WEBHOOK_SECRET || '').trim();
+  if (/^[A-Za-z0-9_-]{1,256}$/.test(explicit)) return explicit;
+  const cron = String(env.CRON_KEY || '').trim();
+  if (/^[A-Za-z0-9_-]{1,256}$/.test(cron)) return cron;
+  return '';
+}
+function pendingHash(bundle, fallback) {
+  if (bundle && bundle.hash) return String(bundle.hash);
+  const m = /-([a-f0-9]{6})(?:\.json)?$/i.exec(String((bundle && (bundle.id || bundle.path)) || fallback || ''));
+  if (m) return m[1].toLowerCase();
+  return String((bundle && bundle.id) || fallback || '').slice(-6).toLowerCase();
+}
+function approvalMessage(bundle) {
+  const fr = (bundle.posts || []).find((p) => p.lang === 'fr') || (bundle.posts || [])[0] || {};
+  const text = stripHtml(fr.content || '').replace(/\s+/g, ' ').trim();
+  const excerpt = String(fr.excerpt || '').trim();
+  const parts = [
+    '📥 À approuver — Scoop212',
+    '',
+    fr.title || '(sans titre)',
+    excerpt ? '\n' + excerpt : '',
+    text ? '\n' + text.slice(0, 500) + (text.length > 500 ? '…' : '') : '',
+    '',
+    'Catégorie : ' + (fr.category || '—') + ' · Langues : ' + (bundle.posts || []).map((p) => (p.lang || '').toUpperCase()).join('/'),
+    'Source : ' + (bundle.sourceTitle || bundle.feed || '—')
+  ];
+  return parts.filter((x) => x !== undefined).join('\n').slice(0, 3900);
+}
+async function sendApprovalPrompt(env, bundle, log) {
+  if (!env || !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
+    if (log) log('Scoop212 approbation: Telegram non configuré (TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID) — l’article reste en attente dans data/pending/');
+    return false;
+  }
+  const hash = pendingHash(bundle);
+  const r = await tgApi(env, 'sendMessage', {
+    chat_id: env.TELEGRAM_CHAT_ID,
+    text: approvalMessage(bundle),
+    disable_web_page_preview: true,
+    reply_markup: {
+      inline_keyboard: [[
+        { text: '✅ Publier', callback_data: 'ap:' + hash },
+        { text: '❌ Rejeter', callback_data: 'rj:' + hash }
+      ]]
+    }
+  });
+  if (!r.ok) {
+    if (log) log('Scoop212 approbation: Telegram a refusé l’envoi (' + String(r.description || '').slice(0, 200) + ')');
+    return false;
+  }
+  if (log) log('Scoop212 approbation: envoyé sur Telegram (' + hash + ')');
+  return true;
+}
+async function findPendingPath(env, hash) {
+  const paths = await getTreePaths(env);
+  const suffix = '-' + String(hash).toLowerCase() + '.json';
+  for (const p of paths) {
+    if (p.indexOf('data/pending/') === 0 && p.endsWith(suffix)) return p;
+  }
+  return '';
+}
+async function handleTelegramUpdate(env, update) {
+  const cq = update && update.callback_query;
+  if (!cq) return new Response('ok', { status: 200 });
+  const chatId = cq && cq.message && cq.message.chat ? String(cq.message.chat.id) : '';
+  const allowedChat = String(env.TELEGRAM_CHAT_ID || '');
+  const cbId = cq.id;
+  const data = String(cq.data || '');
+  const answer = async (text) => { await tgApi(env, 'answerCallbackQuery', { callback_query_id: cbId, text: text.slice(0, 190) }); };
+  if (allowedChat && chatId !== allowedChat) {
+    await answer('Non autorisé');
+    return new Response('forbidden', { status: 403 });
+  }
+  const m = /^(ap|rj):([a-zA-Z0-9_-]{1,40})$/.exec(data);
+  if (!m) { await answer('Action inconnue'); return new Response('bad data', { status: 400 }); }
+  const action = m[1];
+  const hash = m[2].toLowerCase();
+  const path = await findPendingPath(env, hash);
+  if (!path) {
+    await answer('Article introuvable (déjà traité ?)');
+    if (cq.message && cq.message.message_id) await tgApi(env, 'editMessageReplyMarkup', { chat_id: chatId, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
+    return new Response('not found', { status: 404 });
+  }
+  const bundle = await readRepoJson(env, path);
+  if (!bundle || !Array.isArray(bundle.posts) || !bundle.posts.length) {
+    await answer('Fichier en attente illisible');
+    return new Response('bad bundle', { status: 500 });
+  }
+  let resultText = '';
+  if (action === 'ap') {
+    const files = {};
+    for (const post of bundle.posts) {
+      if (!post || !post.slug) continue;
+      files['data/posts/' + post.slug + '.json'] = JSON.stringify(post, null, 2) + '\n';
+    }
+    if (!Object.keys(files).length) { await answer('Aucun article à publier'); return new Response('empty', { status: 400 }); }
+    files[path] = null; // supprime le fichier en attente dans le même commit
+    try {
+      await commitFiles(env, 'approve: publication (' + new Date().toISOString().slice(0, 16) + 'Z) — ' + hash, files);
+    } catch (e) {
+      await answer('Échec GitHub : ' + (e && e.message ? e.message : e));
+      return new Response('commit failed', { status: 500 });
+    }
+    resultText = '✅ Publié';
+    try { await runSocial(env, bundle.posts, () => {}); } catch (e) { /* social optionnel */ }
+    const fr = bundle.posts.find((p) => p.lang === 'fr') || bundle.posts[0];
+    await sendTelegram(env, '✅ Scoop212 — publié : ' + (fr.title || hash));
+  } else {
+    try {
+      await commitFiles(env, 'reject: article rejeté (' + new Date().toISOString().slice(0, 16) + 'Z) — ' + hash, { [path]: null });
+    } catch (e) {
+      await answer('Échec GitHub : ' + (e && e.message ? e.message : e));
+      return new Response('commit failed', { status: 500 });
+    }
+    resultText = '❌ Rejeté';
+    const fr = (bundle.posts || []).find((p) => p.lang === 'fr') || (bundle.posts || [])[0] || {};
+    await sendTelegram(env, '❌ Scoop212 — rejeté : ' + (fr.title || hash));
+  }
+  await answer(resultText);
+  if (cq.message && cq.message.message_id) {
+    await tgApi(env, 'editMessageReplyMarkup', { chat_id: chatId, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
+  }
+  return new Response('ok', { status: 200 });
 }
 
 async function runAutomation(env, opts = {}) {
@@ -911,16 +1059,32 @@ async function runAutomation(env, opts = {}) {
     const files = {};
     const slugs = [];
     const builtPosts = [];
+    let pendingId = '';
     for (const lang of LANGS) {
       const st = byLang.get(lang);
       if (!st) continue;
       const post = buildPost(it, st, it.hash);
-      files['data/posts/' + post.slug + '.json'] = JSON.stringify(post, null, 2) + '\n';
+      if (!control.requireApproval) files['data/posts/' + post.slug + '.json'] = JSON.stringify(post, null, 2) + '\n';
       slugs.push(lang + ':' + post.slug);
       builtPosts.push(post);
     }
     if (!slugs.length) throw new Error('aucun fichier article généré');
     const recent = Array.isArray(prevLast && prevLast.recentFailures) ? prevLast.recentFailures.slice(-10) : [];
+    if (control.requireApproval) {
+      pendingId = String(builtPosts[0].slug || '').replace(/-[a-z]{2}$/, '') || it.hash;
+      // un seul fichier par sujet (FR+EN+AR ensemble) pour approuver/rejeter d'un bloc
+      const bundle = {
+        id: pendingId,
+        hash: it.hash,
+        createdAt: new Date().toISOString(),
+        model,
+        sourceUrl: it.link || '',
+        sourceTitle: it.raw && it.raw.creator ? it.raw.creator : (it.feed && it.feed.name) || '',
+        feed: (it.feed && it.feed.name) || '',
+        posts: builtPosts
+      };
+      files['data/pending/' + pendingId + '.json'] = JSON.stringify(bundle, null, 2) + '\n';
+    }
     const report = {
       at: new Date().toISOString(),
       model,
@@ -928,7 +1092,10 @@ async function runAutomation(env, opts = {}) {
       feedsFailed: feedErrors.slice(0, 20),
       itemsRead: items.length,
       candidates: selected.length,
-      publishedFiles: slugs.length,
+      publishedFiles: control.requireApproval ? 0 : slugs.length,
+      pendingFiles: control.requireApproval ? builtPosts.length : 0,
+      pendingBundles: pendingId ? [pendingId] : [],
+      approval: control.requireApproval ? 'required' : 'off',
       failed: 0,
       failures: [],
       consecutiveFailures: 0,
@@ -936,13 +1103,23 @@ async function runAutomation(env, opts = {}) {
       requestHandled: manualReq || (prevLast && prevLast.requestHandled) || ''
     };
     files['data/last-run.json'] = JSON.stringify(report, null, 2) + '\n';
-    const sha = await commitFiles(env, 'auto: nouveaux articles (' + new Date().toISOString().slice(0, 16) + 'Z)', files);
-    log('Scoop212 cron: publié ' + slugs.join(' · ') + ' @ ' + sha);
+    const commitMsg = control.requireApproval
+      ? 'auto: article en attente d’approbation (' + new Date().toISOString().slice(0, 16) + 'Z)'
+      : 'auto: nouveaux articles (' + new Date().toISOString().slice(0, 16) + 'Z)';
+    const sha = await commitFiles(env, commitMsg, files);
+    log(control.requireApproval
+      ? 'Scoop212 cron: en attente d’approbation ' + pendingId + ' (' + slugs.join(' · ') + ') @ ' + sha
+      : 'Scoop212 cron: publié ' + slugs.join(' · ') + ' @ ' + sha);
     if (prevStreak >= ALERT_AFTER && !recoveryNotified) {
       recoveryNotified = true;
       await sendTelegram(env, '✅ Scoop212 — publication rétablie après ' + prevStreak + ' échec(s). Dernier article : ' + builtPosts[0].title);
     }
-    try { await runSocial(env, builtPosts, log); } catch (e) { log('Scoop212 social: ' + (e && e.message ? e.message : e)); }
+    if (control.requireApproval) {
+      // envoie le sujet sur Telegram avec les boutons Publier / Rejeter
+      await sendApprovalPrompt(env, { id: pendingId, hash: it.hash, createdAt: new Date().toISOString(), sourceTitle: it.raw && it.raw.creator ? it.raw.creator : (it.feed && it.feed.name) || '', feed: (it.feed && it.feed.name) || '', posts: builtPosts }, log);
+    } else {
+      try { await runSocial(env, builtPosts, log); } catch (e) { log('Scoop212 social: ' + (e && e.message ? e.message : e)); }
+    }
   };
 
   let publishedItems = 0;
@@ -1715,6 +1892,7 @@ export default {
         hasGithubToken: !!(env && env.GITHUB_TOKEN),
         hasCronKey: !!(env && env.CRON_KEY),
         hasTelegram: !!(env && env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID),
+        hasTelegramWebhookSecret: !!tgWebhookSecret(env || {}),
         hasX: !!(env && env.X_ACCESS_TOKEN),
         hasFacebook: !!(env && env.FB_PAGE_TOKEN && env.FB_PAGE_ID),
         hasInstagram: !!(env && env.FB_PAGE_TOKEN && env.IG_BUSINESS_ID),
@@ -1773,6 +1951,43 @@ export default {
           status: 502, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
         });
       }
+    }
+    if (url.pathname === '/api/telegram/webhook') {
+      if (request.method !== 'POST') return new Response('Method Not Allowed', { status: 405 });
+      const expected = tgWebhookSecret(env);
+      const got = request.headers.get('X-Telegram-Bot-Api-Secret-Token') || '';
+      if (!expected || got !== expected) return new Response('forbidden', { status: 403 });
+      let update = null;
+      try { update = await request.json(); } catch (e) { return new Response('bad json', { status: 400 }); }
+      try {
+        return await handleTelegramUpdate(env, update);
+      } catch (e) {
+        console.error('Scoop212 telegram webhook: ' + (e && e.stack ? e.stack : e));
+        return new Response('error', { status: 500 });
+      }
+    }
+    if (url.pathname === '/__telegram') {
+      if (!env || !env.CRON_KEY || url.searchParams.get('key') !== env.CRON_KEY) {
+        return new Response('403 — clé incorrecte ou CRON_KEY manquant (?key=CRON_KEY).', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+      }
+      if (!env.TELEGRAM_BOT_TOKEN) {
+        return new Response('TELEGRAM_BOT_TOKEN manquant dans les secrets du Worker.', { status: 400, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+      }
+      if (url.searchParams.get('set') === '1') {
+        const secret = tgWebhookSecret(env);
+        if (!secret) {
+          return new Response('Secret webhook invalide : définis TELEGRAM_WEBHOOK_SECRET (A-Za-z0-9_-) ou CRON_KEY au format valide.', { status: 400, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+        }
+        const webhookUrl = url.origin + '/api/telegram/webhook';
+        const r = await tgApi(env, 'setWebhook', { url: webhookUrl, secret_token: secret, allowed_updates: ['callback_query'] });
+        return new Response(JSON.stringify({ webhook: webhookUrl, result: r }, null, 2), {
+          headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
+        });
+      }
+      const info = await tgApi(env, 'getWebhookInfo', {});
+      return new Response(JSON.stringify(info, null, 2), {
+        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
+      });
     }
     if (url.pathname === '/__cron') {
       if (!env || !env.CRON_KEY) {
