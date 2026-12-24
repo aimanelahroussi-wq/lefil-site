@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SPORT — LE FIL</title>
+  <meta name="description" content="LE FIL — classements, scores et prochains matchs : football, basketball, tennis.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;800;900&family=Space+Mono:wght@400;700&family=Tajawal:wght@400;700&family=Noto+Sans+Arabic:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/pandai-junior-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/screen.css">
+  <script>try{var t=localStorage.getItem('lefil-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+<body data-page="sport">
+
+  <div class="urgent-band" role="region" aria-label="Bande d'actualités">
+    <div class="urgent-ticker"><span class="urgent-track" id="tickerTrack">Chargement…</span></div>
+  </div>
+
+  <header>
+    <div class="container">
+      <div class="header-inner">
+        <div class="header-left">
+          <a href="index.html" class="logo" aria-label="Le Fil">
+            <svg class="logo-icon" width="34" height="34" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect x="5" y="4" width="22" height="24" rx="2" stroke="currentColor" stroke-width="2.5"/>
+              <path d="M5 8H2v16a3 3 0 0 0 3 3h20a2 2 0 0 0 2-2V4" stroke="currentColor" stroke-width="2.5"/>
+              <rect x="11" y="9" width="11" height="2.5" fill="currentColor"/>
+              <rect x="11" y="14" width="5" height="1.5" fill="currentColor"/>
+              <rect x="11" y="17.5" width="5" height="1.5" fill="currentColor"/>
+              <rect x="11" y="21" width="5" height="1.5" fill="currentColor"/>
+              <rect x="18" y="14" width="5" height="6" fill="currentColor"/>
+            </svg>
+            LE FIL
+          </a>
+        </div>
+        <nav class="cat-nav" aria-label="Rubriques">
+          <a href="index.html?lang=fr" class="cat-link" data-section="" data-menu-label="latest">À LA UNE</a>
+          <a href="index.html?lang=fr&amp;section=maroc" class="cat-link" data-section="maroc" data-menu-label="maroc">MAROC</a>
+          <a href="index.html?lang=fr&amp;section=economic" class="cat-link" data-section="economic" data-menu-label="economic">ÉCONOMIE</a>
+          <div class="cat-drop">
+            <button class="cat-link cat-drop-toggle" type="button" data-menu-label="sport" aria-haspopup="true" aria-expanded="false">SPORT</button>
+            <div class="cat-drop-menu" role="menu">
+              <a href="football.html?lang=fr" class="cat-sub" data-sport="football" data-menu-label="football" role="menuitem">FOOTBALL</a>
+              <a href="sport.html?lang=fr&amp;sport=basketball&amp;league=nba" class="cat-sub" data-sport="basketball" data-menu-label="basketball" role="menuitem">BASKETBALL</a>
+              <a href="sport.html?lang=fr&amp;sport=tennis&amp;league=atp" class="cat-sub" data-sport="tennis" data-menu-label="tennis" role="menuitem">TENNIS</a>
+            </div>
+          </div>
+          <a href="index.html?lang=fr&amp;section=culture" class="cat-link" data-section="culture" data-menu-label="culture">CULTURE</a>
+        </nav>
+        <nav class="nav">
+          <div class="lang-switch">
+            <a href="?lang=fr" data-lang="fr">FR</a>
+            <a href="?lang=en" data-lang="en">EN</a>
+            <a href="?lang=ar" data-lang="ar">AR</a>
+          </div>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Changer de thème">LIGHT</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="container football-page">
+    <div class="football-head">
+      <span class="section-kicker" id="fbKicker">SPORT</span>
+      <div class="section-head-row">
+        <h1 class="section-heading" id="fbTitle">BASKETBALL</h1>
+        <div class="section-head-meta">
+          <span class="section-count" id="fbUpdated"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="league-tabs" id="leagueTabs" role="tablist" aria-label="Compétitions"></div>
+    <div class="fb-views" id="fbViews" role="tablist" aria-label="Affichage">
+      <button class="fb-view active" type="button" role="tab" aria-selected="true" data-view="standings">CLASSEMENT</button>
+      <button class="fb-view" type="button" role="tab" aria-selected="false" data-view="scores">SCORES</button>
+      <button class="fb-view" type="button" role="tab" aria-selected="false" data-view="upcoming">PROCHAINS MATCHS</button>
+    </div>
+
+    <section class="fb-panel" id="panelStandings" aria-labelledby="fbStandingsTitle">
+      <div class="fb-panel-head">
+        <h2 id="fbStandingsTitle">CLASSEMENT</h2>
+        <span class="fb-meta" id="fbStandingsMeta"></span>
+      </div>
+      <div id="standingsWrap"><div class="fb-loading">Chargement des classements…</div></div>
+    </section>
+
+    <section class="fb-panel" id="panelScores" aria-labelledby="fbScoresTitle" hidden>
+      <div class="fb-panel-head">
+        <h2 id="fbScoresTitle">SCORES</h2>
+      </div>
+      <div id="scoresWrap"><div class="fb-loading">Chargement des scores…</div></div>
+    </section>
+
+    <section class="fb-panel" id="panelUpcoming" aria-labelledby="fbUpcomingTitle" hidden>
+      <div class="fb-panel-head">
+        <h2 id="fbUpcomingTitle">PROCHAINS MATCHS</h2>
+      </div>
+      <div id="upcomingWrap"><div class="fb-loading">Chargement des matchs…</div></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div>LE FIL — BRUT</div>
+        <div>
+          <a href="#">CONTACT</a>
+          <a href="#">PUBLICITÉ</a>
+          <a href="#">MENTIONS</a>
+          <a href="admin.html">ADMIN</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/site.js"></script>
+</body>
+</html>

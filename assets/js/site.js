@@ -36,9 +36,9 @@
   /* ---------- sections ---------- */
   var SECTIONS = ['maroc', 'economic', 'sport', 'culture'];
   var MENU_LABELS = {
-    fr: { title: 'RUBRIQUES', latest: 'À LA UNE', maroc: 'MAROC', economic: 'ÉCONOMIE', sport: 'SPORT', culture: 'CULTURE', football: 'FOOTBALL', menu: 'Ouvrir le menu', close: 'Fermer le menu', empty: 'Aucun article dans cette rubrique pour l’instant.', sectionKicker: 'RUBRIQUE' },
-    en: { title: 'SECTIONS', latest: 'LATEST', maroc: 'MOROCCO', economic: 'ECONOMY', sport: 'SPORTS', culture: 'CULTURE', football: 'FOOTBALL', menu: 'Open menu', close: 'Close menu', empty: 'No articles in this section yet.', sectionKicker: 'SECTION' },
-    ar: { title: 'الأقسام', latest: 'آخر الأخبار', maroc: 'المغرب', economic: 'اقتصاد', sport: 'رياضة', culture: 'ثقافة', football: 'كرة القدم', menu: 'فتح القائمة', close: 'إغلاق القائمة', empty: 'لا توجد مقالات في هذا القسم حالياً.', sectionKicker: 'القسم' }
+    fr: { title: 'RUBRIQUES', latest: 'À LA UNE', maroc: 'MAROC', economic: 'ÉCONOMIE', sport: 'SPORT', football: 'FOOTBALL', basketball: 'BASKETBALL', tennis: 'TENNIS', culture: 'CULTURE', menu: 'Ouvrir le menu', close: 'Fermer le menu', empty: 'Aucun article dans cette rubrique pour l’instant.', sectionKicker: 'RUBRIQUE' },
+    en: { title: 'SECTIONS', latest: 'LATEST', maroc: 'MOROCCO', economic: 'ECONOMY', sport: 'SPORTS', football: 'FOOTBALL', basketball: 'BASKETBALL', tennis: 'TENNIS', culture: 'CULTURE', menu: 'Open menu', close: 'Close menu', empty: 'No articles in this section yet.', sectionKicker: 'SECTION' },
+    ar: { title: 'الأقسام', latest: 'آخر الأخبار', maroc: 'المغرب', economic: 'اقتصاد', sport: 'رياضة', football: 'كرة القدم', basketball: 'كرة السلة', tennis: 'التنس', culture: 'ثقافة', menu: 'فتح القائمة', close: 'إغلاق القائمة', empty: 'لا توجد مقالات في هذا القسم حالياً.', sectionKicker: 'القسم' }
   };
 
   function isMoroccoPost(p) {
@@ -58,14 +58,14 @@
     return isMoroccoPost(p) ? 'maroc' : 'economic';
   }
 
-  /* ---------- header category nav ---------- */
+  /* ---------- header category nav + sport dropdown ---------- */
   function initMenu(lang, activeSection) {
     var labels = MENU_LABELS[lang] || MENU_LABELS.fr;
     document.querySelectorAll('[data-menu-label]').forEach(function (el) {
       var key = el.getAttribute('data-menu-label');
       if (labels[key]) el.textContent = labels[key];
     });
-    document.querySelectorAll('.cat-link').forEach(function (a) {
+    document.querySelectorAll('.cat-link[data-section]').forEach(function (a) {
       var sec = a.getAttribute('data-section') || '';
       var href = 'index.html?lang=' + encodeURIComponent(lang);
       if (sec === 'football') href = 'football.html?lang=' + encodeURIComponent(lang);
@@ -75,6 +75,55 @@
       a.classList.toggle('active', active);
       if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+    var drop = document.querySelector('.cat-drop');
+    if (drop) {
+      var subHrefs = {
+        football: 'football.html?lang=' + encodeURIComponent(lang),
+        basketball: 'sport.html?lang=' + encodeURIComponent(lang) + '&sport=basketball&league=nba',
+        tennis: 'sport.html?lang=' + encodeURIComponent(lang) + '&sport=tennis&league=atp'
+      };
+      drop.querySelectorAll('.cat-sub').forEach(function (a) {
+        var sp = a.getAttribute('data-sport') || '';
+        if (subHrefs[sp]) a.setAttribute('href', subHrefs[sp]);
+        var on = sp === activeSection;
+        a.classList.toggle('active', on);
+        if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      });
+      var toggle = drop.querySelector('.cat-drop-toggle');
+      var sportActive = ['sport', 'football', 'basketball', 'tennis'].indexOf(activeSection || '') !== -1;
+      drop.classList.toggle('current', sportActive);
+      if (toggle) {
+        toggle.classList.toggle('active', sportActive);
+        if (sportActive) toggle.setAttribute('aria-current', 'page'); else toggle.removeAttribute('aria-current');
+      }
+    }
+    if (!document.documentElement.dataset.dropBound) {
+      document.documentElement.dataset.dropBound = '1';
+      document.addEventListener('click', function (e) {
+        var d = document.querySelector('.cat-drop');
+        if (!d) return;
+        var t = e.target.closest ? e.target.closest('.cat-drop-toggle') : null;
+        if (t) {
+          var open = !d.classList.contains('open');
+          d.classList.toggle('open', open);
+          t.setAttribute('aria-expanded', open ? 'true' : 'false');
+          return;
+        }
+        if (!e.target.closest || !e.target.closest('.cat-drop')) {
+          d.classList.remove('open');
+          var tb = d.querySelector('.cat-drop-toggle');
+          if (tb) tb.setAttribute('aria-expanded', 'false');
+        }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' && e.key !== 'Esc') return;
+        var d = document.querySelector('.cat-drop');
+        if (!d) return;
+        d.classList.remove('open');
+        var tb = d.querySelector('.cat-drop-toggle');
+        if (tb) { tb.setAttribute('aria-expanded', 'false'); tb.focus(); }
+      });
+    }
   }
 
   /* ---------- theme toggle ---------- */
@@ -509,9 +558,31 @@
     ucl: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2.png'
   };
   var LEAGUE_LABELS = {
-    fr: { botola: 'Botola Pro', ligue1: 'Ligue 1', premier: 'Premier League', laliga: 'Liga', seriea: 'Serie A', ucl: 'Ligue des champions' },
-    en: { botola: 'Botola Pro', ligue1: 'Ligue 1', premier: 'Premier League', laliga: 'La Liga', seriea: 'Serie A', ucl: 'Champions League' },
-    ar: { botola: 'البطولة الاحترافية', ligue1: 'الدوري الفرنسي', premier: 'الدوري الإنجليزي', laliga: 'الدوري الإسباني', seriea: 'الدوري الإيطالي', ucl: 'دوري أبطال أوروبا' }
+    fr: { botola: 'Botola Pro', ligue1: 'Ligue 1', premier: 'Premier League', laliga: 'Liga', seriea: 'Serie A', ucl: 'Ligue des champions', nba: 'NBA', atp: 'ATP', wta: 'WTA' },
+    en: { botola: 'Botola Pro', ligue1: 'Ligue 1', premier: 'Premier League', laliga: 'La Liga', seriea: 'Serie A', ucl: 'Champions League', nba: 'NBA', atp: 'ATP', wta: 'WTA' },
+    ar: { botola: 'البطولة الاحترافية', ligue1: 'الدوري الفرنسي', premier: 'الدوري الإنجليزي', laliga: 'الدوري الإسباني', seriea: 'الدوري الإيطالي', ucl: 'دوري أبطال أوروبا', nba: 'NBA', atp: 'ATP', wta: 'WTA' }
+  };
+  var SPORT_CONFIG = {
+    football: {
+      api: 'football', page: 'football.html', leagues: FOOTBALL_LEAGUES, logos: LEAGUE_LOGOS, defaultLeague: 'botola',
+      title: { fr: 'FOOTBALL', en: 'FOOTBALL', ar: 'كرة القدم' },
+      units: { fr: 'équipes', en: 'teams', ar: 'فريق' }
+    },
+    basketball: {
+      api: 'sport', page: 'sport.html', leagues: ['nba'], logos: { nba: 'https://a.espncdn.com/i/teamlogos/leagues/500/nba.png' }, defaultLeague: 'nba',
+      title: { fr: 'BASKETBALL', en: 'BASKETBALL', ar: 'كرة السلة' },
+      units: { fr: 'équipes', en: 'teams', ar: 'فريق' }
+    },
+    tennis: {
+      api: 'sport', page: 'sport.html', leagues: ['atp', 'wta'], logos: {}, defaultLeague: 'atp',
+      title: { fr: 'TENNIS', en: 'TENNIS', ar: 'التنس' },
+      units: { fr: 'joueurs', en: 'players', ar: 'لاعب' }
+    }
+  };
+  var SPORT_TEXT = {
+    fr: { player: 'JOUEUR', pct: '%', groupEast: 'CONFÉRENCE EST', groupWest: 'CONFÉRENCE OUEST', rankings: 'CLASSEMENT' },
+    en: { player: 'PLAYER', pct: '%', groupEast: 'EASTERN CONFERENCE', groupWest: 'WESTERN CONFERENCE', rankings: 'RANKINGS' },
+    ar: { player: 'اللاعب', pct: '%', groupEast: 'المؤتمر الشرقي', groupWest: 'المؤتمر الغربي', rankings: 'التصنيف' }
   };
   var FOOTBALL_LABELS = {
     fr: {
@@ -560,6 +631,19 @@
     }
   }
 
+  function formatDateRange(a, b, locale) {
+    function short(d) {
+      var x = new Date(d);
+      if (isNaN(x.getTime())) return '';
+      try { return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(x); }
+      catch (e) { return ''; }
+    }
+    var s = short(a);
+    var e = short(b);
+    if (s && e && s !== e) return s + ' – ' + e;
+    return s || e;
+  }
+
   function formatClock(iso, locale) {
     var d = new Date(iso);
     if (isNaN(d.getTime())) return '';
@@ -571,7 +655,65 @@
   function standingsHTML(data, L) {
     var rows = data.standings || [];
     if (!rows.length) return '<div class="fb-loading">' + esc(L.empty) + '</div>';
-    var html = '<div class="table-scroll"><table class="standings-table"><thead><tr>' +
+    var sport = data.sport || 'football';
+    var isAr = String(L.locale || '').indexOf('ar') === 0;
+    var langKey = L.locale === 'ar-MA' ? 'ar' : (L.locale === 'en-GB' ? 'en' : 'fr');
+    var T = SPORT_TEXT[langKey] || SPORT_TEXT.fr;
+    function badgeHTML(r) {
+      var mono = '<span class="team-badge" aria-hidden="true">' + esc(monogram(r.team)) + '</span>';
+      return r.logo
+        ? '<span class="team-badge-wrap">' + mono + '<img class="team-logo" src="' + esc(r.logo) + '" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'is-failed\');this.remove()"></span>'
+        : mono;
+    }
+    function nameOf(r) {
+      return (isAr && r.nameAr) ? r.nameAr : r.team;
+    }
+    function gdOf(r) {
+      return r.gd > 0 ? '+' + r.gd : String(r.gd == null ? '' : r.gd);
+    }
+    var html = '';
+    if (sport === 'tennis') {
+      html = '<div class="table-scroll"><table class="standings-table"><thead><tr>' +
+        '<th class="col-pos">#</th><th class="col-team">' + esc(T.player) + '</th>' +
+        '<th class="col-center col-pts">' + esc(L.pts) + '</th></tr></thead><tbody>';
+      rows.forEach(function (r, i) {
+        html += '<tr' + (i < 4 ? ' class="qual"' : '') + '>' +
+          '<td class="col-pos">' + esc(r.rank) + '</td>' +
+          '<td class="col-team"><div class="team-cell">' + badgeHTML(r) + '<span class="team-name" dir="auto">' + esc(nameOf(r)) + '</span></div></td>' +
+          '<td class="col-center col-pts">' + esc(r.points) + '</td></tr>';
+      });
+      html += '</tbody></table></div>';
+      return html;
+    }
+    if (sport === 'basketball') {
+      html = '<div class="table-scroll"><table class="standings-table"><thead><tr>' +
+        '<th class="col-pos">#</th><th class="col-team">' + esc(L.team) + '</th>' +
+        '<th class="col-center">' + esc(L.played) + '</th>' +
+        '<th class="col-center">' + esc(L.win) + '</th>' +
+        '<th class="col-center">' + esc(L.loss) + '</th>' +
+        '<th class="col-center">' + esc(L.gd) + '</th>' +
+        '<th class="col-center col-pts">' + esc(T.pct) + '</th></tr></thead><tbody>';
+      var lastGroup = '';
+      rows.forEach(function (r, i) {
+        var g = r.group || '';
+        if (g && g !== lastGroup) {
+          lastGroup = g;
+          var gLabel = g === 'east' ? T.groupEast : g === 'west' ? T.groupWest : g;
+          html += '<tr class="stand-group"><td colspan="7">' + esc(gLabel) + '</td></tr>';
+        }
+        html += '<tr' + (i < 4 ? ' class="qual"' : '') + '>' +
+          '<td class="col-pos">' + esc(r.rank) + '</td>' +
+          '<td class="col-team"><div class="team-cell">' + badgeHTML(r) + '<span class="team-name" dir="auto">' + esc(nameOf(r)) + '</span></div></td>' +
+          '<td class="col-center">' + esc(r.played) + '</td>' +
+          '<td class="col-center">' + esc(r.win) + '</td>' +
+          '<td class="col-center">' + esc(r.loss) + '</td>' +
+          '<td class="col-center">' + esc(gdOf(r)) + '</td>' +
+          '<td class="col-center col-pts">' + esc(r.points) + '</td></tr>';
+      });
+      html += '</tbody></table></div>';
+      return html;
+    }
+    html = '<div class="table-scroll"><table class="standings-table"><thead><tr>' +
       '<th class="col-pos">#</th><th class="col-team">' + esc(L.team) + '</th>' +
       '<th class="col-center">' + esc(L.played) + '</th>' +
       '<th class="col-center col-opt col-w">' + esc(L.win) + '</th>' +
@@ -581,24 +723,17 @@
       '<th class="col-center col-opt col-ga">' + esc(L.ga) + '</th>' +
       '<th class="col-center">' + esc(L.gd) + '</th>' +
       '<th class="col-center col-pts">' + esc(L.pts) + '</th></tr></thead><tbody>';
-    var isAr = String(L.locale || '').indexOf('ar') === 0;
     rows.forEach(function (r, i) {
-      var mono = '<span class="team-badge" aria-hidden="true">' + esc(monogram(r.team)) + '</span>';
-      var badge = r.logo
-        ? '<span class="team-badge-wrap">' + mono + '<img class="team-logo" src="' + esc(r.logo) + '" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'is-failed\');this.remove()"></span>'
-        : mono;
-      var gd = r.gd > 0 ? '+' + r.gd : String(r.gd == null ? '' : r.gd);
-      var dispTeam = (isAr && r.nameAr) ? r.nameAr : r.team;
       html += '<tr' + (i < 4 ? ' class="qual"' : '') + '>' +
         '<td class="col-pos">' + esc(r.rank) + '</td>' +
-        '<td class="col-team"><div class="team-cell">' + badge + '<span class="team-name" dir="auto">' + esc(dispTeam) + '</span></div></td>' +
+        '<td class="col-team"><div class="team-cell">' + badgeHTML(r) + '<span class="team-name" dir="auto">' + esc(nameOf(r)) + '</span></div></td>' +
         '<td class="col-center">' + esc(r.played) + '</td>' +
         '<td class="col-center col-opt col-w">' + esc(r.win) + '</td>' +
         '<td class="col-center col-opt col-d">' + esc(r.draw) + '</td>' +
         '<td class="col-center col-opt col-l">' + esc(r.loss) + '</td>' +
         '<td class="col-center col-opt col-gf">' + esc(r.gf) + '</td>' +
         '<td class="col-center col-opt col-ga">' + esc(r.ga) + '</td>' +
-        '<td class="col-center">' + esc(gd) + '</td>' +
+        '<td class="col-center">' + esc(gdOf(r)) + '</td>' +
         '<td class="col-center col-pts">' + esc(r.points) + '</td></tr>';
     });
     html += '</tbody></table></div>';
@@ -606,6 +741,15 @@
   }
 
   function matchCardHTML(m, L) {
+    if (m.event) {
+      var rangeTxt = formatDateRange(m.date, m.endDate, L.locale);
+      return '<article class="match-card match-card--event">' +
+        '<div class="match-meta"><span class="match-badge state-pre">' + esc(L.upcomingBadge) + '</span>' +
+        (rangeTxt ? '<span class="match-date">' + esc(rangeTxt) + '</span>' : '') + '</div>' +
+        '<div class="match-event-name">' + esc(m.title || '') + '</div>' +
+        (m.subtitle ? '<div class="match-event-sub">' + esc(m.subtitle) + '</div>' : '') +
+        '</article>';
+    }
     var state = m.state || 'pre';
     var showScore = state === 'post' || state === 'in';
     var h = m.home || {};
@@ -628,6 +772,7 @@
     return '<article class="match-card' + (state === 'in' ? ' live' : '') + '">' +
       '<div class="match-meta"><span class="match-badge state-' + esc(state) + '">' + esc(badge) + '</span>' +
       (dateTxt ? '<span class="match-date">' + esc(dateTxt) + '</span>' : '') + '</div>' +
+      (m.eventName ? '<div class="match-tour">' + esc(m.eventName) + (m.round ? ' · ' + esc(m.round) : '') + '</div>' : '') +
       row(h, showScore && hs > as) + row(a, showScore && as > hs) +
       '</article>';
   }
@@ -654,19 +799,33 @@
     return html;
   }
 
-  function initFootball(posts) {
+  function initSport(posts) {
     var lang = (qs('lang') || 'fr').toLowerCase();
     if (!LANG_LABEL[lang]) lang = 'fr';
     applyLangAttrs(lang);
     markActiveLang(lang);
-    initMenu(lang, 'football');
+    var page = document.body.getAttribute('data-page');
+    var isFootballPage = page === 'football';
+    var sport = isFootballPage ? 'football' : ((qs('sport') || 'basketball').toLowerCase());
+    if (!SPORT_CONFIG[sport]) sport = 'basketball';
+    var cfg = SPORT_CONFIG[sport];
+    initMenu(lang, sport);
     var langPosts = posts.filter(function (p) { return (p.lang || 'fr').toLowerCase() === lang; });
     renderTicker(langPosts.length ? langPosts : posts);
 
-    var L = FOOTBALL_LABELS[lang] || FOOTBALL_LABELS.fr;
+    var baseL = FOOTBALL_LABELS[lang] || FOOTBALL_LABELS.fr;
+    var L = Object.assign({}, baseL, {
+      title: cfg.title[lang] || cfg.title.en,
+      teams: cfg.units[lang] || cfg.units.en
+    });
+    var T = SPORT_TEXT[lang] || SPORT_TEXT.fr;
+    if (sport === 'tennis') {
+      L.standings = T.rankings;
+      L.player = T.player;
+    }
     var leagueNames = LEAGUE_LABELS[lang] || LEAGUE_LABELS.fr;
-    var league = (qs('league') || 'botola').toLowerCase();
-    if (FOOTBALL_LEAGUES.indexOf(league) === -1) league = 'botola';
+    var league = (qs('league') || cfg.defaultLeague).toLowerCase();
+    if (cfg.leagues.indexOf(league) === -1) league = cfg.defaultLeague;
     var VIEWS = ['standings', 'scores', 'upcoming'];
     var view = (qs('view') || 'standings').toLowerCase();
     if (VIEWS.indexOf(view) === -1) view = 'standings';
@@ -717,22 +876,23 @@
 
     var tabs = document.getElementById('leagueTabs');
     if (tabs) {
-      tabs.innerHTML = FOOTBALL_LEAGUES.map(function (k) {
-        var logo = LEAGUE_LOGOS[k]
-          ? '<img class="league-tab-logo" src="' + esc(LEAGUE_LOGOS[k]) + '" alt="" loading="lazy" onerror="this.remove()">'
+      tabs.innerHTML = cfg.leagues.map(function (k) {
+        var logo = cfg.logos[k]
+          ? '<img class="league-tab-logo" src="' + esc(cfg.logos[k]) + '" alt="" loading="lazy" onerror="this.remove()">'
           : '';
         return '<button class="league-tab' + (k === league ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (k === league ? 'true' : 'false') + '" data-league="' + esc(k) + '">' + logo + '<span>' + esc(leagueNames[k] || k) + '</span></button>';
       }).join('');
     }
 
     function syncUrl() {
+      var erg = sport === 'football' ? '' : '&sport=' + encodeURIComponent(sport);
       try {
-        var u = 'football.html?lang=' + encodeURIComponent(lang) + '&league=' + encodeURIComponent(league) + '&view=' + encodeURIComponent(view);
+        var u = cfg.page + '?lang=' + encodeURIComponent(lang) + erg + '&league=' + encodeURIComponent(league) + '&view=' + encodeURIComponent(view);
         history.replaceState(null, '', u);
       } catch (e) {}
       document.querySelectorAll('.lang-switch a').forEach(function (a) {
         var l = a.getAttribute('data-lang') || 'fr';
-        a.setAttribute('href', 'football.html?lang=' + encodeURIComponent(l) + '&league=' + encodeURIComponent(league) + '&view=' + encodeURIComponent(view));
+        a.setAttribute('href', cfg.page + '?lang=' + encodeURIComponent(l) + erg + '&league=' + encodeURIComponent(league) + '&view=' + encodeURIComponent(view));
       });
     }
 
@@ -758,7 +918,7 @@
       if (wrapM) wrapM.innerHTML = '<div class="fb-loading">' + esc(L.loading) + '</div>';
       if (wrapU) wrapU.innerHTML = '<div class="fb-loading">' + esc(L.loading) + '</div>';
 
-      fetch('/api/football?league=' + encodeURIComponent(league))
+      fetch('/api/' + (cfg.api === 'football' ? 'football' : 'sport') + '?league=' + encodeURIComponent(league))
         .then(function (r) {
           return r.json().then(function (j) { return { ok: r.ok, j: j }; });
         })
@@ -774,7 +934,7 @@
         })
         .catch(function (err) {
           if (seq !== reqSeq) return;
-          console.error('LE FIL football:', err);
+          console.error('LE FIL sport:', err);
           if (wrapS) wrapS.innerHTML = '<div class="fb-loading">' + esc(L.error) + '</div>';
           if (wrapM) wrapM.innerHTML = '<div class="fb-loading">' + esc(L.error) + '</div>';
           if (wrapU) wrapU.innerHTML = '<div class="fb-loading">' + esc(L.error) + '</div>';
@@ -801,7 +961,7 @@
       .then(function (posts) {
         if (page === 'index') initIndex(posts);
         else if (page === 'article') initArticle(posts);
-        else if (page === 'football') initFootball(posts);
+        else if (page === 'football' || page === 'sport') initSport(posts);
         else renderTicker(posts);
       })
       .catch(function (err) {

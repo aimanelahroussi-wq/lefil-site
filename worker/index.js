@@ -1290,6 +1290,205 @@ async function getFootball(league) {
   return data;
 }
 
+/* ================= BASKETBALL / TENNIS (scores + classements) ================= */
+const SPORT_LEAGUES = {
+  nba: { sport: 'basketball', slug: 'nba', logo: 'https://a.espncdn.com/i/teamlogos/leagues/500/nba.png' },
+  atp: { sport: 'tennis', slug: 'atp', logo: '' },
+  wta: { sport: 'tennis', slug: 'wta', logo: '' }
+};
+const sportCache = new Map();
+
+async function getNbaStandings() {
+  const j = await fetchFootballJson('https://site.web.api.espn.com/apis/v2/sports/basketball/nba/standings?region=us&lang=en&contentorigin=espn');
+  const groups = [];
+  for (const g of (j && j.children) || []) {
+    const gname = String(g.name || '');
+    const group = /east/i.test(gname) ? 'east' : /west/i.test(gname) ? 'west' : (g.abbreviation || gname || '');
+    const entries = (g.standings && g.standings.entries) || [];
+    const rows = [];
+    for (const e of entries) {
+      const st = {};
+      for (const s of (e.stats || [])) { if (s && s.name && !(s.name in st)) st[s.name] = s.value; }
+      const t = e.team || {};
+      const logos = t.logos || [];
+      const win = numOrZero(st.wins), loss = numOrZero(st.losses);
+      const pct = numOrZero(st.winPercent);
+      rows.push({
+        rank: 0,
+        group,
+        team: t.displayName || t.name || '',
+        short: t.abbreviation || '',
+        logo: (logos[0] && logos[0].href) || '',
+        played: win + loss,
+        win,
+        draw: 0,
+        loss,
+        gf: Math.round(numOrZero(st.pointsFor)),
+        ga: Math.round(numOrZero(st.pointsAgainst)),
+        gd: Math.round(numOrZero(st.differential) * 10) / 10,
+        points: (pct * 100).toFixed(1) + '%',
+        winPct: pct,
+        note: ''
+      });
+    }
+    rows.sort((a, b) => (b.winPct - a.winPct) || (b.win - a.win) || a.team.localeCompare(b.team));
+    rows.forEach((r, i) => { r.rank = i + 1; });
+    groups.push({ group, rows });
+  }
+  groups.sort((a, b) => (a.group === 'east' ? -1 : 1) - (b.group === 'east' ? -1 : 1));
+  return groups.flatMap(g => g.rows);
+}
+
+async function getNbaMatches() {
+  const base = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
+  const now = Date.now();
+  const days = [];
+  for (let i = -2; i <= 4; i++) days.push(ymdUtc(new Date(now + i * 86400000)));
+  const sbs = await Promise.all(days.map(d => fetchFootballJson(base + '?dates=' + d).catch(() => null)));
+  const list = [];
+  for (const sb of sbs) {
+    for (const ev of ((sb && sb.events) || [])) {
+      if (!ev || !ev.id) continue;
+      const m = normEspnEvent(ev);
+      m.id = 'nba-' + m.id;
+      list.push(m);
+    }
+  }
+  return shapeMatches(list);
+}
+
+function tennisFlag(a) {
+  const f = a && a.flag;
+  return typeof f === 'string' ? f : ((f && f.href) || '');
+}
+
+function tennisSetsWon(c) {
+  const ls = c.linescores || [];
+  if (ls.length) return String(ls.filter(s => s && s.winner).length);
+  return c.score != null ? String(c.score) : '';
+}
+
+async function getTennisRankings(slug) {
+  const j = await fetchFootballJson('https://site.api.espn.com/apis/site/v2/sports/tennis/' + slug + '/rankings');
+  const ranks = (j && j.rankings && j.rankings[0] && j.rankings[0].ranks) || [];
+  return ranks.slice(0, 50).map(r => {
+    const a = r.athlete || {};
+    return {
+      rank: numOrZero(r.current),
+      team: a.displayName || a.fullName || '',
+      short: '',
+      logo: tennisFlag(a),
+      played: '', win: '', draw: '', loss: '', gf: '', ga: '', gd: '',
+      points: r.points != null ? String(r.points) : '',
+      note: a.flagAltText || ''
+    };
+  }).filter(r => r.team);
+}
+
+async function getTennisMatches(slug) {
+  const base = 'https://site.api.espn.com/apis/site/v2/sports/tennis/' + slug + '/scoreboard';
+  const now = Date.now();
+  const [cur, rng] = await Promise.all([
+    fetchFootballJson(base).catch(() => null),
+    fetchFootballJson(base + '?dates=' + ymdUtc(new Date(now)) + '-' + ymdUtc(new Date(now + 45 * 86400000))).catch(() => null)
+  ]);
+  const compCount = ev => (ev.groupings || []).reduce((n, g) => n + ((g.competitions || []).length), 0);
+  const events = new Map();
+  for (const sb of [cur, rng]) {
+    for (const ev of ((sb && sb.events) || [])) {
+      if (!ev || !ev.id) continue;
+      const old = events.get(ev.id);
+      if (!old || compCount(ev) > compCount(old)) events.set(ev.id, ev);
+    }
+  }
+  const real = [];
+  const tourns = [];
+  for (const ev of events.values()) {
+    let realCount = 0;
+    for (const g of (ev.groupings || [])) {
+      const gs = (g.grouping && g.grouping.slug) || '';
+      if (!/singles/i.test(gs)) continue;
+      for (const c of (g.competitions || [])) {
+        const comps = c.competitors || [];
+        if (comps.length < 2) continue;
+        const names = [0, 1].map(i => {
+          const a = comps[i].athlete || {};
+          return String(a.displayName || a.shortName || a.fullName || '').trim();
+        });
+        if (!names[0] || !names[1] || names.some(n => /^TBD$/i.test(n))) continue;
+        const st = (c.status && c.status.type && c.status.type.state) || (ev.status && ev.status.type && ev.status.type.state) || 'pre';
+        const mk = x => {
+          const a = x.athlete || {};
+          return {
+            name: a.displayName || a.shortName || '',
+            short: a.shortName || '',
+            logo: tennisFlag(a),
+            score: tennisSetsWon(x)
+          };
+        };
+        real.push({
+          id: 'ten-' + (c.id || (ev.id + '-' + real.length)),
+          date: c.date || ev.date || null,
+          state: st,
+          status: (c.status && c.status.type && (c.status.type.detail || c.status.type.description)) || (c.round && c.round.displayName) || '',
+          eventName: ev.name || '',
+          round: (c.round && c.round.displayName) || '',
+          home: mk(comps[0]),
+          away: mk(comps[1])
+        });
+        realCount++;
+      }
+    }
+    if (!realCount) {
+      const st = (ev.status && ev.status.type && ev.status.type.state) || 'pre';
+      if (st === 'pre') {
+        tourns.push({ id: 'ten-t-' + ev.id, date: ev.date || null, endDate: ev.endDate || null, state: 'pre', event: true, title: ev.name || '', subtitle: '' });
+      }
+    }
+  }
+  const seen = new Set();
+  const all = [];
+  for (const m of real) {
+    if (seen.has(m.id)) continue;
+    seen.add(m.id);
+    all.push(m);
+  }
+  const byDate = (a, b) => new Date(a.date || 0) - new Date(b.date || 0);
+  const live = all.filter(m => m.state === 'in').sort(byDate);
+  const results = all.filter(m => m.state === 'post').sort(byDate).slice(-8).reverse();
+  const pre = all.filter(m => m.state === 'pre').sort(byDate).slice(0, 8);
+  const future = tourns.sort(byDate).slice(0, Math.max(0, 8 - pre.length));
+  return [...live, ...results, ...pre, ...future];
+}
+
+async function getSport(league) {
+  const hit = sportCache.get(league);
+  if (hit && Date.now() - hit.at < FOOTBALL_TTL) return hit.data;
+  const cfg = SPORT_LEAGUES[league];
+  if (!cfg) throw new Error('Ligue inconnue');
+  let standings = [], matches = [];
+  if (cfg.sport === 'basketball') {
+    const res = await Promise.all([getNbaStandings(), getNbaMatches()]);
+    standings = res[0];
+    matches = res[1];
+  } else if (cfg.sport === 'tennis') {
+    const res = await Promise.all([getTennisRankings(cfg.slug), getTennisMatches(cfg.slug)]);
+    standings = res[0];
+    matches = res[1];
+  }
+  const data = {
+    sport: cfg.sport,
+    league,
+    leagueLogo: cfg.logo || '',
+    source: 'ESPN',
+    updatedAt: new Date().toISOString(),
+    standings,
+    matches
+  };
+  sportCache.set(league, { at: Date.now(), data });
+  return data;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -1315,6 +1514,22 @@ export default {
       }
       try {
         const data = await getFootball(league);
+        return new Response(JSON.stringify(data), {
+          headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=120' }
+        });
+      } catch (e) {
+        return new Response(JSON.stringify({ error: String(e && e.message ? e.message : e) }), {
+          status: 502, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
+        });
+      }
+    }
+    if (url.pathname === '/api/sport') {
+      const league = String(url.searchParams.get('league') || 'nba').toLowerCase();
+      if (!SPORT_LEAGUES[league]) {
+        return new Response(JSON.stringify({ error: 'Ligue inconnue' }), { status: 400, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+      }
+      try {
+        const data = await getSport(league);
         return new Response(JSON.stringify(data), {
           headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=120' }
         });
@@ -1358,4 +1573,4 @@ export default {
 };
 
 /* exports pour tests locaux */
-export { parseRssItems, parseRssItem, parseStories, cleanStory, classifyCategory, classifySection, sanitizeHtml, slugify, decodeEntities, stripHtml, wordCount, buildPost, extractPageImage, extractArticleText, bingNewsCandidates, wikipediaImage, downloadImage, resolveImageUrl, decodeBingLink, parseWikiTables, parseEspnStandings, normEspnEvent, getFootball };
+export { parseRssItems, parseRssItem, parseStories, cleanStory, classifyCategory, classifySection, sanitizeHtml, slugify, decodeEntities, stripHtml, wordCount, buildPost, extractPageImage, extractArticleText, bingNewsCandidates, wikipediaImage, downloadImage, resolveImageUrl, decodeBingLink, parseWikiTables, parseEspnStandings, normEspnEvent, getFootball, getSport };

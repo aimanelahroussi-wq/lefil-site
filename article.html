@@ -38,8 +38,14 @@
           <a href="index.html?lang=fr" class="cat-link" data-section="" data-menu-label="latest">À LA UNE</a>
           <a href="index.html?lang=fr&amp;section=maroc" class="cat-link" data-section="maroc" data-menu-label="maroc">MAROC</a>
           <a href="index.html?lang=fr&amp;section=economic" class="cat-link" data-section="economic" data-menu-label="economic">ÉCONOMIE</a>
-          <a href="index.html?lang=fr&amp;section=sport" class="cat-link" data-section="sport" data-menu-label="sport">SPORT</a>
-          <a href="football.html?lang=fr" class="cat-link" data-section="football" data-menu-label="football">FOOTBALL</a>
+          <div class="cat-drop">
+            <button class="cat-link cat-drop-toggle" type="button" data-menu-label="sport" aria-haspopup="true" aria-expanded="false">SPORT</button>
+            <div class="cat-drop-menu" role="menu">
+              <a href="football.html?lang=fr" class="cat-sub" data-sport="football" data-menu-label="football" role="menuitem">FOOTBALL</a>
+              <a href="sport.html?lang=fr&amp;sport=basketball&amp;league=nba" class="cat-sub" data-sport="basketball" data-menu-label="basketball" role="menuitem">BASKETBALL</a>
+              <a href="sport.html?lang=fr&amp;sport=tennis&amp;league=atp" class="cat-sub" data-sport="tennis" data-menu-label="tennis" role="menuitem">TENNIS</a>
+            </div>
+          </div>
           <a href="index.html?lang=fr&amp;section=culture" class="cat-link" data-section="culture" data-menu-label="culture">CULTURE</a>
         </nav>
         <nav class="nav">
