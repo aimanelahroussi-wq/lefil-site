@@ -1,14 +1,16 @@
 {
-  "at": "2026-12-24T19:35:39.692Z",
+  "at": "2026-12-24T19:40:33.795Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
-  "feedsFailed": [],
-  "itemsRead": 46,
+  "feedsFailed": [
+    "Morocco Times : HTTP 404"
+  ],
+  "itemsRead": 34,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "le-barca-cible-le-defenseur-de-manchester-city-josko-gva-7b9fc3"
+    "le-ministere-de-l-interieur-vise-par-deux-cyberattaques-d48539"
   ],
   "approval": "required",
   "failed": 0,

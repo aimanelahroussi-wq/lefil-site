@@ -1,0 +1,59 @@
+{
+  "id": "le-ministere-de-l-interieur-vise-par-deux-cyberattaques-d48539",
+  "hash": "d48539",
+  "createdAt": "2026-12-24T19:40:33.795Z",
+  "model": "gemini-3.5-flash-lite",
+  "sourceUrl": "https://www.lemonde.fr/pixels/article/2026/12/24/le-ministere-de-l-interieur-vise-par-deux-piratages-dont-un-effectue-dans-le-but-de-servir-les-interets-d-une-puissance-etrangere_6825123_4408996.html",
+  "sourceTitle": "Le Monde Pixels",
+  "feed": "Le Monde Pixels",
+  "posts": [
+    {
+      "slug": "le-ministere-de-l-interieur-vise-par-deux-cyberattaques-d48539-fr",
+      "title": "Le ministère de l'Intérieur visé par deux cyberattaques",
+      "excerpt": "La DGSI et le parquet de Paris enquêtent sur des connexions malveillantes visant les systèmes du ministère de l'Intérieur.",
+      "content": "<p>Le ministère de l'Intérieur a fait l'objet de deux piratages informatiques distincts. L'un de ces actes malveillants aurait été effectué spécifiquement dans le but de servir les intérêts d'une puissance étrangère, selon les éléments rapportés.</p>\n<h2>Une enquête confiée à la DGSI</h2>\n<p>Face à la gravité de la situation, la direction générale de la sécurité intérieure (DGSI) a été officiellement saisie. Cette saisine émane de la section cyber du parquet de Paris, qui pilote les investigations sur cette affaire sensible.</p>\n<h2>Des systèmes ciblés</h2>\n<p>Les investigations se concentrent notamment sur des connexions malveillantes détectées au sein du système d'information. Celui-ci est dédié à la gestion des téléphones mobiles professionnels utilisés par les agents administratifs du ministère de l'Intérieur.</p>",
+      "category": "ÉCONOMIE",
+      "section": "economic",
+      "lang": "fr",
+      "author": "Rédaction",
+      "date": "2026-12-24T18:58:48.000Z",
+      "readingTime": "2 MIN",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/f/f0/VOA-Crimea-unmarked-soldiers.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "imageCaption": "",
+      "sourceUrl": "https://www.lemonde.fr/pixels/article/2026/12/24/le-ministere-de-l-interieur-vise-par-deux-piratages-dont-un-effectue-dans-le-but-de-servir-les-interets-d-une-puissance-etrangere_6825123_4408996.html",
+      "sourceTitle": "Le Monde Pixels"
+    },
+    {
+      "slug": "french-interior-ministry-targeted-by-two-cyberattacks-d48539-en",
+      "title": "French Interior Ministry targeted by two cyberattacks",
+      "excerpt": "The DGSI and the Paris prosecutor's office are investigating malicious connections targeting Interior Ministry systems.",
+      "content": "<p>The French Ministry of the Interior has been targeted by two separate cyberattacks. One of these malicious acts was reportedly carried out specifically to serve the interests of a foreign power, according to available reports.</p>\n<h2>An investigation entrusted to the DGSI</h2>\n<p>Given the seriousness of the situation, the General Directorate for Internal Security (DGSI) has been officially brought into the case. This referral comes from the cyber section of the Paris prosecutor's office, which is leading the investigations into this sensitive matter.</p>\n<h2>Targeted systems</h2>\n<p>The investigations are focusing in particular on malicious connections detected within the information system. This system is dedicated to managing the professional mobile phones used by administrative agents of the Ministry of the Interior.</p>",
+      "category": "ÉCONOMIE",
+      "section": "economic",
+      "lang": "en",
+      "author": "Rédaction",
+      "date": "2026-12-24T18:58:48.000Z",
+      "readingTime": "2 MIN",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/f/f0/VOA-Crimea-unmarked-soldiers.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "imageCaption": "",
+      "sourceUrl": "https://www.lemonde.fr/pixels/article/2026/12/24/le-ministere-de-l-interieur-vise-par-deux-piratages-dont-un-effectue-dans-le-but-de-servir-les-interets-d-une-puissance-etrangere_6825123_4408996.html",
+      "sourceTitle": "Le Monde Pixels"
+    },
+    {
+      "slug": "article-d48539-ar",
+      "title": "استهداف وزارة الداخلية الفرنسية بهجمات سيبرانية",
+      "excerpt": "تحقيق تجريه المديرية العامة للأمن الداخلي ونيابة باريس في اتصالات خبيثة تستهدف أنظمة وزارة الداخلية.",
+      "content": "<p>تعرضت وزارة الداخلية لهجومين سيبرانيين منفصلين. وقد تم تنفيذ أحد هذه الأعمال الخبيثة بهدف خدمة مصالح قوة أجنبية، وفقاً للبيانات المتاحة.</p>\n<h2>تحقيق يُعهد به إلى الأمن الداخلي</h2>\n<p>أمام خطورة الوضع، تم تكليف المديرية العامة للأمن الداخلي رسمياً بالتحقيق. يأتي هذا التدخل بناءً على إحالة من القسم السيبراني في نيابة باريس، والذي يقود التحقيقات في هذه القضية الحساسة.</p>\n<h2>الأنظمة المستهدفة</h2>\n<p>تركز التحقيقات بشكل خاص على الاتصالات الخبيثة التي تم اكتشافها داخل نظام المعلومات. هذا النظام مخصص لإدارة الهواتف المحمولة المهنية المستخدمة من قبل الموظفين الإداريين في وزارة الداخلية.</p>",
+      "category": "ÉCONOMIE",
+      "section": "economic",
+      "lang": "ar",
+      "author": "Rédaction",
+      "date": "2026-12-24T18:58:48.000Z",
+      "readingTime": "2 MIN",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/f/f0/VOA-Crimea-unmarked-soldiers.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "imageCaption": "",
+      "sourceUrl": "https://www.lemonde.fr/pixels/article/2026/12/24/le-ministere-de-l-interieur-vise-par-deux-piratages-dont-un-effectue-dans-le-but-de-servir-les-interets-d-une-puissance-etrangere_6825123_4408996.html",
+      "sourceTitle": "Le Monde Pixels"
+    }
+  ]
+}
