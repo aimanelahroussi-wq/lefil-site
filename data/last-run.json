@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-24T18:45:32.253Z",
+  "at": "2026-12-24T18:50:31.736Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
   "feedsFailed": [],
-  "itemsRead": 48,
+  "itemsRead": 47,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "khalifa-haftar-transmet-le-commandement-de-l-armee-libye-23215f"
+    "aude-durand-directrice-generale-deleguee-d-iliad-etait-l-dfc5d5"
   ],
   "approval": "required",
   "failed": 0,
