@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-24T20:50:41.777Z",
+  "at": "2026-12-24T20:55:38.759Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
   "feedsFailed": [],
-  "itemsRead": 48,
+  "itemsRead": 46,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "burkina-faso-des-dizaines-de-civils-abattus-dans-le-sud-261e85"
+    "bruno-fernandes-entretient-le-flou-sur-son-avenir-a-manc-836913"
   ],
   "approval": "required",
   "failed": 0,
