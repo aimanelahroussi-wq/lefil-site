@@ -81,7 +81,13 @@
 
     <div class="league-tabs" id="leagueTabs" role="tablist" aria-label="Compétitions"></div>
 
-    <section class="fb-panel" aria-labelledby="fbStandingsTitle">
+    <div class="fb-views" id="fbViews" role="tablist" aria-label="Affichage">
+      <button class="fb-view active" type="button" role="tab" aria-selected="true" data-view="standings">CLASSEMENT</button>
+      <button class="fb-view" type="button" role="tab" aria-selected="false" data-view="scores">SCORES</button>
+      <button class="fb-view" type="button" role="tab" aria-selected="false" data-view="upcoming">PROCHAINS MATCHS</button>
+    </div>
+
+    <section class="fb-panel" id="panelStandings" aria-labelledby="fbStandingsTitle">
       <div class="fb-panel-head">
         <h2 id="fbStandingsTitle">CLASSEMENT</h2>
         <span class="fb-meta" id="fbStandingsMeta"></span>
@@ -89,12 +95,18 @@
       <div id="standingsWrap"><div class="fb-loading">Chargement des classements…</div></div>
     </section>
 
-    <section class="fb-panel" aria-labelledby="fbScoresTitle">
+    <section class="fb-panel" id="panelScores" aria-labelledby="fbScoresTitle" hidden>
       <div class="fb-panel-head">
-        <h2 id="fbScoresTitle">RÉSULTATS &amp; SCORES</h2>
+        <h2 id="fbScoresTitle">SCORES</h2>
       </div>
-      <div class="fb-note" id="fbNote" hidden></div>
       <div id="scoresWrap"><div class="fb-loading">Chargement des scores…</div></div>
+    </section>
+
+    <section class="fb-panel" id="panelUpcoming" aria-labelledby="fbUpcomingTitle" hidden>
+      <div class="fb-panel-head">
+        <h2 id="fbUpcomingTitle">PROCHAINS MATCHS</h2>
+      </div>
+      <div id="upcomingWrap"><div class="fb-loading">Chargement des matchs…</div></div>
     </section>
   </main>
 

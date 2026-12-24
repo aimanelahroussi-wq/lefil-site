@@ -523,7 +523,7 @@
   var FOOTBALL_LABELS = {
     fr: {
       kicker: 'SPORT', title: 'FOOTBALL', subtitle: 'Classements et scores de football — mis à jour automatiquement.',
-      standings: 'CLASSEMENT', scores: 'RÉSULTATS & SCORES', results: 'RÉSULTATS', upcoming: 'PROCHAINS MATCHS',
+      standings: 'CLASSEMENT', scores: 'SCORES', results: 'RÉSULTATS', upcoming: 'PROCHAINS MATCHS',
       live: 'EN DIRECT', ft: 'TERMINÉ', upcomingBadge: 'À VENIR', teams: 'équipes',
       team: 'ÉQUIPE', played: 'MJ', win: 'V', draw: 'N', loss: 'D', gf: 'BP', ga: 'BC', gd: 'DIFF', pts: 'PTS',
       loading: 'Chargement des classements…', error: 'Classements indisponibles pour le moment. Réessayez dans quelques minutes.',
@@ -532,7 +532,7 @@
     },
     en: {
       kicker: 'SPORTS', title: 'FOOTBALL', subtitle: 'Football standings and scores — updated automatically.',
-      standings: 'STANDINGS', scores: 'RESULTS & SCORES', results: 'RESULTS', upcoming: 'UPCOMING MATCHES',
+      standings: 'STANDINGS', scores: 'SCORES', results: 'RESULTS', upcoming: 'UPCOMING MATCHES',
       live: 'LIVE', ft: 'FT', upcomingBadge: 'UPCOMING', teams: 'teams',
       team: 'TEAM', played: 'P', win: 'W', draw: 'D', loss: 'L', gf: 'GF', ga: 'GA', gd: 'GD', pts: 'PTS',
       loading: 'Loading standings…', error: 'Standings unavailable right now. Try again in a few minutes.',
@@ -541,7 +541,7 @@
     },
     ar: {
       kicker: 'رياضة', title: 'كرة القدم', subtitle: 'ترتيب ونتائج كرة القدم — يتم التحديث تلقائياً.',
-      standings: 'الترتيب', scores: 'النتائج والمباريات', results: 'النتائج', upcoming: 'المباريات القادمة',
+      standings: 'الترتيب', scores: 'النتائج', results: 'النتائج', upcoming: 'المباريات القادمة',
       live: 'مباشر', ft: 'انتهت', upcomingBadge: 'قادمة', teams: 'فريق',
       team: 'الفريق', played: 'لعب', win: 'ف', draw: 'ت', loss: 'خ', gf: 'له', ga: 'عليه', gd: 'الفارق', pts: 'نقاط',
       loading: 'جارٍ تحميل الترتيب…', error: 'الترتيب غير متاح حالياً. أعد المحاولة بعد بضع دقائق.',
@@ -635,18 +635,22 @@
       '</article>';
   }
 
-  function scoresHTML(matches, L) {
-    if (!matches || !matches.length) return '<div class="fb-loading">' + esc(L.empty) + '</div>';
-    var groups = [
-      { state: 'in', title: L.live },
-      { state: 'post', title: L.results },
-      { state: 'pre', title: L.upcoming }
-    ];
+  function scoresHTML(matches, L, mode) {
+    var list0 = matches || [];
+    var groups = mode === 'upcoming'
+      ? [{ state: 'pre', title: '', hideTitle: true }]
+      : mode === 'scores'
+        ? [{ state: 'in', title: L.live }, { state: 'post', title: L.results }]
+        : [{ state: 'in', title: L.live }, { state: 'post', title: L.results }, { state: 'pre', title: L.upcoming }];
+    var hasAny = groups.some(function (g) {
+      return list0.some(function (m) { return (m.state || 'pre') === g.state; });
+    });
+    if (!hasAny) return '<div class="fb-loading">' + esc(L.empty) + '</div>';
     var html = '<div class="match-grid">';
     groups.forEach(function (g) {
-      var list = matches.filter(function (m) { return (m.state || 'pre') === g.state; });
+      var list = list0.filter(function (m) { return (m.state || 'pre') === g.state; });
       if (!list.length) return;
-      html += '<h3 class="scores-group-title">' + esc(g.title) + ' <span>' + list.length + '</span></h3>';
+      if (!g.hideTitle) html += '<h3 class="scores-group-title">' + esc(g.title) + ' <span>' + list.length + '</span></h3>';
       html += list.map(function (m) { return matchCardHTML(m, L); }).join('');
     });
     html += '</div>';
@@ -666,6 +670,9 @@
     var leagueNames = LEAGUE_LABELS[lang] || LEAGUE_LABELS.fr;
     var league = (qs('league') || 'botola').toLowerCase();
     if (FOOTBALL_LEAGUES.indexOf(league) === -1) league = 'botola';
+    var VIEWS = ['standings', 'scores', 'upcoming'];
+    var view = (qs('view') || 'standings').toLowerCase();
+    if (VIEWS.indexOf(view) === -1) view = 'standings';
 
     function setText(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; }
     setText('fbKicker', L.kicker);
@@ -673,7 +680,44 @@
     setText('fbSub', L.subtitle);
     setText('fbStandingsTitle', L.standings);
     setText('fbScoresTitle', L.scores);
+    setText('fbUpcomingTitle', L.upcoming);
     document.title = L.title + ' — LE FIL';
+
+    var viewsEl = document.getElementById('fbViews');
+    var viewLabels = { standings: L.standings, scores: L.scores, upcoming: L.upcoming };
+    if (viewsEl) {
+      viewsEl.querySelectorAll('.fb-view').forEach(function (b) {
+        var k = b.getAttribute('data-view');
+        b.textContent = viewLabels[k] || k;
+      });
+    }
+
+    function applyView() {
+      VIEWS.forEach(function (v) {
+        var panel = document.getElementById('panel' + v.charAt(0).toUpperCase() + v.slice(1));
+        if (panel) panel.hidden = v !== view;
+      });
+      if (viewsEl) {
+        viewsEl.querySelectorAll('.fb-view').forEach(function (b) {
+          var on = b.getAttribute('data-view') === view;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+      }
+    }
+    applyView();
+
+    if (viewsEl) {
+      viewsEl.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('.fb-view') : null;
+        if (!btn) return;
+        var next = btn.getAttribute('data-view');
+        if (!next || next === view || VIEWS.indexOf(next) === -1) return;
+        view = next;
+        applyView();
+        syncUrl();
+      });
+    }
 
     var tabs = document.getElementById('leagueTabs');
     if (tabs) {
@@ -687,12 +731,12 @@
 
     function syncUrl() {
       try {
-        var u = 'football.html?lang=' + encodeURIComponent(lang) + '&league=' + encodeURIComponent(league);
+        var u = 'football.html?lang=' + encodeURIComponent(lang) + '&league=' + encodeURIComponent(league) + '&view=' + encodeURIComponent(view);
         history.replaceState(null, '', u);
       } catch (e) {}
       document.querySelectorAll('.lang-switch a').forEach(function (a) {
         var l = a.getAttribute('data-lang') || 'fr';
-        a.setAttribute('href', 'football.html?lang=' + encodeURIComponent(l) + '&league=' + encodeURIComponent(league));
+        a.setAttribute('href', 'football.html?lang=' + encodeURIComponent(l) + '&league=' + encodeURIComponent(league) + '&view=' + encodeURIComponent(view));
       });
     }
 
@@ -709,14 +753,14 @@
       }
       var wrapS = document.getElementById('standingsWrap');
       var wrapM = document.getElementById('scoresWrap');
+      var wrapU = document.getElementById('upcomingWrap');
       var metaS = document.getElementById('fbStandingsMeta');
       var upd = document.getElementById('fbUpdated');
-      var note = document.getElementById('fbNote');
       if (metaS) metaS.textContent = '';
       if (upd) upd.textContent = '';
-      if (note) note.hidden = true;
       if (wrapS) wrapS.innerHTML = '<div class="fb-loading">' + esc(L.loading) + '</div>';
       if (wrapM) wrapM.innerHTML = '<div class="fb-loading">' + esc(L.loading) + '</div>';
+      if (wrapU) wrapU.innerHTML = '<div class="fb-loading">' + esc(L.loading) + '</div>';
 
       fetch('/api/football?league=' + encodeURIComponent(league))
         .then(function (r) {
@@ -727,7 +771,8 @@
           if (!res.ok || !res.j || res.j.error) throw new Error(res.j && res.j.error ? res.j.error : 'HTTP');
           var data = res.j;
           if (wrapS) wrapS.innerHTML = standingsHTML(data, L);
-          if (wrapM) wrapM.innerHTML = scoresHTML(data.matches, L);
+          if (wrapM) wrapM.innerHTML = scoresHTML(data.matches, L, 'scores');
+          if (wrapU) wrapU.innerHTML = scoresHTML(data.matches, L, 'upcoming');
           if (metaS) metaS.textContent = (data.standings || []).length + ' ' + L.teams + (data.source ? ' · ' + data.source : '');
           if (upd && data.updatedAt) upd.textContent = L.updated + ' ' + formatClock(data.updatedAt, L.locale);
         })
@@ -736,6 +781,7 @@
           console.error('LE FIL football:', err);
           if (wrapS) wrapS.innerHTML = '<div class="fb-loading">' + esc(L.error) + '</div>';
           if (wrapM) wrapM.innerHTML = '<div class="fb-loading">' + esc(L.error) + '</div>';
+          if (wrapU) wrapU.innerHTML = '<div class="fb-loading">' + esc(L.error) + '</div>';
         });
     }
 
