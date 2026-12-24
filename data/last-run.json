@@ -1,6 +1,11 @@
 {
-  "at": "2026-12-24T10:35:30.277Z",
-  "failed": 1,
-  "publishedFiles": 0,
-  "error": "échec « Plus intelligents que les humains à certains égards » : le patron d’OpenAI veut qu’on limite les capacités des modèles d’IA et appelle l’État à intervenir — Gemini HTTP 404 [gemini-2.5-flash] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs"
+  "at": "2026-12-24T10:40:31.151Z",
+  "model": "gemini-3.5-flash-lite",
+  "feeds": 62,
+  "feedsFailed": [],
+  "itemsRead": 48,
+  "candidates": 1,
+  "publishedFiles": 3,
+  "failed": 0,
+  "failures": []
 }
