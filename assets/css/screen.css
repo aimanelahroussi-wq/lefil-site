@@ -575,6 +575,21 @@ html.menu-open, html.menu-open body { overflow: hidden; }
 html[lang="ar"] .section-heading, html[lang="ar"] .section-kicker, html[lang="ar"] .section-count { font-family: var(--font-arabic); text-transform: none; letter-spacing: 0; }
 .section-head:not([hidden]) + .main-layout { padding-top: 20px; }
 
+/* ===== DESKTOP: horizontal news cards (image left, text right) ===== */
+@media (min-width: 769px) {
+  .main-layout .grid { grid-template-columns: 1fr; gap: 16px; }
+  .main-layout .card { flex-direction: row; }
+  .main-layout .card-image {
+    flex: 0 0 40%;
+    aspect-ratio: 16 / 10;
+    border-bottom: none;
+    border-right: 1px solid var(--border);
+  }
+  .main-layout .card-body { flex: 1; }
+  .main-layout .card h3 { font-size: 22px; }
+  .main-layout .card p { font-size: 15px; }
+}
+
 /* ===== RESPONSIVE ===== */
 @media (max-width: 768px) {
   .grid { grid-template-columns: 1fr; gap: 16px; padding: 24px 0; }
