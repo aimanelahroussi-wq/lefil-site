@@ -753,15 +753,11 @@ html[lang="ar"] .match-team, html[lang="ar"] .match-badge, html[lang="ar"] .matc
   .cat-nav {
     order: 3;
     width: 100%;
-    flex-wrap: nowrap;
-    gap: 18px;
-    overflow-x: auto;
+    flex-wrap: wrap;
+    gap: 8px 16px;
     border-top: 1px solid var(--border);
     padding-top: 10px;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
   }
-  .cat-nav::-webkit-scrollbar { display: none; }
   .logo { font-size: 24px; gap: 8px; }
   .logo-icon { width: 28px; height: 28px; }
   .nav { flex-wrap: nowrap; justify-content: flex-end; gap: 8px; }
@@ -794,7 +790,7 @@ html[lang="ar"] .match-team, html[lang="ar"] .match-badge, html[lang="ar"] .matc
   .logo { font-size: 22px; }
   .logo-icon { width: 24px; height: 24px; }
   .nav { gap: 6px; font-size: 10px; }
-  .cat-nav { gap: 14px; font-size: 10px; letter-spacing: .5px; padding-top: 8px; }
+  .cat-nav { gap: 8px 12px; font-size: 10px; letter-spacing: .5px; padding-top: 8px; }
   .lang-switch { padding-left: 8px; }
   .lang-switch a { padding: 9px 5px; }
   .theme-toggle { width: 30px; height: 30px; padding: 0; }
