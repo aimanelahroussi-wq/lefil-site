@@ -1,14 +1,16 @@
 {
-  "at": "2026-12-24T20:55:38.759Z",
+  "at": "2026-12-24T21:00:37.127Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
-  "feedsFailed": [],
-  "itemsRead": 46,
+  "feedsFailed": [
+    "Morocco Times : HTTP 404"
+  ],
+  "itemsRead": 34,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "bruno-fernandes-entretient-le-flou-sur-son-avenir-a-manc-836913"
+    "le-ministere-de-l-interieur-cible-par-deux-cyberattaques-d48539"
   ],
   "approval": "required",
   "failed": 0,
