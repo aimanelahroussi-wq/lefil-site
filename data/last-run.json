@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-24T22:25:36.088Z",
+  "at": "2026-12-24T22:30:41.910Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [],
@@ -8,7 +8,7 @@
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "le-parlement-jordanien-adopte-des-modifications-de-la-lo-e57a06"
+    "haute-garonne-dix-ans-de-combat-judiciaire-pour-des-copr-416633"
   ],
   "approval": "required",
   "failed": 0,
