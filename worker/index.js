@@ -9,6 +9,7 @@
  *   CRON_KEY         (optionnel) mot de passe pour déclencher à la main : /__cron?key=CRON_KEY
  *   TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID (optionnel) alertes + approbation des articles (boutons Publier / Rejeter)
  *   TELEGRAM_WEBHOOK_SECRET (optionnel) secret du webhook Telegram (défaut : dérivé de CRON_KEY)
+ *   FIRECRAWL_API_KEY   (optionnel) clé firecrawl.dev — scrape complet de la page source avant Gemini (meilleur texte d'entrée)
  *   Approbation : data/control.json { "requireApproval": false } pour republier directement (défaut : true)
  *   Le webhook Telegram est enregistré automatiquement par le cron ; manuel : GET /__telegram?key=CRON_KEY&set=1
  *   X_ACCESS_TOKEN   (optionnel) token OAuth2 user (write) pour poster sur X
@@ -649,10 +650,40 @@ function cleanStory(s) {
   return { lang, title, excerpt, content, category: String(s.category || '').trim(), readingTime: rt };
 }
 
+/* ================= Firecrawl (scrape complet de la page source) ================= */
+async function firecrawlScrape(env, url) {
+  const key = String(env.FIRECRAWL_API_KEY || '').trim();
+  if (!key || !/^https?:\/\//i.test(url || '')) return '';
+  try {
+    const res = await fetch('https://api.firecrawl.dev/v1/scrape', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + key
+      },
+      body: JSON.stringify({
+        url,
+        formats: ['markdown'],
+        onlyMainContent: true,
+        skipHtml: true
+      }),
+      signal: AbortSignal.timeout(30000)
+    });
+    if (!res.ok) return '';
+    const j = await res.json();
+    return String(j.data && j.data.markdown ? j.data.markdown : '').replace(/\s+/g, ' ').trim();
+  } catch (e) { return ''; }
+}
+
 /* ================= enrichissement ================= */
-async function enrichItem(it) {
+async function enrichItem(it, env) {
   it.pageImage = '';
   const rssText = String(it.bodyText || '');
+  let firecrawlText = '';
+  if (/^https?:\/\//i.test(it.link || '') && env && env.FIRECRAWL_API_KEY) {
+    firecrawlText = await firecrawlScrape(env, it.link);
+    if (firecrawlText && firecrawlText.length > rssText.length) it.bodyText = firecrawlText;
+  }
   if (/^https?:\/\//i.test(it.link || '')) {
     try {
       const res = await fetch(it.link, {
@@ -667,10 +698,13 @@ async function enrichItem(it) {
         const pageHtml = (await res.text()).slice(0, 400000);
         const pageImage = extractPageImage(pageHtml);
         if (pageImage && isValidImage(pageImage)) it.pageImage = pageImage;
-        const pageText = extractArticleText(pageHtml);
-        if (pageText.length > rssText.length) it.bodyText = pageText;
+        // ne remplace pas le texte Firecrawl (plus propre) par l'extraction brute HTML
+        if (!firecrawlText) {
+          const pageText = extractArticleText(pageHtml);
+          if (pageText.length > rssText.length) it.bodyText = pageText;
+        }
       }
-    } catch (e) { /* garde le texte RSS */ }
+    } catch (e) { /* garde le texte RSS / Firecrawl */ }
   }
   return it;
 }
@@ -1324,7 +1358,7 @@ async function runAutomation(env, opts = {}) {
   if (!selected.length) return done('aucun nouvel article à publier (tous déjà publiés)');
 
   const publish = async (it) => {
-    await enrichItem(it);
+    await enrichItem(it, env);
     const { byLang, model, stories } = await generateStories(env, it);
     // Toute image (source OU de secours) passe le filtre vision : pas de logo, watermark ni texte incrusté.
     const primary = it.pageImage || it.image || '';
