@@ -1,14 +1,16 @@
 {
-  "at": "2026-12-24T22:10:38.268Z",
+  "at": "2026-12-24T22:15:36.986Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 48,
+  "feedsFailed": [
+    "SNRT News : HTTP 404"
+  ],
+  "itemsRead": 20,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "haute-garonne-dix-ans-de-combat-judiciaire-pour-des-copr-416633"
+    "amandis-tanger-25-ans-de-gestion-deleguee-et-transition-99babd"
   ],
   "approval": "required",
   "failed": 0,
