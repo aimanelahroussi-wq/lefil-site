@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-24T19:55:38.426Z",
+  "at": "2026-12-24T20:00:42.932Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
   "feedsFailed": [],
@@ -8,7 +8,7 @@
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "comment-transferer-ses-donnees-vers-un-nouveau-smartphon-3803b7"
+    "le-bhv-fermera-definitivement-ses-portes-le-27-decembre-63d00e"
   ],
   "approval": "required",
   "failed": 0,
