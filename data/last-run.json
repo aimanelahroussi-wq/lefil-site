@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-24T22:00:46.002Z",
+  "at": "2026-12-24T22:05:34.761Z",
   "model": "gemini-3.5-flash-lite",
-  "feeds": 62,
+  "feeds": 79,
   "feedsFailed": [],
   "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "maurice-utrillo-sublime-le-montmartre-enneige-au-musee-c-95783c"
+    "japon-cyberattaque-et-annulation-des-epreuves-de-keirin-c1574a"
   ],
   "approval": "required",
   "failed": 0,
