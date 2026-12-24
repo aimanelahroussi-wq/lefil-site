@@ -427,6 +427,8 @@
 
   function carouselHTML(p, idx) {
     var plang = (p.lang || 'fr').toLowerCase();
+    var sec = sectionOf(p);
+    var tags = MENU_LABELS[plang] || MENU_LABELS.fr;
     return '' +
       '<article class="carousel-slide' + (idx === 0 ? ' active' : '') + '" data-slug="' + esc(p.slug) + '">' +
         '<a class="carousel-media" href="' + postUrl(p) + '" tabindex="-1" aria-hidden="true">' +
@@ -434,7 +436,7 @@
         '</a>' +
         '<div class="carousel-body">' +
           '<div class="carousel-meta">' +
-            '<span class="tag accent">' + esc(p.category || '') + '</span>' +
+            '<span class="tag accent">' + esc(tags[sec] || p.category || '') + '</span>' +
             '<span class="tag">' + esc(LANG_LABEL[plang] || plang.toUpperCase()) + '</span>' +
           '</div>' +
           '<h2><a href="' + postUrl(p) + '">' + esc(p.title) + '</a></h2>' +
