@@ -17,30 +17,10 @@
     <div class="urgent-ticker"><span class="urgent-track" id="tickerTrack">Chargement…</span></div>
   </div>
 
-  <div class="panel-overlay" id="panelOverlay" aria-hidden="true"></div>
-  <aside class="side-panel" id="sidePanel" aria-hidden="true" aria-label="Menu">
-    <div class="side-panel-head">
-      <span class="side-panel-title" data-menu-label="title">RUBRIQUES</span>
-      <button class="side-panel-close" id="panelClose" type="button" aria-label="Fermer le menu">&times;</button>
-    </div>
-    <nav class="side-nav">
-      <a href="index.html?lang=fr" class="side-link" data-section="" data-menu-label="latest">À LA UNE</a>
-      <a href="index.html?lang=fr&amp;section=maroc" class="side-link" data-section="maroc" data-menu-label="maroc">MAROC</a>
-      <a href="index.html?lang=fr&amp;section=economic" class="side-link" data-section="economic" data-menu-label="economic">ÉCONOMIE</a>
-      <a href="index.html?lang=fr&amp;section=sport" class="side-link" data-section="sport" data-menu-label="sport">SPORT</a>
-      <a href="football.html?lang=fr" class="side-link" data-section="football" data-menu-label="football">FOOTBALL</a>
-      <a href="index.html?lang=fr&amp;section=culture" class="side-link" data-section="culture" data-menu-label="culture">CULTURE</a>
-    </nav>
-    <div class="side-panel-foot">LE FIL — BRUT</div>
-  </aside>
-
   <header>
     <div class="container">
       <div class="header-inner">
         <div class="header-left">
-          <button class="menu-btn" id="menuBtn" type="button" aria-label="Ouvrir le menu" aria-controls="sidePanel" aria-expanded="false">
-            <span></span><span></span><span></span>
-          </button>
           <a href="index.html" class="logo" aria-label="Le Fil">
             <svg class="logo-icon" width="34" height="34" viewBox="0 0 32 32" fill="none" aria-hidden="true">
               <rect x="5" y="4" width="22" height="24" rx="2" stroke="currentColor" stroke-width="2.5"/>
@@ -54,6 +34,14 @@
             LE FIL
           </a>
         </div>
+        <nav class="cat-nav" aria-label="Rubriques">
+          <a href="index.html?lang=fr" class="cat-link" data-section="" data-menu-label="latest">À LA UNE</a>
+          <a href="index.html?lang=fr&amp;section=maroc" class="cat-link" data-section="maroc" data-menu-label="maroc">MAROC</a>
+          <a href="index.html?lang=fr&amp;section=economic" class="cat-link" data-section="economic" data-menu-label="economic">ÉCONOMIE</a>
+          <a href="index.html?lang=fr&amp;section=sport" class="cat-link" data-section="sport" data-menu-label="sport">SPORT</a>
+          <a href="football.html?lang=fr" class="cat-link" data-section="football" data-menu-label="football">FOOTBALL</a>
+          <a href="index.html?lang=fr&amp;section=culture" class="cat-link" data-section="culture" data-menu-label="culture">CULTURE</a>
+        </nav>
         <nav class="nav">
           <div class="lang-switch">
             <a href="index.html?lang=fr" data-lang="fr">FR</a>

@@ -58,21 +58,14 @@
     return isMoroccoPost(p) ? 'maroc' : 'economic';
   }
 
-  /* ---------- side menu ---------- */
+  /* ---------- header category nav ---------- */
   function initMenu(lang, activeSection) {
-    var panel = document.getElementById('sidePanel');
-    var overlay = document.getElementById('panelOverlay');
-    var btn = document.getElementById('menuBtn');
-    var closeBtn = document.getElementById('panelClose');
-    if (!panel || !btn) return;
     var labels = MENU_LABELS[lang] || MENU_LABELS.fr;
     document.querySelectorAll('[data-menu-label]').forEach(function (el) {
       var key = el.getAttribute('data-menu-label');
       if (labels[key]) el.textContent = labels[key];
     });
-    btn.setAttribute('aria-label', labels.menu);
-    if (closeBtn) closeBtn.setAttribute('aria-label', labels.close);
-    document.querySelectorAll('.side-link').forEach(function (a) {
+    document.querySelectorAll('.cat-link').forEach(function (a) {
       var sec = a.getAttribute('data-section') || '';
       var href = 'index.html?lang=' + encodeURIComponent(lang);
       if (sec === 'football') href = 'football.html?lang=' + encodeURIComponent(lang);
@@ -81,21 +74,6 @@
       var active = sec === (activeSection || '');
       a.classList.toggle('active', active);
       if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-    });
-    function setOpen(on) {
-      panel.classList.toggle('open', on);
-      if (overlay) overlay.classList.toggle('open', on);
-      btn.setAttribute('aria-expanded', on ? 'true' : 'false');
-      panel.setAttribute('aria-hidden', on ? 'false' : 'true');
-      document.documentElement.classList.toggle('menu-open', on);
-      if (on) { if (closeBtn) closeBtn.focus(); }
-      else { btn.focus(); }
-    }
-    btn.addEventListener('click', function () { setOpen(true); });
-    if (closeBtn) closeBtn.addEventListener('click', function () { setOpen(false); });
-    if (overlay) overlay.addEventListener('click', function () { setOpen(false); });
-    document.addEventListener('keydown', function (e) {
-      if ((e.key === 'Escape' || e.key === 'Esc') && panel.classList.contains('open')) setOpen(false);
     });
   }
 

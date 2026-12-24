@@ -183,6 +183,20 @@ header {
 .lang-switch a { border: none; padding: 4px 0; }
 .lang-switch a:hover { color: var(--accent); }
 .lang-switch a.active { color: var(--accent); border-bottom: 2px solid var(--accent); }
+.cat-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.cat-link { white-space: nowrap; border-bottom: 2px solid transparent; padding: 4px 0; color: var(--fg); }
+.cat-link:hover { color: var(--accent); }
+.cat-link.active { color: var(--accent); border-bottom-color: var(--accent); }
+html[lang="ar"] .cat-nav { font-family: var(--font-arabic); letter-spacing: 0; text-transform: none; font-size: 13px; }
 .theme-toggle {
   display: inline-flex;
   align-items: center;
@@ -733,7 +747,21 @@ html[lang="ar"] .match-team, html[lang="ar"] .match-badge, html[lang="ar"] .matc
   .featured { grid-template-columns: 1fr; }
   .featured-image { border-right: none; border-bottom: 1px solid var(--border); min-height: 200px; }
   header { padding: 12px 0; }
-  .header-inner { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+  .header-inner { flex-direction: row; align-items: center; justify-content: space-between; row-gap: 10px; }
+  .header-left { order: 1; }
+  .nav { order: 2; flex-wrap: nowrap; justify-content: flex-end; gap: 8px; }
+  .cat-nav {
+    order: 3;
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 18px;
+    overflow-x: auto;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cat-nav::-webkit-scrollbar { display: none; }
   .logo { font-size: 24px; gap: 8px; }
   .logo-icon { width: 28px; height: 28px; }
   .nav { flex-wrap: nowrap; justify-content: flex-end; gap: 8px; }
@@ -766,9 +794,7 @@ html[lang="ar"] .match-team, html[lang="ar"] .match-badge, html[lang="ar"] .matc
   .logo { font-size: 22px; }
   .logo-icon { width: 24px; height: 24px; }
   .nav { gap: 6px; font-size: 10px; }
-  .menu-btn { width: 30px; height: 30px; padding: 0 6px; }
-  .side-panel { padding: 20px 16px; }
-  .side-link { font-size: 24px; padding: 13px 0; }
+  .cat-nav { gap: 14px; font-size: 10px; letter-spacing: .5px; padding-top: 8px; }
   .lang-switch { padding-left: 8px; }
   .lang-switch a { padding: 9px 5px; }
   .theme-toggle { width: 30px; height: 30px; padding: 0; }
