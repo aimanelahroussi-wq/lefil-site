@@ -1299,7 +1299,7 @@ const SPORT_LEAGUES = {
 const sportCache = new Map();
 
 async function getNbaStandings() {
-  const j = await fetchFootballJson('https://site.web.api.espn.com/apis/v2/sports/basketball/nba/standings?region=us&lang=en&contentorigin=espn');
+  const j = await fetchFootballJson('https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?region=us&lang=en&contentorigin=espn');
   const groups = [];
   for (const g of (j && j.children) || []) {
     const gname = String(g.name || '');
