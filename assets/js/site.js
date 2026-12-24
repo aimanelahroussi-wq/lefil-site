@@ -36,9 +36,9 @@
   /* ---------- sections ---------- */
   var SECTIONS = ['maroc', 'international', 'sport', 'culture'];
   var MENU_LABELS = {
-    fr: { title: 'RUBRIQUES', latest: 'À LA UNE', maroc: 'MAROC', international: 'INTERNATIONAL', sport: 'SPORT', culture: 'CULTURE', menu: 'Ouvrir le menu', close: 'Fermer le menu', empty: 'Aucun article dans cette rubrique pour l’instant.', sectionKicker: 'RUBRIQUE' },
-    en: { title: 'SECTIONS', latest: 'LATEST', maroc: 'MOROCCO', international: 'INTERNATIONAL', sport: 'SPORTS', culture: 'CULTURE', menu: 'Open menu', close: 'Close menu', empty: 'No articles in this section yet.', sectionKicker: 'SECTION' },
-    ar: { title: 'الأقسام', latest: 'آخر الأخبار', maroc: 'المغرب', international: 'دولي', sport: 'رياضة', culture: 'ثقافة', menu: 'فتح القائمة', close: 'إغلاق القائمة', empty: 'لا توجد مقالات في هذا القسم حالياً.', sectionKicker: 'القسم' }
+    fr: { title: 'RUBRIQUES', latest: 'À LA UNE', maroc: 'MAROC', international: 'INTERNATIONAL', sport: 'SPORT', culture: 'CULTURE', football: 'FOOTBALL', menu: 'Ouvrir le menu', close: 'Fermer le menu', empty: 'Aucun article dans cette rubrique pour l’instant.', sectionKicker: 'RUBRIQUE' },
+    en: { title: 'SECTIONS', latest: 'LATEST', maroc: 'MOROCCO', international: 'INTERNATIONAL', sport: 'SPORTS', culture: 'CULTURE', football: 'FOOTBALL', menu: 'Open menu', close: 'Close menu', empty: 'No articles in this section yet.', sectionKicker: 'SECTION' },
+    ar: { title: 'الأقسام', latest: 'آخر الأخبار', maroc: 'المغرب', international: 'دولي', sport: 'رياضة', culture: 'ثقافة', football: 'كرة القدم', menu: 'فتح القائمة', close: 'إغلاق القائمة', empty: 'لا توجد مقالات في هذا القسم حالياً.', sectionKicker: 'القسم' }
   };
 
   function isMoroccoPost(p) {
@@ -74,7 +74,8 @@
     document.querySelectorAll('.side-link').forEach(function (a) {
       var sec = a.getAttribute('data-section') || '';
       var href = 'index.html?lang=' + encodeURIComponent(lang);
-      if (sec) href += '&section=' + encodeURIComponent(sec);
+      if (sec === 'football') href = 'football.html?lang=' + encodeURIComponent(lang);
+      else if (sec) href += '&section=' + encodeURIComponent(sec);
       a.setAttribute('href', href);
       var active = sec === (activeSection || '');
       a.classList.toggle('active', active);
@@ -385,9 +386,19 @@
         var heading = document.getElementById('sectionHeading');
         var kicker = document.getElementById('sectionKicker');
         var count = document.getElementById('sectionCount');
+        var cta = document.getElementById('sectionCta');
         if (heading) heading.textContent = labels[section];
         if (kicker) kicker.textContent = labels.sectionKicker;
         if (count) count.textContent = filtered.length + (lang === 'ar' ? ' مقال' : lang === 'en' ? ' ARTICLES' : ' ARTICLES');
+        if (cta) {
+          if (section === 'sport') {
+            cta.hidden = false;
+            cta.setAttribute('href', 'football.html?lang=' + encodeURIComponent(lang));
+            cta.textContent = lang === 'ar' ? 'الترتيب والنتائج' : lang === 'en' ? 'STANDINGS & SCORES →' : 'CLASSEMENTS & SCORES →';
+          } else {
+            cta.hidden = true;
+          }
+        }
         document.title = labels[section] + ' — LE FIL';
       } else {
         head.hidden = true;
@@ -494,6 +505,241 @@
     }
   }
 
+  /* ---------- page: football (classements + scores) ---------- */
+  var FOOTBALL_LEAGUES = ['botola', 'ligue1', 'premier', 'laliga', 'seriea', 'ucl'];
+  var LEAGUE_LABELS = {
+    fr: { botola: 'Botola Pro', ligue1: 'Ligue 1', premier: 'Premier League', laliga: 'Liga', seriea: 'Serie A', ucl: 'Ligue des champions' },
+    en: { botola: 'Botola Pro', ligue1: 'Ligue 1', premier: 'Premier League', laliga: 'La Liga', seriea: 'Serie A', ucl: 'Champions League' },
+    ar: { botola: 'البطولة الاحترافية', ligue1: 'الدوري الفرنسي', premier: 'الدوري الإنجليزي', laliga: 'الدوري الإسباني', seriea: 'الدوري الإيطالي', ucl: 'دوري أبطال أوروبا' }
+  };
+  var FOOTBALL_LABELS = {
+    fr: {
+      kicker: 'SPORT', title: 'FOOTBALL', subtitle: 'Classements et scores de football — mis à jour automatiquement.',
+      standings: 'CLASSEMENT', scores: 'RÉSULTATS & SCORES', results: 'RÉSULTATS', upcoming: 'PROCHAINS MATCHS',
+      live: 'EN DIRECT', ft: 'TERMINÉ', upcomingBadge: 'À VENIR', teams: 'équipes',
+      team: 'ÉQUIPE', played: 'MJ', win: 'V', draw: 'N', loss: 'D', gf: 'BP', ga: 'BC', gd: 'DIFF', pts: 'PTS',
+      loading: 'Chargement des classements…', error: 'Classements indisponibles pour le moment. Réessayez dans quelques minutes.',
+      empty: 'Aucun match à afficher.', updated: 'Mis à jour à', locale: 'fr-FR',
+      botolaNote: 'Résultats Botola : scores de la saison en cours via Wikipédia (sans horaires).'
+    },
+    en: {
+      kicker: 'SPORTS', title: 'FOOTBALL', subtitle: 'Football standings and scores — updated automatically.',
+      standings: 'STANDINGS', scores: 'RESULTS & SCORES', results: 'RESULTS', upcoming: 'UPCOMING MATCHES',
+      live: 'LIVE', ft: 'FT', upcomingBadge: 'UPCOMING', teams: 'teams',
+      team: 'TEAM', played: 'P', win: 'W', draw: 'D', loss: 'L', gf: 'GF', ga: 'GA', gd: 'GD', pts: 'PTS',
+      loading: 'Loading standings…', error: 'Standings unavailable right now. Try again in a few minutes.',
+      empty: 'No matches to show.', updated: 'Updated at', locale: 'en-GB',
+      botolaNote: 'Botola results: current-season scores via Wikipedia (no kick-off times).'
+    },
+    ar: {
+      kicker: 'رياضة', title: 'كرة القدم', subtitle: 'ترتيب ونتائج كرة القدم — يتم التحديث تلقائياً.',
+      standings: 'الترتيب', scores: 'النتائج والمباريات', results: 'النتائج', upcoming: 'المباريات القادمة',
+      live: 'مباشر', ft: 'انتهت', upcomingBadge: 'قادمة', teams: 'فريق',
+      team: 'الفريق', played: 'لعب', win: 'ف', draw: 'ت', loss: 'خ', gf: 'له', ga: 'عليه', gd: 'الفارق', pts: 'نقاط',
+      loading: 'جارٍ تحميل الترتيب…', error: 'الترتيب غير متاح حالياً. أعد المحاولة بعد بضع دقائق.',
+      empty: 'لا توجد مباريات لعرضها.', updated: 'آخر تحديث', locale: 'ar-MA',
+      botolaNote: 'نتائج البطولة: نتائج الموسم الحالي عبر ويكيبيديا (بدون توقيت).'
+    }
+  };
+
+  function monogram(name) {
+    var words = String(name || '').replace(/[^A-Za-zÀ-ÿ0-9\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return '?';
+    if (words.length === 1) return words[0].slice(0, 3).toUpperCase();
+    return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
+  }
+
+  function formatMatchDate(iso, locale) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    try {
+      return new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+    } catch (e) {
+      return d.toLocaleString();
+    }
+  }
+
+  function formatClock(iso, locale) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    try {
+      return new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+    } catch (e) { return ''; }
+  }
+
+  function standingsHTML(data, L) {
+    var rows = data.standings || [];
+    if (!rows.length) return '<div class="fb-loading">' + esc(L.empty) + '</div>';
+    var html = '<div class="table-scroll"><table class="standings-table"><thead><tr>' +
+      '<th class="col-pos">#</th><th class="col-team">' + esc(L.team) + '</th>' +
+      '<th class="col-center">' + esc(L.played) + '</th>' +
+      '<th class="col-center col-opt col-w">' + esc(L.win) + '</th>' +
+      '<th class="col-center col-opt col-d">' + esc(L.draw) + '</th>' +
+      '<th class="col-center col-opt col-l">' + esc(L.loss) + '</th>' +
+      '<th class="col-center col-opt col-gf">' + esc(L.gf) + '</th>' +
+      '<th class="col-center col-opt col-ga">' + esc(L.ga) + '</th>' +
+      '<th class="col-center">' + esc(L.gd) + '</th>' +
+      '<th class="col-center col-pts">' + esc(L.pts) + '</th></tr></thead><tbody>';
+    rows.forEach(function (r, i) {
+      var badge = r.logo
+        ? '<img class="team-logo" src="' + esc(r.logo) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
+        : '<span class="team-badge" aria-hidden="true">' + esc(monogram(r.team)) + '</span>';
+      var gd = r.gd > 0 ? '+' + r.gd : String(r.gd == null ? '' : r.gd);
+      html += '<tr' + (i < 4 ? ' class="qual"' : '') + '>' +
+        '<td class="col-pos">' + esc(r.rank) + '</td>' +
+        '<td class="col-team"><div class="team-cell">' + badge + '<span class="team-name" dir="auto">' + esc(r.team) + '</span></div></td>' +
+        '<td class="col-center">' + esc(r.played) + '</td>' +
+        '<td class="col-center col-opt col-w">' + esc(r.win) + '</td>' +
+        '<td class="col-center col-opt col-d">' + esc(r.draw) + '</td>' +
+        '<td class="col-center col-opt col-l">' + esc(r.loss) + '</td>' +
+        '<td class="col-center col-opt col-gf">' + esc(r.gf) + '</td>' +
+        '<td class="col-center col-opt col-ga">' + esc(r.ga) + '</td>' +
+        '<td class="col-center">' + esc(gd) + '</td>' +
+        '<td class="col-center col-pts">' + esc(r.points) + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+    return html;
+  }
+
+  function matchCardHTML(m, L) {
+    var state = m.state || 'pre';
+    var showScore = state === 'post' || state === 'in';
+    var h = m.home || {};
+    var a = m.away || {};
+    var hs = Number(h.score);
+    var as = Number(a.score);
+    function row(t, win) {
+      var logo = t.logo
+        ? '<img class="match-logo" src="' + esc(t.logo) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
+        : '<span class="match-logo placeholder" aria-hidden="true">' + esc(monogram(t.name)) + '</span>';
+      return '<div class="match-row' + (win ? ' win' : '') + '">' + logo +
+        '<span class="match-team" dir="auto">' + esc(t.name || '') + '</span>' +
+        (showScore ? '<span class="match-score">' + esc(t.score == null || t.score === '' ? '0' : t.score) + '</span>' : '') + '</div>';
+    }
+    var dateTxt = m.date ? formatMatchDate(m.date, L.locale) : '';
+    var badge = state === 'in' ? L.live : state === 'post' ? L.ft : L.upcomingBadge;
+    return '<article class="match-card' + (state === 'in' ? ' live' : '') + '">' +
+      '<div class="match-meta"><span class="match-badge state-' + esc(state) + '">' + esc(badge) + '</span>' +
+      (dateTxt ? '<span class="match-date">' + esc(dateTxt) + '</span>' : '') + '</div>' +
+      row(h, showScore && hs > as) + row(a, showScore && as > hs) +
+      '</article>';
+  }
+
+  function scoresHTML(matches, L) {
+    if (!matches || !matches.length) return '<div class="fb-loading">' + esc(L.empty) + '</div>';
+    var groups = [
+      { state: 'in', title: L.live },
+      { state: 'post', title: L.results },
+      { state: 'pre', title: L.upcoming }
+    ];
+    var html = '<div class="match-grid">';
+    groups.forEach(function (g) {
+      var list = matches.filter(function (m) { return (m.state || 'pre') === g.state; });
+      if (!list.length) return;
+      html += '<h3 class="scores-group-title">' + esc(g.title) + ' <span>' + list.length + '</span></h3>';
+      html += list.map(function (m) { return matchCardHTML(m, L); }).join('');
+    });
+    html += '</div>';
+    return html;
+  }
+
+  function initFootball(posts) {
+    var lang = (qs('lang') || 'fr').toLowerCase();
+    if (!LANG_LABEL[lang]) lang = 'fr';
+    applyLangAttrs(lang);
+    markActiveLang(lang);
+    initMenu(lang, 'football');
+    var langPosts = posts.filter(function (p) { return (p.lang || 'fr').toLowerCase() === lang; });
+    renderTicker(langPosts.length ? langPosts : posts);
+
+    var L = FOOTBALL_LABELS[lang] || FOOTBALL_LABELS.fr;
+    var leagueNames = LEAGUE_LABELS[lang] || LEAGUE_LABELS.fr;
+    var league = (qs('league') || 'botola').toLowerCase();
+    if (FOOTBALL_LEAGUES.indexOf(league) === -1) league = 'botola';
+
+    function setText(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; }
+    setText('fbKicker', L.kicker);
+    setText('fbTitle', L.title);
+    setText('fbSub', L.subtitle);
+    setText('fbStandingsTitle', L.standings);
+    setText('fbScoresTitle', L.scores);
+    document.title = L.title + ' — LE FIL';
+
+    var tabs = document.getElementById('leagueTabs');
+    if (tabs) {
+      tabs.innerHTML = FOOTBALL_LEAGUES.map(function (k) {
+        return '<button class="league-tab' + (k === league ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (k === league ? 'true' : 'false') + '" data-league="' + esc(k) + '">' + esc(leagueNames[k] || k) + '</button>';
+      }).join('');
+    }
+
+    function syncUrl() {
+      try {
+        var u = 'football.html?lang=' + encodeURIComponent(lang) + '&league=' + encodeURIComponent(league);
+        history.replaceState(null, '', u);
+      } catch (e) {}
+      document.querySelectorAll('.lang-switch a').forEach(function (a) {
+        var l = a.getAttribute('data-lang') || 'fr';
+        a.setAttribute('href', 'football.html?lang=' + encodeURIComponent(l) + '&league=' + encodeURIComponent(league));
+      });
+    }
+
+    var reqSeq = 0;
+    function load() {
+      var seq = ++reqSeq;
+      syncUrl();
+      if (tabs) {
+        tabs.querySelectorAll('.league-tab').forEach(function (b) {
+          var on = b.getAttribute('data-league') === league;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+      }
+      var wrapS = document.getElementById('standingsWrap');
+      var wrapM = document.getElementById('scoresWrap');
+      var metaS = document.getElementById('fbStandingsMeta');
+      var upd = document.getElementById('fbUpdated');
+      var note = document.getElementById('fbNote');
+      if (metaS) metaS.textContent = '';
+      if (upd) upd.textContent = '';
+      if (note) note.hidden = true;
+      if (wrapS) wrapS.innerHTML = '<div class="fb-loading">' + esc(L.loading) + '</div>';
+      if (wrapM) wrapM.innerHTML = '<div class="fb-loading">' + esc(L.loading) + '</div>';
+
+      fetch('/api/football?league=' + encodeURIComponent(league))
+        .then(function (r) {
+          return r.json().then(function (j) { return { ok: r.ok, j: j }; });
+        })
+        .then(function (res) {
+          if (seq !== reqSeq) return;
+          if (!res.ok || !res.j || res.j.error) throw new Error(res.j && res.j.error ? res.j.error : 'HTTP');
+          var data = res.j;
+          if (wrapS) wrapS.innerHTML = standingsHTML(data, L);
+          if (wrapM) wrapM.innerHTML = scoresHTML(data.matches, L);
+          if (metaS) metaS.textContent = (data.standings || []).length + ' ' + L.teams + (data.source ? ' · ' + data.source : '');
+          if (upd && data.updatedAt) upd.textContent = L.updated + ' ' + formatClock(data.updatedAt, L.locale);
+          if (note && league === 'botola') { note.hidden = false; note.textContent = L.botolaNote; }
+        })
+        .catch(function (err) {
+          if (seq !== reqSeq) return;
+          console.error('LE FIL football:', err);
+          if (wrapS) wrapS.innerHTML = '<div class="fb-loading">' + esc(L.error) + '</div>';
+          if (wrapM) wrapM.innerHTML = '<div class="fb-loading">' + esc(L.error) + '</div>';
+        });
+    }
+
+    if (tabs) {
+      tabs.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('.league-tab') : null;
+        if (!btn) return;
+        var next = btn.getAttribute('data-league');
+        if (!next || next === league) return;
+        league = next;
+        load();
+      });
+    }
+    load();
+  }
+
   /* ---------- boot ---------- */
   function boot() {
     var page = document.body.getAttribute('data-page');
@@ -501,6 +747,7 @@
       .then(function (posts) {
         if (page === 'index') initIndex(posts);
         else if (page === 'article') initArticle(posts);
+        else if (page === 'football') initFootball(posts);
         else renderTicker(posts);
       })
       .catch(function (err) {

@@ -922,6 +922,228 @@ async function reportFailure(env, label, e) {
   }
 }
 
+/* ================= FOOTBALL (classements + scores) ================= */
+const FOOTBALL_LEAGUES = {
+  botola: { type: 'wiki', page: '2026–27 Botola Pro' },
+  ligue1: { type: 'espn', slug: 'fra.1' },
+  premier: { type: 'espn', slug: 'eng.1' },
+  laliga: { type: 'espn', slug: 'esp.1' },
+  seriea: { type: 'espn', slug: 'ita.1' },
+  ucl: { type: 'espn', slug: 'uefa.champions' }
+};
+const FOOTBALL_TTL = 5 * 60 * 1000;
+const footballCache = new Map();
+
+function numOrZero(v) {
+  const n = Number(v);
+  return isFinite(n) ? n : 0;
+}
+
+async function fetchFootballJson(url, headers) {
+  const r = await fetch(url, {
+    headers: Object.assign({ 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', 'Accept': 'application/json' }, headers || {})
+  });
+  if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url.slice(0, 80));
+  const t = await r.text();
+  return JSON.parse(t);
+}
+
+function cellText(html) {
+  return decodeEntities(String(html || '')
+    .replace(/<sup[\s\S]*?<\/sup>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' '))
+    .replace(/&minus;/gi, '−')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function parseWikiTables(html) {
+  const tables = [...String(html || '').matchAll(/<table[\s\S]*?<\/table>/gi)].map(m => m[0]);
+  let standings = null;
+  let grid = null;
+  for (const t of tables) {
+    const firstRow = (t.split(/<tr[^>]*>/i)[1] || '');
+    const headText = cellText(firstRow);
+    if (!standings && /\bPos\b/i.test(headText) && /\bPld\b/i.test(headText) && /\bPts\b/i.test(headText)) standings = t;
+    if (!grid && /Home\s*\\\s*Away/i.test(headText)) grid = t;
+  }
+  const rows = [];
+  if (standings) {
+    for (const row of standings.split(/<tr[^>]*>/i).slice(1)) {
+      const cells = [...row.matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/gi)].map(m => m[1]);
+      if (cells.length < 10) continue;
+      const pos = parseInt(cellText(cells[0]), 10);
+      if (!isFinite(pos)) continue;
+      const team = cellText(cells[1]);
+      if (!team) continue;
+      const vals = cells.slice(2, 10).map(c => parseInt(cellText(c).replace(/[−–]/g, '-').replace(/^\+/, ''), 10));
+      if (vals.slice(0, 8).some(v => !isFinite(v))) continue;
+      rows.push({
+        rank: pos,
+        team,
+        short: '',
+        logo: '',
+        played: vals[0],
+        win: vals[1],
+        draw: vals[2],
+        loss: vals[3],
+        gf: vals[4],
+        ga: vals[5],
+        gd: vals[6],
+        points: vals[7],
+        note: cells[10] ? cellText(cells[10]) : ''
+      });
+    }
+  }
+  const matches = [];
+  if (grid) {
+    const gridRows = grid.split(/<tr[^>]*>/i).slice(1);
+    const headCells = gridRows[0] ? [...gridRows[0].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/gi)].map(m => m[1]) : [];
+    const awayNames = headCells.slice(1).map(c => {
+      const title = (c.match(/title="([^"]+)"/i) || [])[1];
+      return (title || cellText(c)).replace(/\s*\([^)]*\)\s*$/, '').replace(/_/g, ' ').trim();
+    });
+    for (let r = 1; r < gridRows.length; r++) {
+      const cells = [...gridRows[r].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/gi)].map(m => m[1]);
+      if (cells.length < 2) continue;
+      const home = cellText(cells[0]);
+      for (let c = 1; c < cells.length && c <= awayNames.length; c++) {
+        const m = cellText(cells[c]).match(/(\d+)\s*[–\-−]\s*(\d+)/);
+        if (!m) continue;
+        const away = awayNames[c - 1];
+        if (!home || !away) continue;
+        matches.push({
+          id: 'wiki-' + r + '-' + c,
+          date: null,
+          state: 'post',
+          status: 'FT',
+          home: { name: home, short: '', logo: '', score: m[1] },
+          away: { name: away, short: '', logo: '', score: m[2] }
+        });
+      }
+    }
+  }
+  return { standings: rows, matches };
+}
+
+async function getWikiBotola(league) {
+  const cfg = FOOTBALL_LEAGUES[league];
+  const url = 'https://en.wikipedia.org/w/api.php?action=parse&page=' + encodeURIComponent(cfg.page) + '&prop=text&format=json&formatversion=2&redirects=1';
+  const j = await fetchFootballJson(url, { 'User-Agent': 'LeFilBot/1.0 (https://lefil-site.aimanelahroussi.workers.dev)' });
+  const html = j && j.parse && j.parse.text;
+  if (!html) throw new Error('Wikipédia: page introuvable');
+  const parsed = parseWikiTables(html);
+  if (!parsed.standings.length) throw new Error('Wikipédia: classement introuvable');
+  return {
+    league,
+    source: 'Wikipédia',
+    updatedAt: new Date().toISOString(),
+    standings: parsed.standings,
+    matches: parsed.matches.slice(0, 120)
+  };
+}
+
+function normEspnEvent(ev) {
+  const comp = (ev.competitions && ev.competitions[0]) || {};
+  const st = (comp.status && comp.status.type) || (ev.status && ev.status.type) || {};
+  const competitors = comp.competitors || [];
+  const pick = side => competitors.find(c => c.homeAway === side) || {};
+  function team(c) {
+    const t = c.team || {};
+    const logos = t.logos || [];
+    return {
+      name: t.displayName || t.name || t.shortDisplayName || '',
+      short: t.abbreviation || '',
+      logo: t.logo || (logos[0] && logos[0].href) || '',
+      score: c.score != null ? String(c.score) : ''
+    };
+  }
+  return {
+    id: String(ev.id || ''),
+    date: ev.date || null,
+    state: st.state || 'pre',
+    status: st.detail || st.shortDetail || st.description || '',
+    home: team(pick('home')),
+    away: team(pick('away'))
+  };
+}
+
+function parseEspnStandings(j) {
+  const entries = [];
+  for (const g of ((j && j.children) || [])) {
+    const st = (g.standings && g.standings.entries) || [];
+    for (const e of st) entries.push(e);
+  }
+  return entries.map(e => {
+    const stats = {};
+    for (const s of (e.stats || [])) stats[s.name] = s.value;
+    const t = e.team || {};
+    const logos = t.logos || [];
+    return {
+      rank: numOrZero(stats.rank),
+      team: t.displayName || t.name || '',
+      short: t.abbreviation || '',
+      logo: t.logo || (logos[0] && logos[0].href) || '',
+      played: numOrZero(stats.gamesPlayed),
+      win: numOrZero(stats.wins),
+      draw: numOrZero(stats.ties),
+      loss: numOrZero(stats.losses),
+      gf: numOrZero(stats.pointsFor),
+      ga: numOrZero(stats.pointsAgainst),
+      gd: numOrZero(stats.pointDifferential),
+      points: numOrZero(stats.points),
+      note: e.note && e.note.description ? e.note.description : ''
+    };
+  }).filter(r => r.team).sort((a, b) => a.rank - b.rank);
+}
+
+function ymdUtc(d) {
+  return d.toISOString().slice(0, 10).replace(/-/g, '');
+}
+
+async function getEspnFootball(league) {
+  const slug = FOOTBALL_LEAGUES[league].slug;
+  const base = 'https://site.api.espn.com/apis/site/v2/sports/soccer/' + slug + '/scoreboard';
+  const standUrl = 'https://site.web.api.espn.com/apis/v2/sports/soccer/' + slug + '/standings';
+  const now = new Date();
+  const sbUrls = [base];
+  for (let i = 4; i >= 0; i--) sbUrls.push(base + '?dates=' + ymdUtc(new Date(now.getTime() - i * 86400000)));
+  const [standJ, ...sbs] = await Promise.all([
+    fetchFootballJson(standUrl),
+    ...sbUrls.map(u => fetchFootballJson(u).catch(() => null))
+  ]);
+  const standings = parseEspnStandings(standJ);
+  if (!standings.length) throw new Error('ESPN: classement introuvable');
+  const seen = new Map();
+  for (const sb of sbs) {
+    for (const ev of ((sb && sb.events) || [])) {
+      if (!ev || !ev.id || seen.has(String(ev.id))) continue;
+      const m = normEspnEvent(ev);
+      if (m.home.name && m.away.name) seen.set(String(ev.id), m);
+    }
+  }
+  const all = [...seen.values()].sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
+  const live = all.filter(m => m.state === 'in');
+  const results = all.filter(m => m.state === 'post').slice(-8).reverse();
+  const upcoming = all.filter(m => m.state === 'pre').slice(0, 8);
+  return {
+    league,
+    source: 'ESPN',
+    updatedAt: new Date().toISOString(),
+    standings,
+    matches: [...live, ...results, ...upcoming]
+  };
+}
+
+async function getFootball(league) {
+  const hit = footballCache.get(league);
+  if (hit && Date.now() - hit.at < FOOTBALL_TTL) return hit.data;
+  const data = FOOTBALL_LEAGUES[league].type === 'wiki' ? await getWikiBotola(league) : await getEspnFootball(league);
+  footballCache.set(league, { at: Date.now(), data });
+  return data;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -939,6 +1161,22 @@ export default {
       return new Response(JSON.stringify(info, null, 2), {
         headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
       });
+    }
+    if (url.pathname === '/api/football') {
+      const league = String(url.searchParams.get('league') || 'botola').toLowerCase();
+      if (!FOOTBALL_LEAGUES[league]) {
+        return new Response(JSON.stringify({ error: 'Ligue inconnue' }), { status: 400, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+      }
+      try {
+        const data = await getFootball(league);
+        return new Response(JSON.stringify(data), {
+          headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=120' }
+        });
+      } catch (e) {
+        return new Response(JSON.stringify({ error: String(e && e.message ? e.message : e) }), {
+          status: 502, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
+        });
+      }
     }
     if (url.pathname === '/__cron') {
       if (!env || !env.CRON_KEY) {
@@ -974,4 +1212,4 @@ export default {
 };
 
 /* exports pour tests locaux */
-export { parseRssItems, parseRssItem, parseStories, cleanStory, classifyCategory, classifySection, sanitizeHtml, slugify, decodeEntities, stripHtml, wordCount, buildPost, extractPageImage, extractArticleText, bingNewsCandidates, wikipediaImage, downloadImage, resolveImageUrl, decodeBingLink };
+export { parseRssItems, parseRssItem, parseStories, cleanStory, classifyCategory, classifySection, sanitizeHtml, slugify, decodeEntities, stripHtml, wordCount, buildPost, extractPageImage, extractArticleText, bingNewsCandidates, wikipediaImage, downloadImage, resolveImageUrl, decodeBingLink, parseWikiTables, parseEspnStandings, normEspnEvent, getFootball };

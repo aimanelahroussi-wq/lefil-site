@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FOOTBALL — LE FIL</title>
+  <meta name="description" content="LE FIL — classements et scores de football : Botola Pro, Ligue 1, Premier League, Liga, Serie A, Ligue des champions.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;800;900&family=Space+Mono:wght@400;700&family=Tajawal:wght@400;700&family=Noto+Sans+Arabic:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/pandai-junior-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/screen.css">
+  <script>try{var t=localStorage.getItem('lefil-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+<body data-page="football">
+
+  <div class="urgent-band" role="region" aria-label="Bande d'actualités">
+    <div class="urgent-ticker"><span class="urgent-track" id="tickerTrack">Chargement…</span></div>
+  </div>
+
+  <div class="panel-overlay" id="panelOverlay" aria-hidden="true"></div>
+  <aside class="side-panel" id="sidePanel" aria-hidden="true" aria-label="Menu">
+    <div class="side-panel-head">
+      <span class="side-panel-title" data-menu-label="title">RUBRIQUES</span>
+      <button class="side-panel-close" id="panelClose" type="button" aria-label="Fermer le menu">&times;</button>
+    </div>
+    <nav class="side-nav">
+      <a href="index.html?lang=fr" class="side-link" data-section="" data-menu-label="latest">À LA UNE</a>
+      <a href="index.html?lang=fr&amp;section=maroc" class="side-link" data-section="maroc" data-menu-label="maroc">MAROC</a>
+      <a href="index.html?lang=fr&amp;section=international" class="side-link" data-section="international" data-menu-label="international">INTERNATIONAL</a>
+      <a href="index.html?lang=fr&amp;section=sport" class="side-link" data-section="sport" data-menu-label="sport">SPORT</a>
+      <a href="football.html?lang=fr" class="side-link" data-section="football" data-menu-label="football">FOOTBALL</a>
+      <a href="index.html?lang=fr&amp;section=culture" class="side-link" data-section="culture" data-menu-label="culture">CULTURE</a>
+    </nav>
+    <div class="side-panel-foot">LE FIL — BRUT</div>
+  </aside>
+
+  <header>
+    <div class="container">
+      <div class="header-inner">
+        <div class="header-left">
+          <button class="menu-btn" id="menuBtn" type="button" aria-label="Ouvrir le menu" aria-controls="sidePanel" aria-expanded="false">
+            <span></span><span></span><span></span>
+          </button>
+          <a href="index.html" class="logo" aria-label="Le Fil">
+            <svg class="logo-icon" width="34" height="34" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect x="5" y="4" width="22" height="24" rx="2" stroke="currentColor" stroke-width="2.5"/>
+              <path d="M5 8H2v16a3 3 0 0 0 3 3h20a2 2 0 0 0 2-2V4" stroke="currentColor" stroke-width="2.5"/>
+              <rect x="11" y="9" width="11" height="2.5" fill="currentColor"/>
+              <rect x="11" y="14" width="5" height="1.5" fill="currentColor"/>
+              <rect x="11" y="17.5" width="5" height="1.5" fill="currentColor"/>
+              <rect x="11" y="21" width="5" height="1.5" fill="currentColor"/>
+              <rect x="18" y="14" width="5" height="6" fill="currentColor"/>
+            </svg>
+            LE FIL
+          </a>
+        </div>
+        <nav class="nav">
+          <div class="lang-switch">
+            <a href="?lang=fr" data-lang="fr">FR</a>
+            <a href="?lang=en" data-lang="en">EN</a>
+            <a href="?lang=ar" data-lang="ar">AR</a>
+          </div>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Changer de thème">LIGHT</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="container football-page">
+    <div class="football-head">
+      <span class="section-kicker" id="fbKicker">SPORT</span>
+      <div class="section-head-row">
+        <h1 class="section-heading" id="fbTitle">FOOTBALL</h1>
+        <div class="section-head-meta">
+          <span class="section-count" id="fbUpdated"></span>
+        </div>
+      </div>
+      <p class="football-sub" id="fbSub">Classements et scores de football — mis à jour automatiquement.</p>
+    </div>
+
+    <div class="league-tabs" id="leagueTabs" role="tablist" aria-label="Compétitions"></div>
+
+    <section class="fb-panel" aria-labelledby="fbStandingsTitle">
+      <div class="fb-panel-head">
+        <h2 id="fbStandingsTitle">CLASSEMENT</h2>
+        <span class="fb-meta" id="fbStandingsMeta"></span>
+      </div>
+      <div id="standingsWrap"><div class="fb-loading">Chargement des classements…</div></div>
+    </section>
+
+    <section class="fb-panel" aria-labelledby="fbScoresTitle">
+      <div class="fb-panel-head">
+        <h2 id="fbScoresTitle">RÉSULTATS &amp; SCORES</h2>
+      </div>
+      <div class="fb-note" id="fbNote" hidden></div>
+      <div id="scoresWrap"><div class="fb-loading">Chargement des scores…</div></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div>LE FIL — BRUT</div>
+        <div>
+          <a href="#">CONTACT</a>
+          <a href="#">PUBLICITÉ</a>
+          <a href="#">MENTIONS</a>
+          <a href="admin.html">ADMIN</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/site.js"></script>
+</body>
+</html>
