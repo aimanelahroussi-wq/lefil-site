@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-24T21:55:38.916Z",
+  "at": "2026-12-24T22:00:46.002Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
   "feedsFailed": [],
@@ -8,7 +8,7 @@
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "treve-de-noel-en-ukraine-quelle-est-la-situation-sur-le-f9f1d2"
+    "maurice-utrillo-sublime-le-montmartre-enneige-au-musee-c-95783c"
   ],
   "approval": "required",
   "failed": 0,
