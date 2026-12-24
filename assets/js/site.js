@@ -4,6 +4,7 @@
 
   var DATA_URL = 'data/posts.json';
   var LANG_LABEL = { fr: 'FR', en: 'EN', ar: 'AR' };
+  var LANG_KEY = 'lefil-lang';
 
   /* ---------- helpers ---------- */
   function esc(str) {
@@ -29,8 +30,44 @@
     }
   }
 
-  function postUrl(p) {
-    return 'article.html?slug=' + encodeURIComponent(p.slug);
+  function normLang(v) {
+    v = String(v || '').toLowerCase().slice(0, 2);
+    return LANG_LABEL[v] ? v : '';
+  }
+
+  function storedLang() {
+    try { return normLang(localStorage.getItem(LANG_KEY)); } catch (e) { return ''; }
+  }
+
+  function siteLang() {
+    return normLang(qs('lang')) || storedLang() || 'fr';
+  }
+
+  function rememberLang(lang) {
+    var l = normLang(lang);
+    if (!l) return;
+    try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+  }
+
+  function storyKey(p) {
+    var m = /-([a-f0-9]{6})-(?:fr|en|ar)$/.exec(p && p.slug || '');
+    return m ? m[1] : '';
+  }
+
+  function translationOf(posts, post, lang) {
+    var key = storyKey(post);
+    if (!key) return null;
+    return posts.filter(function (p) {
+      return (p.lang || 'fr').toLowerCase() === lang && storyKey(p) === key;
+    })[0] || null;
+  }
+
+  function postUrl(pp) {
+    return 'article.html?slug=' + encodeURIComponent(pp.slug) + '&lang=' + encodeURIComponent(siteLang());
+  }
+
+  function langSwitchHref(lang, page, extra) {
+    return (page || 'index.html') + '?lang=' + encodeURIComponent(lang) + (extra || '');
   }
 
   /* ---------- sections ---------- */
@@ -320,7 +357,7 @@
       e.preventDefault();
       var slug = slide.getAttribute('data-slug');
       if (slug) {
-        location.href = 'article.html?slug=' + encodeURIComponent(slug);
+        location.href = postUrl({ slug: slug });
       }
     });
 
@@ -574,7 +611,7 @@
   function renderCards(el, posts, emptyMsg) {
     if (!el) return;
     if (!posts.length) {
-      el.innerHTML = '<div class="empty">' + (emptyMsg ? esc(emptyMsg) : 'Aucun article pour l’instant. <a href="index.html">Revenir au fil</a>') + '</div>';
+      el.innerHTML = '<div class="empty">' + (emptyMsg ? esc(emptyMsg) : 'Aucun article pour l’instant. <a href="index.html?lang=' + encodeURIComponent(siteLang()) + '">Revenir au fil</a>') + '</div>';
       return;
     }
     el.innerHTML = posts.map(cardHTML).join('');
@@ -593,14 +630,18 @@
 
   /* ---------- page: index ---------- */
   function initIndex(posts) {
-    var lang = (qs('lang') || 'fr').toLowerCase();
-    if (!LANG_LABEL[lang]) lang = 'fr';
+    var lang = siteLang();
+    rememberLang(lang);
     applyLangAttrs(lang);
     markActiveLang(lang);
     var section = (qs('section') || '').toLowerCase();
     if (section === 'international') section = 'economic';
     if (SECTIONS.indexOf(section) === -1) section = '';
     initMenu(lang, section);
+    document.querySelectorAll('.lang-switch a').forEach(function (a) {
+      var l = normLang(a.getAttribute('data-lang')) || 'fr';
+      a.setAttribute('href', langSwitchHref(l, 'index.html', section ? '&section=' + encodeURIComponent(section) : ''));
+    });
     var labels = MENU_LABELS[lang] || MENU_LABELS.fr;
 
     var langPosts = posts.filter(function (p) { return (p.lang || 'fr').toLowerCase() === lang; });
@@ -632,7 +673,7 @@
       }
     }
 
-    renderTicker(filtered.length ? filtered : (langPosts.length ? langPosts : posts));
+    renderTicker(filtered.length ? filtered : langPosts);
 
     // Carousel (home only): scored top stories from the last 24h
     if (!section) {
@@ -655,39 +696,64 @@
   function initArticle(posts) {
     var slug = qs('slug');
     var post = posts.filter(function (p) { return p.slug === slug; })[0];
-    var postLang = post ? (post.lang || 'fr').toLowerCase() : '';
-    var tickerPosts = postLang ? posts.filter(function (p) { return (p.lang || 'fr').toLowerCase() === postLang; }) : posts;
-    renderTicker(tickerPosts.length ? tickerPosts : posts);
+    var lang = siteLang();
+    rememberLang(lang);
     var root = document.getElementById('articleRoot');
     var relatedSec = document.getElementById('relatedSection');
     var relatedGrid = document.getElementById('relatedGrid');
+    var backHref = langSwitchHref(lang, 'index.html', '');
 
     if (!post) {
+      applyLangAttrs(lang);
+      markActiveLang(lang);
+      initMenu(lang, '');
       if (root) {
         root.innerHTML = '' +
-          '<a href="index.html" class="back">← RETOUR AU FIL</a>' +
+          '<a href="' + esc(backHref) + '" class="back">← RETOUR AU FIL</a>' +
           '<div class="cat-eyebrow">ERREUR 404</div>' +
           '<h1 class="article-title">Article introuvable</h1>' +
-          '<p class="article-deck">Ce lien ne correspond à aucun article. <a href="index.html">Retour au fil</a>.</p>';
+          '<p class="article-deck">Ce lien ne correspond à aucun article. <a href="' + esc(backHref) + '">Retour au fil</a>.</p>';
       }
       if (relatedSec) relatedSec.hidden = true;
-      initMenu('fr', '');
+      document.querySelectorAll('.lang-switch a').forEach(function (a) {
+        var l = normLang(a.getAttribute('data-lang')) || 'fr';
+        a.setAttribute('href', langSwitchHref(l, 'index.html', ''));
+      });
+      renderTicker(posts.filter(function (p) { return (p.lang || 'fr').toLowerCase() === lang; })[0] ? posts.filter(function (p) { return (p.lang || 'fr').toLowerCase() === lang; }) : posts);
       return;
     }
 
-    var lang = (post.lang || 'fr').toLowerCase();
-    if (!LANG_LABEL[lang]) lang = 'fr';
+    /* Follow the site language: open the translation of the same story when available */
+    if ((post.lang || 'fr').toLowerCase() !== lang) {
+      var translated = translationOf(posts, post, lang);
+      if (translated) post = translated;
+    }
+    var postLang = normLang(post.lang || 'fr') || 'fr';
+
     document.title = post.title + ' — LE FIL';
     applyLangAttrs(lang);
+    markActiveLang(lang);
     initMenu(lang, sectionOf(post));
 
-    var shareUrl = location.origin + location.pathname + '?slug=' + encodeURIComponent(post.slug);
+    document.querySelectorAll('.lang-switch a').forEach(function (a) {
+      var l = normLang(a.getAttribute('data-lang')) || 'fr';
+      var target = translationOf(posts, post, l) || (postLang === l ? post : null);
+      a.setAttribute('href', target
+        ? 'article.html?slug=' + encodeURIComponent(target.slug) + '&lang=' + encodeURIComponent(l)
+        : 'article.html?slug=' + encodeURIComponent(post.slug) + '&lang=' + encodeURIComponent(l));
+    });
+
+    var langPosts = posts.filter(function (p) { return (p.lang || 'fr').toLowerCase() === lang; });
+    var tickerPosts = langPosts.length ? langPosts : posts;
+    renderTicker(tickerPosts);
+
+    var shareUrl = location.origin + location.pathname + '?slug=' + encodeURIComponent(post.slug) + '&lang=' + encodeURIComponent(lang);
     var shareTitle = encodeURIComponent(post.title);
 
     var html = '' +
-      '<a href="index.html" class="back">← RETOUR AU FIL</a>' +
+      '<a href="' + esc(backHref) + '" class="back">← RETOUR AU FIL</a>' +
       '<div class="article-tags-row">' +
-        '<span class="tag">' + esc(LANG_LABEL[lang] || lang.toUpperCase()) + '</span>' +
+        '<span class="tag">' + esc(LANG_LABEL[postLang] || postLang.toUpperCase()) + '</span>' +
       '</div>' +
       '<h1 class="article-title" dir="auto">' + esc(post.title) + '</h1>' +
       (post.excerpt ? '<p class="article-deck" dir="auto">' + esc(post.excerpt) + '</p>' : '') +
@@ -726,10 +792,20 @@
       });
     }
 
-    /* related */
+    /* related — same site language only */
     var related = posts.filter(function (p) {
-      return p.slug !== post.slug && (p.category || '').toUpperCase() === (post.category || '').toUpperCase();
+      return p.slug !== post.slug &&
+        (p.lang || 'fr').toLowerCase() === lang &&
+        (p.category || '').toUpperCase() === (post.category || '').toUpperCase();
     }).slice(0, 3);
+    if (related.length < 3) {
+      posts.forEach(function (p) {
+        if (related.length >= 3) return;
+        if (p.slug === post.slug || (p.lang || 'fr').toLowerCase() !== lang) return;
+        if (related.some(function (r) { return r.slug === p.slug; })) return;
+        related.push(p);
+      });
+    }
 
     if (related.length) {
       relatedSec.hidden = false;
@@ -990,8 +1066,8 @@
   }
 
   function initSport(posts) {
-    var lang = (qs('lang') || 'fr').toLowerCase();
-    if (!LANG_LABEL[lang]) lang = 'fr';
+    var lang = siteLang();
+    rememberLang(lang);
     applyLangAttrs(lang);
     markActiveLang(lang);
     var page = document.body.getAttribute('data-page');
@@ -1001,7 +1077,7 @@
     var cfg = SPORT_CONFIG[sport];
     initMenu(lang, sport);
     var langPosts = posts.filter(function (p) { return (p.lang || 'fr').toLowerCase() === lang; });
-    renderTicker(langPosts.length ? langPosts : posts);
+    renderTicker(langPosts);
 
     var baseL = FOOTBALL_LABELS[lang] || FOOTBALL_LABELS.fr;
     var L = Object.assign({}, baseL, {
