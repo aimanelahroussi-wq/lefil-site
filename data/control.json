@@ -2,6 +2,6 @@
   "paused": false,
   "pausedAt": "",
   "runRequest": "",
-  "requireApproval": false,
-  "updatedAt": "2026-12-24T18:03:24.756Z"
+  "requireApproval": true,
+  "updatedAt": "2026-12-24T18:04:00.179Z"
 }
