@@ -67,11 +67,23 @@
     { "name": "Zagora Press", "url": "https://zagorapress.com/feed", "lang": "fr" },
     { "name": "Tanja News", "url": "https://tanjanews.com/feed", "lang": "fr" },
 
+    { "name": "Le Matin", "url": "https://www.lematin.ma/rss", "lang": "fr" },
+    { "name": "SNRT News", "url": "https://www.snrtnews.com/feed", "lang": "fr" },
+    { "name": "Medias24", "url": "https://medias24.com/feed", "lang": "fr" },
+    { "name": "Telquel", "url": "https://www.telquel.ma/rss", "lang": "fr" },
+    { "name": "Assabah", "url": "https://www.assabah.ma/rss", "lang": "ar" },
+    { "name": "Al Massae", "url": "https://www.almassae.ae/rss", "lang": "ar" },
+    { "name": "Mapnews", "url": "https://www.mapnews.ma/rss", "lang": "fr" },
+    { "name": "Le Desk", "url": "https://www.ledesk.ma/feed", "lang": "fr" },
+
     { "name": "Elbotola AR", "url": "https://www.elbotola.com/news", "lang": "ar", "category": "SPORT", "type": "elbotola" },
     { "name": "Elbotola FR", "url": "https://www.elbotola.com/fr/news", "lang": "fr", "category": "SPORT", "type": "elbotola" },
+    { "name": "Elbotola Botola", "url": "https://www.elbotola.com/analytics/competitions", "lang": "ar", "category": "SPORT", "type": "elbotola" },
 
     { "name": "Le360", "url": "https://www.le360.ma/rss", "lang": "fr" },
+    { "name": "Le360 Sport", "url": "https://www.le360.ma/sport/rss", "lang": "fr", "category": "SPORT" },
     { "name": "Yabiladi FR", "url": "http://fr.yabiladi.com/rss/", "lang": "fr" },
+    { "name": "Hespress Sport", "url": "https://hespress.com/sport/feed", "lang": "fr", "category": "SPORT" },
     { "name": "Sky News Arabia", "url": "https://www.skynewsarabia.com/rss", "lang": "ar" },
     { "name": "Al Arabiya", "url": "https://www.alarabiya.net/.rss", "lang": "ar" }
   ]

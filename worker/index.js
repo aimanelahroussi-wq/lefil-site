@@ -1542,11 +1542,31 @@ async function runAutomation(env, opts = {}) {
 
   const paths = await getTreePaths(env);
   const selected = [];
-  for (const it of fresh) {
-    const hash = (await sha1Hex(it.link || it.title)).slice(0, 6);
+  const scored = fresh.map((it) => {
+    let score = 0;
+    const feedName = String((it.feed && it.feed.name) || '').toLowerCase();
+    const title = String(it.title || '');
+    const text = [title, it.bodyText || ''].join(' ').toLowerCase();
+    const norm = text.normalize ? text.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : text;
+    // Boost Maroc : source marocaine ou contenu maroc
+    const marocFeed = /elbotola|hespress|le360|yabiladi|aujourd. hui le maroc|morocco times|oujdacity|lnt\.ma|akhbarona|lavieeco|agadir24|al maghrib|marrakech 7|zagora|tanja news|le matin|snrt|medias24|telquel|assabah|almassae|mapnews|ledesk/.test(feedName);
+    const marocContent = /\b(maroc|morocco|rabat|casablanca|marrakech|agadir|tanger|tetouan|fes|meknes|oujda|kenitra|laayoune|dakhla|sahara|hespress|aujourdhui|lavieeco|oujdacity|agadir24|marrakech7|tanjanews|zagorapress|medias24|telquel|yabiladi|bladi|h24info|le360|mapexpress|barlamane|botola|atlas lions|lions de l.atlas|equipe nationale|selection nationale)\b/.test(norm) ||
+      /(المغرب|الرباط|الدار البيضاء|مراكش|أكادير|طنجة|فاس|وجدة|تطوان|القنيطرة|العيون|الداخلة|الصحراء|البطولة|المنتخب الوطني|أسود الأطلس)/.test(text);
+    if (marocFeed) score += 40;
+    if (marocContent) score += 30;
+    // Boost sport (El Botola focus)
+    if ((it.feed && it.feed.category) === 'SPORT') score += 20;
+    // Boost recency (newer = higher)
+    const ageH = (now.getTime() - it.date.getTime()) / 36e5;
+    score += Math.max(0, 24 - ageH); // max +24 for very recent
+    return { it, score };
+  });
+  scored.sort((a, b) => b.score - a.score || new Date(b.it.date).getTime() - new Date(a.it.date).getTime());
+  for (const s of scored) {
+    const hash = (await sha1Hex(s.it.link || s.it.title)).slice(0, 6);
     if ([...paths].some((p) => p.indexOf('-' + hash + '-') !== -1)) continue;
-    it.hash = hash;
-    selected.push(it);
+    s.it.hash = hash;
+    selected.push(s.it);
     if (selected.length >= MAX_POSTS_PER_RUN) break;
   }
   if (!selected.length) return done('aucun nouvel article à publier (tous déjà publiés)');
