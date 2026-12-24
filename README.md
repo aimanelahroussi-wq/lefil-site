@@ -11,7 +11,7 @@ Site statique (HTML + CSS + JS) hébergé sur Cloudflare Workers. Un cron Worker
 - **Site** : HTML + CSS + JS statique, sans build
 - **Hébergement + automatisation** : Cloudflare Worker `lefil-site` (assets statiques + cron `* * * * *` + routes `/api/football`, `/api/sport`, `/sitemap.xml`, `/robots.txt`)
 - **IA** : Google Gemini uniquement (`gemini-3.5-flash-lite` par défaut ; liste des modèles disponibles interrogée dynamiquement pour éviter les 404 de modèles retirés, puis jusqu’à 4 modèles essayés en cas de quota/panne).
-- **Sources** : `feeds.json` (62 flux RSS/Atom FR / EN / AR)
+- **Sources** : `feeds.json` (62 flux RSS/Atom FR / EN / AR). Chaque entrée supporte `priority` (défaut 5, plus haut = sélectionné plus souvent) et `enabled` (false pour désactiver sans supprimer). Sources marocaines prioritaires (priorité 8-10 : Hespress, El Botola, Le Matin, SNRT, Medias24, etc.).
 - **Stockage** : GitHub (`aimanelahroussi-wq/lefil-site`, branche `main`) — pas de base de données
 
 ## Structure

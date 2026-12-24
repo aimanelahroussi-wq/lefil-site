@@ -1342,11 +1342,18 @@ async function handleTelegramUpdate(env, update) {
     await answer('Non autorisé');
     return new Response('forbidden', { status: 403 });
   }
-  const m = /^(ap|rj|et|im|is|iu|cx):([a-zA-Z0-9_-]{1,40})$/.exec(data) || null;
+  const m = /^(ap|rj|et|im|is|iu|cx|pub|skip):([a-zA-Z0-9_-]{1,40})$/.exec(data) || null;
   const lm = /^el:([a-zA-Z0-9_-]{1,40}):(ar|fr|en)$/.exec(data);
   if (!m && !lm) { await answer('Action inconnue'); return new Response('bad data', { status: 400 }); }
   const action = lm ? 'el' : m[1];
   const hash = (lm ? lm[1] : m[2]).toLowerCase();
+  // --- sélection depuis la liste fraîche (pas encore dans data/pending/) ---
+  if (action === 'pub') {
+    return handleFreshlistPublish(env, chatId, hash, answer, cq);
+  }
+  if (action === 'skip') {
+    return handleFreshlistSkip(env, chatId, hash, answer, cq);
+  }
   const path = await findPendingPath(env, hash);
   if (!path) {
     await answer('Article introuvable (déjà traité ?)');
@@ -1496,6 +1503,11 @@ async function runAutomation(env, opts = {}) {
   const approvalOn = control.requireApproval && !!(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID);
   if (control.requireApproval && !approvalOn) log('Scoop212: approbation activée mais Telegram non configuré (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID manquants) → publication directe');
   log('Scoop212 cron: IA = Gemini' + (approvalOn ? ' · approbation Telegram' : ' · publication directe'));
+
+  // Toutes les 15 min : envoyer la liste des articles frais sur Telegram pour sélection manuelle
+  if (now.getUTCMinutes() % 15 === 0 && env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
+    return sendFreshArticleList(env, log);
+  }
 
   // ne garde que les flux activés, triés par priorité (plus haut = sélectionné plus souvent)
   const enabledFeeds = feeds.filter((f) => f.enabled !== false);
@@ -1689,6 +1701,194 @@ async function runAutomation(env, opts = {}) {
     await recordFailure(env, 'échec auto', new Error(errors.join(' | ')), prevLast);
   }
   return done(publishedItems + ' article(s) publié(s)');
+}
+
+/* ================= Liste fraîche envoyée sur Telegram (sélection manuelle, toutes les 15 min) ================= */
+async function sendFreshArticleList(env, log) {
+  if (!env || !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
+    if (log) log('Scoop212 freshlist: Telegram non configuré');
+    return { ok: false, skipped: 'Telegram non configuré' };
+  }
+  const now = new Date();
+  const allFeeds = await fetchFeeds(env);
+  if (!allFeeds.length) { if (log) log('Scoop212 freshlist: feeds.json illisible'); return { ok: false, skipped: 'feeds illisible' }; }
+  const enabledFeeds = allFeeds.filter((f) => f.enabled !== false);
+  enabledFeeds.sort((a, b) => (b.priority || 5) - (a.priority || 5));
+
+  // Récupère TOUS les flux (pas de batching)
+  const results = await Promise.all(enabledFeeds.map(async (feed) => {
+    try { return { feed, items: await fetchFeed(feed) }; }
+    catch (e) { return null; }
+  }));
+
+  const items = [];
+  const seenKeys = new Set();
+  for (const r of results) {
+    if (!r) continue;
+    for (const raw of r.items) {
+      const d = new Date(raw.dateRaw);
+      if (isNaN(d.getTime())) continue;
+      const title = cleanTitle(raw.title);
+      if (!title) continue;
+      const nt = normTitle(title);
+      const key = 't:' + (nt ? nt.slice(0, 90) : raw.link || title);
+      if (seenKeys.has(key)) continue;
+      seenKeys.add(key);
+      const ageH = (now.getTime() - d.getTime()) / 36e5;
+      if (ageH > MAX_AGE_HOURS || ageH < -6) continue;
+      items.push({
+        feed: r.feed, raw, title, link: raw.link || '', key, date: d,
+        fresh: true, bodyText: raw.bodyText || '', categories: raw.categories || [], image: raw.image || '',
+        priority: r.feed.priority || 5
+      });
+    }
+  }
+
+  // Score et trie par pertinence
+  const scored = items.map((it) => {
+    let score = 0;
+    const feedName = String((it.feed && it.feed.name) || '').toLowerCase();
+    const title = String(it.title || '');
+    const text = [title, it.bodyText || ''].join(' ').toLowerCase();
+    const norm = text.normalize ? text.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : text;
+    const marocFeed = /elbotola|hespress|le360|yabiladi|aujourd. hui le maroc|morocco times|oujdacity|lnt\.ma|akhbarona|lavieeco|agadir24|al maghrib|marrakech 7|zagora|tanja news|le matin|snrt|medias24|telquel|assabah|almassae|mapnews|ledesk/.test(feedName);
+    const marocContent = /\b(maroc|morocco|rabat|casablanca|marrakech|agadir|tanger|tetouan|fes|meknes|oujda|kenitra|laayoune|dakhla|sahara|hespress|aujourdhui|lavieeco|oujdacity|agadir24|marrakech7|tanjanews|zagorapress|medias24|telquel|yabiladi|bladi|h24info|le360|mapexpress|barlamane|botola|atlas lions|lions de l.atlas|equipe nationale|selection nationale)\b/.test(norm) ||
+      /(المغرب|الرباط|الدار البيضاء|مراكش|أكادير|طنجة|فاس|وجدة|تطوان|القنيطرة|العيون|الداخلة|الصحراء|البطولة|المنتخب الوطني|أسود الأطلس)/.test(text);
+    if (marocFeed) score += 40;
+    if (marocContent) score += 30;
+    if ((it.feed && it.feed.category) === 'SPORT') score += 20;
+    score += (it.priority || 5) * 3;
+    const ageH = (now.getTime() - it.date.getTime()) / 36e5;
+    score += Math.max(0, 24 - ageH);
+    return { it, score };
+  });
+  scored.sort((a, b) => b.score - a.score || new Date(b.it.date).getTime() - new Date(a.it.date).getTime());
+
+  const top = scored.slice(0, 15);
+  if (top.length === 0) {
+    if (log) log('Scoop212 freshlist: aucun article frais');
+    await tgApi(env, 'sendMessage', { chat_id: env.TELEGRAM_CHAT_ID, text: '📰 Aucun article frais dans les 24h.', disable_web_page_preview: true });
+    return { ok: true, count: 0 };
+  }
+
+  // Stocke dans data/freshlist.json pour pouvoir résoudre le hash au clic
+  const freshlist = {};
+  for (const s of top) {
+    const hash = (await sha1Hex(s.it.link || s.it.title)).slice(0, 6);
+    freshlist[hash] = {
+      feed: s.it.feed ? s.it.feed.name : '',
+      feedUrl: s.it.feed ? s.it.feed.url : '',
+      lang: s.it.feed ? s.it.feed.lang : '',
+      category: s.it.feed ? (s.it.feed.category || '') : '',
+      title: s.it.title,
+      link: s.it.link,
+      date: s.it.date.toISOString(),
+      bodyText: s.it.bodyText || '',
+      categories: s.it.categories || [],
+      image: s.it.image || '',
+      score: s.score
+    };
+  }
+  await commitFiles(env, 'freshlist: mise à jour (' + now.toISOString().slice(0, 16) + 'Z)', { 'data/freshlist.json': JSON.stringify(freshlist, null, 2) + '\n' });
+
+  // Construit le message Telegram
+  const lines = ['📰 Nouveaux articles frais — Scoop212', '', 'Sélectionne ceux à publier :', ''];
+  const keyboard = [];
+  for (const s of top) {
+    const hash = (await sha1Hex(s.it.link || s.it.title)).slice(0, 6);
+    const title = String(s.it.title || '').slice(0, 55);
+    const feedName = String(s.it.feed && s.it.feed.name || '').slice(0, 25);
+    const ageH = Math.round(((now.getTime() - s.it.date.getTime()) / 36e5) * 10) / 10;
+    lines.push(scoreEmoji(s.score) + ' ' + title + ' — ' + feedName + ' (' + ageH + 'h)');
+    keyboard.push([{ text: '✅ Publier', callback_data: 'pub:' + hash }]);
+  }
+  keyboard.push([{ text: '❌ Tout ignorer', callback_data: 'skip:all' }]);
+
+  const text = lines.join('\n').slice(0, 4000);
+  await tgApi(env, 'sendMessage', {
+    chat_id: env.TELEGRAM_CHAT_ID,
+    text,
+    reply_markup: { inline_keyboard: keyboard }
+  });
+
+  if (log) log('Scoop212 freshlist: ' + top.length + ' articles envoyés sur Telegram');
+  return { ok: true, count: top.length };
+}
+
+function scoreEmoji(score) {
+  if (score >= 60) return '🔥';
+  if (score >= 40) return '⭐';
+  if (score >= 20) return '📰';
+  return '•';
+}
+
+/* Sélectionne un article depuis la liste fraîche : le déplace vers data/pending/ pour approbation. */
+async function handleFreshlistPublish(env, chatId, hash, answer, cq) {
+  const freshlist = await readRepoJson(env, 'data/freshlist.json') || {};
+  const item = freshlist[hash];
+  if (!item) {
+    await answer('Article introuvable dans la liste fraîche');
+    if (cq.message && cq.message.message_id) await tgApi(env, 'editMessageReplyMarkup', { chat_id: chatId, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
+    return new Response('not found', { status: 404 });
+  }
+  const pendingPath = 'data/pending/' + hash + '.json';
+  const bundle = {
+    id: hash,
+    hash: hash,
+    createdAt: new Date().toISOString(),
+    model: 'freshlist-selection',
+    sourceUrl: item.link,
+    sourceTitle: item.feed,
+    feed: item.feed,
+    posts: [
+      {
+        slug: slugify(item.title) + '-' + hash + '-' + item.lang,
+        title: item.title,
+        excerpt: '',
+        content: '',
+        category: item.category || 'CULTURE',
+        section: '',
+        lang: item.lang,
+        author: 'Rédaction',
+        date: item.date,
+        readingTime: '3 MIN',
+        image: item.image,
+        imageCaption: '',
+        sourceUrl: item.link,
+        sourceTitle: item.feed
+      }
+    ]
+  };
+  try {
+    await commitFiles(env, 'freshlist: approbation (' + hash + ')', {
+      [pendingPath]: JSON.stringify(bundle, null, 2) + '\n',
+      'data/freshlist.json': null
+    });
+    delete freshlist[hash];
+    await commitFiles(env, 'freshlist: retiré (' + hash + ')', { 'data/freshlist.json': JSON.stringify(freshlist, null, 2) + '\n' });
+  } catch (e) {
+    await answer('Échec GitHub : ' + (e && e.message ? e.message : e));
+    return new Response('commit failed', { status: 500 });
+  }
+  await answer('Article ajouté à l’attente d’approbation');
+  if (cq.message && cq.message.message_id) await tgApi(env, 'editMessageReplyMarkup', { chat_id: chatId, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
+  await sendApprovalPrompt(env, bundle, () => {});
+  return new Response('ok', { status: 200 });
+}
+
+/* Ignore un article depuis la liste fraîche (supprime de freshlist.json). */
+async function handleFreshlistSkip(env, chatId, hash, answer, cq) {
+  const freshlist = await readRepoJson(env, 'data/freshlist.json') || {};
+  if (hash === 'all') {
+    await commitFiles(env, 'freshlist: tout ignoré', { 'data/freshlist.json': '{}' + '\n' });
+    await answer('Liste fraîche vidée');
+  } else {
+    delete freshlist[hash];
+    await commitFiles(env, 'freshlist: ignoré (' + hash + ')', { 'data/freshlist.json': JSON.stringify(freshlist, null, 2) + '\n' });
+    await answer('Article ignoré');
+  }
+  if (cq.message && cq.message.message_id) await tgApi(env, 'editMessageReplyMarkup', { chat_id: chatId, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
+  return new Response('ok', { status: 200 });
 }
 
 /* Enregistre l'erreur dans data/last-run.json, compte les échecs consécutifs et alerte sur Telegram. */
