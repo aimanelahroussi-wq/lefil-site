@@ -504,6 +504,14 @@ html[lang="ar"] .article-body p:first-of-type::first-letter {
   font-size: 14px;
   min-width: 260px;
 }
+.newsletter-msg {
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+html[lang="ar"] .newsletter-msg { font-family: var(--font-arabic); letter-spacing: 0; text-transform: none; }
 
 /* ===== STATE MESSAGES ===== */
 .empty {

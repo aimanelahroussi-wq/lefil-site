@@ -1491,6 +1491,56 @@
           grid.innerHTML = '<div class="empty">Impossible de charger les articles. Lancez le site via un serveur local ou Cloudflare Pages.</div>';
         }
       });
+    initNewsletter();
+  }
+
+  /* ---------- newsletter ---------- */
+  function initNewsletter() {
+    var form = document.getElementById('newsletterForm');
+    if (!form) return;
+    var btn = document.getElementById('newsletterBtn');
+    var msg = document.getElementById('newsletterMsg');
+    var emailInput = document.getElementById('newsletterEmail');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!msg) return;
+      msg.hidden = true;
+      msg.textContent = '';
+      msg.style.color = '';
+      var email = String(emailInput ? emailInput.value : '').trim();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        msg.hidden = false;
+        msg.textContent = 'Email invalide';
+        msg.style.color = 'var(--accent)';
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = 'ENVOI…'; }
+      fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify({ email: email })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          msg.hidden = false;
+          if (j && j.ok) {
+            msg.textContent = j.message || 'Inscrit avec succès';
+            msg.style.color = 'var(--fg)';
+            if (emailInput) emailInput.value = '';
+          } else {
+            msg.textContent = j && j.error ? j.error : 'Erreur';
+            msg.style.color = 'var(--accent)';
+          }
+        })
+        .catch(function () {
+          msg.hidden = false;
+          msg.textContent = 'Erreur de connexion';
+          msg.style.color = 'var(--accent)';
+        })
+        .finally(function () {
+          if (btn) { btn.disabled = false; btn.textContent = 'S’INSCRIRE'; }
+        });
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

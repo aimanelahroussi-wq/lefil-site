@@ -114,9 +114,10 @@
     <section class="newsletter">
       <h2>Recevez le scoop.</h2>
       <p>Trois langues. Une info brute. Directement dans votre boîte.</p>
-      <form class="newsletter-form" action="#" method="post">
-        <input type="email" name="email" placeholder="votre@email.com" aria-label="Votre email" required>
-        <button class="btn" type="submit">S’INSCRIRE</button>
+      <form class="newsletter-form" id="newsletterForm" action="/api/newsletter" method="post" novalidate>
+        <input type="email" name="email" id="newsletterEmail" placeholder="votre@email.com" aria-label="Votre email" required>
+        <button class="btn" type="submit" id="newsletterBtn">S’INSCRIRE</button>
+        <p id="newsletterMsg" class="newsletter-msg" hidden></p>
       </form>
     </section>
   </main>

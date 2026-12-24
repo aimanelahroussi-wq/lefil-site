@@ -2416,6 +2416,31 @@ export default {
         });
       }
     }
+    if (url.pathname === '/api/newsletter') {
+      // newsletter inscription : enregistre l'email dans data/newsletter.json sur GitHub
+      if (request.method !== 'POST') return new Response('Method Not Allowed', { status: 405 });
+      let body = null;
+      try { body = await request.json(); } catch (e) { return new Response(JSON.stringify({ ok: false, error: 'JSON invalide' }), { status: 400, headers: { 'content-type': 'application/json; charset=utf-8' } }); }
+      const email = String(body && body.email || '').trim().toLowerCase();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return new Response(JSON.stringify({ ok: false, error: 'Email invalide' }), { status: 400, headers: { 'content-type': 'application/json; charset=utf-8' } });
+      }
+      try {
+        const path = 'data/newsletter.json';
+        let existing = await readRepoJson(env, path) || { emails: [], updatedAt: '' };
+        if (!Array.isArray(existing.emails)) existing.emails = [];
+        if (existing.emails.includes(email)) {
+          return new Response(JSON.stringify({ ok: true, message: 'Déjà inscrit' }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
+        }
+        existing.emails.push(email);
+        existing.updatedAt = new Date().toISOString();
+        await commitFiles(env, 'newsletter: nouvel abonné ' + email, { [path]: JSON.stringify(existing, null, 2) + '\n' });
+        return new Response(JSON.stringify({ ok: true, message: 'Inscrit avec succès' }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
+      } catch (e) {
+        return new Response(JSON.stringify({ ok: false, error: String(e && e.message ? e.message : e) }), { status: 500, headers: { 'content-type': 'application/json; charset=utf-8' } });
+      }
+    }
+
     if (url.pathname === '/api/telegram/webhook') {
       if (request.method !== 'POST') return new Response('Method Not Allowed', { status: 405 });
       const expected = await tgWebhookSecret(env);
