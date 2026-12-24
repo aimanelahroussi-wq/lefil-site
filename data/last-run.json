@@ -1,16 +1,14 @@
 {
-  "at": "2026-12-24T18:20:35.100Z",
+  "at": "2026-12-24T18:25:34.202Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
-  "feedsFailed": [
-    "Morocco Times : HTTP 404"
-  ],
-  "itemsRead": 34,
+  "feedsFailed": [],
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "le-ministere-de-l-interieur-victime-d-une-cyberattaque-l-e607ba"
+    "venezuela-une-etude-evalue-a-34-800-morts-le-double-seis-3f4661"
   ],
   "approval": "required",
   "failed": 0,
