@@ -1,3 +1,3 @@
-# ads.txt — LE FIL
-# Après approbation Google AdSense, remplacer la ligne ci-dessous par celle fournie par Google, ex. :
+# ads.txt - LE FIL
+# After Google AdSense approval, replace the line below with the one Google provides, e.g.:
 # google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
