@@ -522,13 +522,15 @@ html[lang="ar"] .article-body p:first-of-type::first-letter {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 12px;
-  padding: 0 0 64px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding: 8px 0 48px;
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 1px;
   text-transform: uppercase;
 }
+.pagination[hidden] { display: none; }
 .pagination a, .pagination span {
   display: inline-flex;
   align-items: center;
@@ -541,7 +543,17 @@ html[lang="ar"] .article-body p:first-of-type::first-letter {
 }
 .pagination .page { min-width: 38px; padding: 0; }
 .pagination .page.active { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.pagination .page:hover { border-color: var(--fg); }
+.pagination a:hover { border-color: var(--fg); }
+.pagination .disabled { opacity: .35; pointer-events: none; }
+.pagination .page-ellipsis { border-color: transparent; padding: 0 2px; color: var(--muted); }
+.pagination .page-status { border-color: transparent; color: var(--muted); padding: 0 4px; }
+html[lang="ar"] .pagination { font-family: var(--font-arabic); letter-spacing: 0; text-transform: none; font-size: 13px; }
+@media (max-width: 600px) {
+  .pagination { gap: 6px; padding: 0 0 36px; }
+  .pagination a, .pagination span { min-height: 36px; padding: 0 10px; }
+  .pagination .page { min-width: 36px; padding: 0; }
+  .pagination .page-status { flex: 1 0 100%; border-color: transparent; padding-top: 2px; }
+}
 
 /* ===== FOOTER ===== */
 footer {

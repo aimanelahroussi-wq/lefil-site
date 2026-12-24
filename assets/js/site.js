@@ -781,6 +781,13 @@
   }
 
   /* ---------- page: index ---------- */
+  var PAGE_SIZE = 24;
+  var PAGINATION_LABELS = {
+    fr: { prev: '← Précédent', next: 'Suivant →', page: 'Page', of: 'sur', aria: 'Pagination' },
+    en: { prev: '← Previous', next: 'Next →', page: 'Page', of: 'of', aria: 'Pagination' },
+    ar: { prev: 'السابق', next: 'التالي', page: 'صفحة', of: 'من', aria: 'ترقيم الصفحات' }
+  };
+
   function initIndex(posts) {
     var lang = siteLang();
     rememberLang(lang);
@@ -795,35 +802,112 @@
       a.setAttribute('href', langSwitchHref(l, 'index.html', section ? '&section=' + encodeURIComponent(section) : ''));
     });
     var labels = MENU_LABELS[lang] || MENU_LABELS.fr;
+    var plabels = PAGINATION_LABELS[lang] || PAGINATION_LABELS.fr;
 
     var langPosts = posts.filter(function (p) { return (p.lang || 'fr').toLowerCase() === lang; });
     var filtered = section ? langPosts.filter(function (p) { return sectionOf(p) === section; }) : langPosts;
+    var totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
 
-    var head = document.getElementById('sectionHead');
-    if (head) {
-      if (section) {
-        head.hidden = false;
-        var heading = document.getElementById('sectionHeading');
-        var kicker = document.getElementById('sectionKicker');
-        var count = document.getElementById('sectionCount');
-        var cta = document.getElementById('sectionCta');
-        if (heading) heading.textContent = labels[section];
-        if (kicker) kicker.textContent = labels.sectionKicker;
-        if (count) count.textContent = filtered.length + (lang === 'ar' ? ' مقال' : lang === 'en' ? ' ARTICLES' : ' ARTICLES');
-        if (cta) {
-          if (section === 'sport') {
-            cta.hidden = false;
-            cta.setAttribute('href', 'football.html?lang=' + encodeURIComponent(lang));
-            cta.textContent = lang === 'ar' ? 'الترتيب والنتائج' : lang === 'en' ? 'STANDINGS & SCORES →' : 'CLASSEMENTS & SCORES →';
-          } else {
-            cta.hidden = true;
-          }
-        }
-        document.title = labels[section] + ' — LE FIL';
-      } else {
-        head.hidden = true;
-      }
+    function pageHref(n) {
+      var href = 'index.html?lang=' + encodeURIComponent(lang);
+      if (section) href += '&section=' + encodeURIComponent(section);
+      if (n > 1) href += '&page=' + n;
+      return href;
     }
+
+    var pagEl = document.getElementById('pagination');
+    function renderPagination(page) {
+      if (!pagEl) return;
+      if (totalPages <= 1) {
+        pagEl.hidden = true;
+        pagEl.innerHTML = '';
+        return;
+      }
+      pagEl.hidden = false;
+      pagEl.setAttribute('aria-label', plabels.aria);
+      var html = '';
+      if (page > 1) html += '<a class="page-nav" href="' + pageHref(page - 1) + '" data-page="' + (page - 1) + '" rel="prev">' + plabels.prev + '</a>';
+      else html += '<span class="page-nav disabled" aria-disabled="true">' + plabels.prev + '</span>';
+
+      var nums = [];
+      for (var i = 1; i <= totalPages; i++) {
+        if (i === 1 || i === totalPages || Math.abs(i - page) <= 1) nums.push(i);
+        else if (nums[nums.length - 1] !== '…') nums.push('…');
+      }
+      nums.forEach(function (n) {
+        if (n === '…') html += '<span class="page-ellipsis" aria-hidden="true">…</span>';
+        else if (n === page) html += '<span class="page active" aria-current="page">' + n + '</span>';
+        else html += '<a class="page" href="' + pageHref(n) + '" data-page="' + n + '" aria-label="' + plabels.page + ' ' + n + '">' + n + '</a>';
+      });
+
+      if (page < totalPages) html += '<a class="page-nav" href="' + pageHref(page + 1) + '" data-page="' + (page + 1) + '" rel="next">' + plabels.next + '</a>';
+      else html += '<span class="page-nav disabled" aria-disabled="true">' + plabels.next + '</span>';
+      html += '<span class="page-status" aria-live="polite">' + plabels.page + ' ' + page + ' ' + plabels.of + ' ' + totalPages + '</span>';
+      pagEl.innerHTML = html;
+    }
+
+    function renderPage(page) {
+      page = parseInt(page, 10) || 1;
+      if (page < 1) page = 1;
+      if (page > totalPages) page = totalPages;
+
+      var head = document.getElementById('sectionHead');
+      if (head) {
+        if (section) {
+          head.hidden = false;
+          var heading = document.getElementById('sectionHeading');
+          var kicker = document.getElementById('sectionKicker');
+          var count = document.getElementById('sectionCount');
+          var cta = document.getElementById('sectionCta');
+          if (heading) heading.textContent = labels[section];
+          if (kicker) kicker.textContent = labels.sectionKicker;
+          if (count) count.textContent = filtered.length + (lang === 'ar' ? ' مقال' : lang === 'en' ? ' ARTICLES' : ' ARTICLES');
+          if (cta) {
+            if (section === 'sport') {
+              cta.hidden = false;
+              cta.setAttribute('href', 'football.html?lang=' + encodeURIComponent(lang));
+              cta.textContent = lang === 'ar' ? 'الترتيب والنتائج' : lang === 'en' ? 'STANDINGS & SCORES →' : 'CLASSEMENTS & SCORES →';
+            } else {
+              cta.hidden = true;
+            }
+          }
+        } else {
+          head.hidden = true;
+        }
+      }
+      document.title = (section ? labels[section] : (lang === 'ar' ? 'الرئيسية' : lang === 'en' ? 'Latest' : 'À la une')) +
+        (page > 1 ? ' — ' + plabels.page + ' ' + page : '') + ' — LE FIL';
+
+      var pagePosts = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+      var imagePosts = pagePosts.filter(function (p) { return !!p.image; });
+      var grid = document.getElementById('postGrid');
+      if (imagePosts.length) {
+        if (grid) renderCards(grid, imagePosts, section ? labels.empty : '', lang);
+        renderTextSidebar(pagePosts, lang);
+      } else {
+        // A page with only text articles: show them in the grid instead of an empty message
+        if (grid) renderCards(grid, pagePosts, section ? labels.empty : '', lang);
+        var sidebar = document.getElementById('textSidebar');
+        if (sidebar) sidebar.hidden = true;
+      }
+      renderPagination(page);
+    }
+
+    if (pagEl) {
+      pagEl.addEventListener('click', function (e) {
+        var a = e.target.closest ? e.target.closest('a[data-page]') : null;
+        if (!a) return;
+        e.preventDefault();
+        var n = parseInt(a.getAttribute('data-page'), 10) || 1;
+        renderPage(n);
+        history.pushState({ page: n }, '', pageHref(n));
+        window.scrollTo(0, 0);
+      });
+    }
+    window.addEventListener('popstate', function () {
+      renderPage(qs('page'));
+    });
+    window.__lefilRenderPage = renderPage;
 
     renderTicker(filtered.length ? filtered : langPosts);
 
@@ -835,13 +919,7 @@
       if (carousel) carousel.hidden = true;
     }
 
-    // Main grid: only articles WITH images, equal heights
-    var imagePosts = filtered.filter(function (p) { return !!p.image; });
-    var grid = document.getElementById('postGrid');
-    if (grid) renderCards(grid, imagePosts, section ? labels.empty : '', lang);
-
-    // Text-only sidebar: articles without images
-    renderTextSidebar(filtered, lang);
+    renderPage(qs('page'));
   }
 
   /* ---------- page: article ---------- */
