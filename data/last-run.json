@@ -1,9 +1,11 @@
 {
-  "at": "2026-12-24T00:55:34.756Z",
+  "at": "2026-12-24T01:00:30.943Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 62,
-  "feedsFailed": [],
-  "itemsRead": 46,
+  "feedsFailed": [
+    "Morocco Times : HTTP 404"
+  ],
+  "itemsRead": 34,
   "candidates": 1,
   "publishedFiles": 3,
   "failed": 0,
