@@ -1,0 +1,59 @@
+{
+  "id": "l-annee-2026-vue-par-les-dessinateurs-de-telerama-936e7c",
+  "hash": "936e7c",
+  "createdAt": "2026-12-25T14:35:33.442Z",
+  "model": "gemini-3.5-flash-lite",
+  "sourceUrl": "https://www.telerama.fr/debats-reportages/l-annee-2026-vue-par-nos-dessinateurs-7034507.php",
+  "sourceTitle": "Télérama",
+  "feed": "Télérama",
+  "posts": [
+    {
+      "slug": "l-annee-2026-vue-par-les-dessinateurs-de-telerama-936e7c-fr",
+      "title": "L'année 2026 vue par les dessinateurs de Télérama",
+      "excerpt": "Revivez les derniers mois de l'année à travers le regard et le crayon de Thibaut Soulcié, Louison et Julien Couty.",
+      "content": "<p>L'actualité de l'année écoulée se découvre sous un angle artistique et critique. Le média Télérama propose de revivre les faits marquants de ces derniers mois à travers les dessins de ses illustrateurs attitrés.</p>\n<h2>Le regard de Thibaut Soulcié, Louison et Julien Couty</h2>\n<p>Les artistes Thibaut Soulcié, Louison et Julien Couty mettent leur coup de crayon au service du décryptage de l'actualité. Leurs œuvres offrent une perspective visuelle et décalée sur les événements qui ont rythmé la période.</p>\n<p>Ces créations graphiques sont proposées quotidiennement aux lecteurs dans le cadre de la newsletter dédiée à la soirée des abonnés. Ce travail d'illustration permet de traverser l'année en images, entre satire et observation minutieuse des faits.</p>",
+      "category": "CULTURE",
+      "section": "culture",
+      "lang": "fr",
+      "author": "Rédaction",
+      "date": "2026-12-25T14:02:01.000Z",
+      "readingTime": "2 MIN",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Charlie-Hebdo-2015-11.JPG/1280px-Charlie-Hebdo-2015-11.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "imageCaption": "",
+      "sourceUrl": "https://www.telerama.fr/debats-reportages/l-annee-2026-vue-par-nos-dessinateurs-7034507.php",
+      "sourceTitle": "Télérama"
+    },
+    {
+      "slug": "the-year-2026-seen-by-telerama-cartoonists-936e7c-en",
+      "title": "The year 2026 seen by Telerama cartoonists",
+      "excerpt": "Relive the past months through the eyes and pencils of Thibaut Soulcié, Louison, and Julien Couty.",
+      "content": "<p>The news of the past year is explored from an artistic and critical angle. The media outlet Telerama invites audiences to relive the highlights of recent months through the drawings of its resident illustrators.</p>\n<h2>The perspective of Thibaut Soulcié, Louison, and Julien Couty</h2>\n<p>Artists Thibaut Soulcié, Louison, and Julien Couty use their drawing skills to decode current events. Their works offer a visual and unconventional perspective on the events that shaped the period.</p>\n<p>These graphic creations are shared daily with readers through the newsletter dedicated to subscriber evenings. This illustration work allows people to journey through the year in images, blending satire with careful observation of the facts.</p>",
+      "category": "CULTURE",
+      "section": "culture",
+      "lang": "en",
+      "author": "Rédaction",
+      "date": "2026-12-25T14:02:01.000Z",
+      "readingTime": "2 MIN",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Charlie-Hebdo-2015-11.JPG/1280px-Charlie-Hebdo-2015-11.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "imageCaption": "",
+      "sourceUrl": "https://www.telerama.fr/debats-reportages/l-annee-2026-vue-par-nos-dessinateurs-7034507.php",
+      "sourceTitle": "Télérama"
+    },
+    {
+      "slug": "2026-936e7c-ar",
+      "title": "عام 2026 بعيون رسامي تيليراما",
+      "excerpt": "استرجع أحداث الأشهر الماضية من خلال أعيُن وأقلام تيبو سولسي وُلويزون وجوليان كوتي.",
+      "content": "<p>تُستعرض أخبار العام المنصرم من زاوية فنية ونقدية. تقدم وسيلة إعلام تيليراما فرصة لاسترجاع أبرز محطات الأشهر الأخيرة من خلال رسومات رساميها المعتمدين.</p>\n<h2>نظرة تيبو سولسي وُلويزون وجوليان كوتي</h2>\n<p>يوظف الفنانون تيبو سولسي وُلويزون وجوليان كوتي مهاراتهم في الرسم لتفكيك الأحداث الجارية. تقدم أعمالهم منظوراً بصرياً وغير تقليدي للأحداث التي طبعت تلك الفترة.</p>\n<p>تُعرض هذه الإبداعات الرسومية يومياً على القراء من خلال النشرة الإخبارية المخصصة لأمسيات المشتركين. يتيح هذا العمل التوضيحي عبور العام عبر الصور، جامعاً بين السخرية والملاحظة الدقيقة للوقائع.</p>",
+      "category": "CULTURE",
+      "section": "culture",
+      "lang": "ar",
+      "author": "Rédaction",
+      "date": "2026-12-25T14:02:01.000Z",
+      "readingTime": "2 MIN",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Charlie-Hebdo-2015-11.JPG/1280px-Charlie-Hebdo-2015-11.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "imageCaption": "",
+      "sourceUrl": "https://www.telerama.fr/debats-reportages/l-annee-2026-vue-par-nos-dessinateurs-7034507.php",
+      "sourceTitle": "Télérama"
+    }
+  ]
+}
