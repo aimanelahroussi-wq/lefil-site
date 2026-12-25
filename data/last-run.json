@@ -1,16 +1,18 @@
 {
-  "at": "2026-12-25T11:10:46.012Z",
+  "at": "2026-12-25T11:20:50.818Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [
-    "Al Arabiya : HTTP 403"
+    "Elbotola FR : HTTP 403",
+    "Elbotola Botola : HTTP 403",
+    "Elbotola AR : HTTP 403"
   ],
-  "itemsRead": 36,
+  "itemsRead": 12,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "bilan-fifa-2026-le-maroc-et-l-espagne-a-l-honneur-75fbae"
+    "cyberattaque-au-japon-menacant-les-donnees-de-300-000-pe-dd5bd6"
   ],
   "approval": "required",
   "failed": 0,
