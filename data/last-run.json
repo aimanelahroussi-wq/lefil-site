@@ -1,24 +1,13 @@
 {
-  "at": "2026-12-25T05:35:46.252Z",
-  "model": "gemini-3.5-flash-lite",
-  "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 48,
-  "candidates": 1,
+  "at": "2026-12-25T05:42:27.676Z",
+  "failed": 1,
   "publishedFiles": 0,
-  "pendingFiles": 3,
-  "pendingBundles": [
-    "sept-looks-de-series-marquants-en-2026-decryptes-4f2380"
+  "error": "échec auto — مشروع قانون يعيد تنظيم الملك العمومي للمطارات ويغير \"قواعد الامتيازات\" : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
+  "consecutiveFailures": 1,
+  "failures": [
+    "échec auto — مشروع قانون يعيد تنظيم الملك العمومي للمطارات ويغير \"قواعد الامتيازات\" : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
   ],
-  "approval": "required",
-  "failed": 0,
-  "failures": [],
-  "consecutiveFailures": 0,
   "recentFailures": [
-    {
-      "at": "2026-12-24T15:40:36.328Z",
-      "error": "échec auto — « C’est hallucinant ! » : des casiers Mondial Relay s’ouvrent tout seuls, les colis risquent de se faire voler : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please "
-    },
     {
       "at": "2026-12-25T02:50:28.356Z",
       "error": "échec auto — اليابان توافق على دفع 10 مليارات دولار لاستضافة قوات أميركية : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-li"
@@ -53,6 +42,10 @@
     },
     {
       "at": "2026-12-25T05:20:27.452Z",
+      "error": "échec auto — مشروع قانون يعيد تنظيم الملك العمومي للمطارات ويغير \"قواعد الامتيازات\" : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3."
+    },
+    {
+      "at": "2026-12-25T05:42:27.676Z",
       "error": "échec auto — مشروع قانون يعيد تنظيم الملك العمومي للمطارات ويغير \"قواعد الامتيازات\" : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3."
     }
   ],
