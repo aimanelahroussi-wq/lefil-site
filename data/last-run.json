@@ -1,11 +1,11 @@
 {
-  "at": "2026-12-25T06:05:29.083Z",
+  "at": "2026-12-25T06:10:27.537Z",
   "failed": 1,
   "publishedFiles": 0,
-  "error": "échec auto — مهرجان مراكش الدولي للحكاية يعود في دورته الرابعة : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
+  "error": "échec auto — توحيد الجيش الليبي.. خلافات حول القيادة والترتيبات العسكرية : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
   "consecutiveFailures": 1,
   "failures": [
-    "échec auto — مهرجان مراكش الدولي للحكاية يعود في دورته الرابعة : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
+    "échec auto — توحيد الجيش الليبي.. خلافات حول القيادة والترتيبات العسكرية : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
   ],
   "recentFailures": [
     {
@@ -45,8 +45,8 @@
       "error": "échec auto — مشروع قانون يعيد تنظيم الملك العمومي للمطارات ويغير \"قواعد الامتيازات\" : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3."
     },
     {
-      "at": "2026-12-25T06:05:29.083Z",
-      "error": "échec auto — مهرجان مراكش الدولي للحكاية يعود في دورته الرابعة : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the "
+      "at": "2026-12-25T06:10:27.537Z",
+      "error": "échec auto — توحيد الجيش الليبي.. خلافات حول القيادة والترتيبات العسكرية : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lit"
     }
   ],
   "requestHandled": ""
