@@ -1,26 +1,13 @@
 {
-  "at": "2026-12-25T07:06:38.955Z",
-  "model": "gemini-3.5-flash-lite",
-  "feeds": 79,
-  "feedsFailed": [
-    "Marrakech 7 : The operation was aborted due to timeout"
-  ],
-  "itemsRead": 34,
-  "candidates": 1,
+  "at": "2026-12-25T07:10:27.904Z",
+  "failed": 1,
   "publishedFiles": 0,
-  "pendingFiles": 3,
-  "pendingBundles": [
-    "neuf-ans-de-prison-ferme-pour-un-elu-local-au-maroc-750690"
+  "error": "échec auto — كنوز في أعماق المحيط الهادئ.. اليابان تستثمر 2.3 مليار دولار : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
+  "consecutiveFailures": 8,
+  "failures": [
+    "échec auto — كنوز في أعماق المحيط الهادئ.. اليابان تستثمر 2.3 مليار دولار : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
   ],
-  "approval": "required",
-  "failed": 0,
-  "failures": [],
-  "consecutiveFailures": 0,
   "recentFailures": [
-    {
-      "at": "2026-12-25T05:10:28.291Z",
-      "error": "échec auto — الهاتف بعد إطفاء الأنوار.. ارتباط مقلق بصحة المراهقين : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for "
-    },
     {
       "at": "2026-12-25T05:20:27.452Z",
       "error": "échec auto — مشروع قانون يعيد تنظيم الملك العمومي للمطارات ويغير \"قواعد الامتيازات\" : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3."
@@ -56,6 +43,10 @@
     {
       "at": "2026-12-25T06:55:27.842Z",
       "error": "échec auto — \"On l'a vécu comme une trahison\" : face aux positions transphobes de J.K. Rowling, le dilemme des fans d'Harry Potter : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. "
+    },
+    {
+      "at": "2026-12-25T07:10:27.904Z",
+      "error": "échec auto — كنوز في أعماق المحيط الهادئ.. اليابان تستثمر 2.3 مليار دولار : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-li"
     }
   ],
   "requestHandled": ""
