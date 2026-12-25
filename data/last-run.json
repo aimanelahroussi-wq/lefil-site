@@ -1,16 +1,18 @@
 {
-  "at": "2026-12-25T15:10:53.152Z",
+  "at": "2026-12-25T15:20:42.399Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [
-    "Al Arabiya : HTTP 403"
+    "Elbotola AR : HTTP 403",
+    "Elbotola FR : HTTP 403",
+    "Elbotola Botola : HTTP 403"
   ],
-  "itemsRead": 36,
+  "itemsRead": 12,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "une-entreprise-canadienne-acquiert-trois-secteurs-de-rec-a81175"
+    "tensions-a-tafilalet-reunion-urgente-de-la-commission-de-6fff09"
   ],
   "approval": "required",
   "failed": 0,
