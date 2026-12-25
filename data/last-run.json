@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-25T08:55:43.362Z",
+  "at": "2026-12-25T09:05:35.889Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [],
-  "itemsRead": 48,
+  "itemsRead": 44,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "george-michael-raconte-par-son-biographe-sathnam-sangher-b90d89"
+    "le-festival-international-du-conte-de-marrakech-revient-37c60a"
   ],
   "approval": "required",
   "failed": 0,
