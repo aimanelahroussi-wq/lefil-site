@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-25T09:56:29.969Z",
-  "model": "gemini-3.5-flash",
+  "at": "2026-12-25T10:05:57.534Z",
+  "model": "gemini-flash-latest",
   "feeds": 79,
   "feedsFailed": [],
-  "itemsRead": 48,
+  "itemsRead": 44,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "le-livre-nouvel-accessoire-de-luxe-et-symbole-d-elite-se-9d89e6"
+    "le-kawkab-marrakech-affronte-le-fus-rabat-pour-la-tete-d-71f38c"
   ],
   "approval": "required",
   "failed": 0,
