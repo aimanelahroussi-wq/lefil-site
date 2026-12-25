@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-25T10:25:38.309Z",
-  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-25T10:36:49.265Z",
+  "model": "gemini-flash-latest",
   "feeds": 79,
   "feedsFailed": [],
-  "itemsRead": 44,
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "kawkab-marrakech-affronte-le-fus-pour-consolider-sa-plac-71f38c"
+    "harry-potter-revient-sur-hbo-max-dans-une-adaptation-en-0243d9"
   ],
   "approval": "required",
   "failed": 0,
