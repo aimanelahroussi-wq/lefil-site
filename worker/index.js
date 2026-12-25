@@ -124,7 +124,11 @@ function extractPageImage(html) {
   return '';
 }
 function isValidImage(u) {
-  return /^https?:\/\//i.test(u) && !/\.svg(\?|$)/i.test(u) && !/1x1|pixel|tracker|favicon|logo\./i.test(u);
+  if (!/^https?:\/\//i.test(u)) return false;
+  if (/\.(?:svg|gif|ico)(\?|$)/i.test(u)) return false;
+  if (/1x1|pixel|tracker|favicon|sprite|placeholder|doubleclick|adserver/i.test(u)) return false;
+  if (/(?:^|[\/_.-])(?:logo|default[_-]?img|default[_-]?image|no[_-]?image|blank)(?:[\/_.-]|$)/i.test(u)) return false;
+  return true;
 }
 function resolveImageUrl(rel, base) {
   try {
@@ -172,10 +176,32 @@ function visionModels(env) {
   }
   return list.slice(0, 3);
 }
-async function inspectImage(env, img) {
+/* Sujet de l'article transmis au contrôle vision (titres FR + EN, sinon titre source). */
+function imageTopic(it, stories) {
+  const titles = [];
+  for (const lang of ['fr', 'en']) {
+    const st = (stories || []).find((s) => s.lang === lang);
+    if (st && st.title) titles.push(String(st.title));
+  }
+  if (!titles.length && stories && stories[0] && stories[0].title) titles.push(String(stories[0].title));
+  if (it && it.title) {
+    const n = stripAccents(it.title).toLowerCase();
+    if (!titles.some((t) => stripAccents(t).toLowerCase() === n)) titles.push(String(it.title));
+  }
+  return [...new Set(titles)].join(' | ').slice(0, 280);
+}
+/* Contrôle vision : l'image est-elle SANS texte/logo ET pertinente par rapport au sujet ?
+   Réponses attendues : OK (propre + pertinente) · TEXTE (pertinente mais avec texte/logo) · HORS_SUJET (sans rapport). */
+async function inspectImage(env, img, topic) {
   const tries = [];
   try {
-    const prompt = 'You moderate images for a news website. Inspect the image carefully. Does it contain ANY visible text or lettering (in any language, including Arabic, French, English), a logo, a broadcaster watermark, a corner bug, a lower-third caption, a title card, a graphic overlay, a banner, a social-media handle, or is it a screenshot? Even a small or semi-transparent logo/watermark counts as YES. Answer strictly YES or NO.';
+    const prompt = 'You moderate images for a news website.\n'
+      + 'Headline(s): ' + (topic ? '"' + topic + '"' : '(unknown)') + '\n'
+      + 'Look at the image carefully, then answer with exactly ONE word:\n'
+      + 'OK — the image is clearly related to the headline (it shows a person, team, club, event, place, organisation, flag, trophy, stadium or thing the headline is about) AND has NO visible text or lettering in any language, no logo, watermark, corner bug, caption bar, title card, graphic overlay, banner, social-media handle, and is not a screenshot.\n'
+      + 'TEXTE — the image is related to the headline BUT contains visible text, lettering, a logo, a watermark, an overlay, or is a screenshot.\n'
+      + 'HORS_SUJET — the image is unrelated to the headline (random animal, landscape, generic stock photo, unknown person or object with no connection to the headline).\n'
+      + 'Answer with the single word only.';
     const body = {
       contents: [{ role: 'user', parts: [
         { inlineData: { mimeType: img.mime, data: bytesToBase64(img.bytes) } },
@@ -200,18 +226,18 @@ async function inspectImage(env, img) {
       const text = cand && cand.content && Array.isArray(cand.content.parts)
         ? cand.content.parts.filter((p) => p && !p.thought).map((p) => p.text || '').join('')
         : '';
-      const ans = text.trim().slice(0, 24);
-      tries.push(model + ':' + ans);
-      if (/^(no|non)\b/i.test(ans)) return { clean: true, answer: ans, model, tries };
-      if (/^(yes|oui)\b/i.test(ans)) return { clean: false, answer: ans, model, tries };
+      const raw = stripAccents(text).toUpperCase().replace(/[^A-Z]+/g, ' ').trim().slice(0, 24);
+      tries.push(model + ':' + raw);
+      if (/^(OK|OUI)\b/.test(raw)) return { clean: true, relevant: true, verdict: 'ok', answer: raw, model, tries };
+      if (/^(TEXTE|TEXT)\b/.test(raw)) return { clean: false, relevant: true, verdict: 'texte', answer: raw, model, tries };
+      if (/^(HORS SUJET|HORS|IRRELEVANT|UNRELATED|NO)\b/.test(raw)) return { clean: false, relevant: false, verdict: 'hors_sujet', answer: raw, model, tries };
+      // réponse un peu verbeuse : on cherche le mot clé où qu'il soit
+      if (/\b(HORS SUJET|IRRELEVANT|UNRELATED)\b/.test(raw)) return { clean: false, relevant: false, verdict: 'hors_sujet', answer: raw, model, tries };
+      if (/\bTEXTE\b/.test(raw)) return { clean: false, relevant: true, verdict: 'texte', answer: raw, model, tries };
+      if (/\b(OK|OUI)\b/.test(raw)) return { clean: true, relevant: true, verdict: 'ok', answer: raw, model, tries };
     }
   } catch (e) { tries.push('ERR:' + (e && e.message ? e.message : e)); }
-  return { clean: false, answer: '', tries };
-}
-async function isImageClean(env, img) {
-  const r = await inspectImage(env, img);
-  if (!r.clean) console.log('Scoop212 image: candidate refusée — ' + r.tries.join(' | ').slice(0, 200));
-  return r.clean;
+  return { clean: false, relevant: false, verdict: 'inconnu', answer: '', tries };
 }
 function decodeBingLink(raw) {
   const s = decodeEntities(String(raw || '')).trim();
@@ -354,7 +380,7 @@ async function googleImages(title) {
   } catch (e) { /* rien */ }
   return out;
 }
-async function findFallbackImage(env, it, stories, exclude) {
+async function findFallbackImage(env, it, stories, exclude, topic, log) {
   const en = stories.find((s) => s.lang === 'en') || stories[0];
   const fr = stories.find((s) => s.lang === 'fr') || en;
   const candidates = [];
@@ -397,14 +423,42 @@ async function findFallbackImage(env, it, stories, exclude) {
   for (const u of await googleImages(title)) add(u);
 
   let tested = 0;
+  let relaxed = '';
   for (const url of candidates) {
     if (tested >= IMAGE_CANDIDATES_MAX) break;
     tested++;
     const img = await downloadImage(url);
     if (!img) continue;
-    if (await isImageClean(env, img)) return url;
+    const r = await inspectImage(env, img, topic);
+    if (log) log('Scoop212 image secours: ' + r.verdict + ' — ' + url.slice(0, 110));
+    if (r.clean) return url;
+    if (r.verdict === 'texte' && !relaxed) relaxed = url;
   }
-  return '';
+  return relaxed;
+}
+/* Choisit l'image de l'article : source (og:image) → recherches de secours → image pertinente avec texte/logo → visuel par défaut.
+   Le contrôle vision vérifie l'absence de texte/logo ET la pertinence par rapport au sujet. */
+async function chooseArticleImage(env, it, stories, log) {
+  const topic = imageTopic(it, stories);
+  const primary = String(it.pageImage || it.image || '');
+  let relaxed = '';
+  if (primary && isValidImage(primary)) {
+    const img = await downloadImage(primary);
+    if (img) {
+      const r = await inspectImage(env, img, topic);
+      if (log) log('Scoop212 image source: ' + r.verdict + ' — ' + primary.slice(0, 110));
+      if (r.clean) return primary;
+      if (r.verdict === 'texte') relaxed = primary;
+    }
+  }
+  const fb = await findFallbackImage(env, it, stories, primary, topic, log);
+  if (fb) return fb;
+  if (relaxed) {
+    if (log) log('Scoop212 image: repli sur une image pertinente avec texte/logo — ' + relaxed.slice(0, 110));
+    return relaxed;
+  }
+  if (log) log('Scoop212 image: aucune image pertinente trouvée → visuel par défaut Scoop212');
+  return DEFAULT_IMAGE;
 }
 function sanitizeHtml(html) {
   let out = String(html || '').trim();
@@ -850,13 +904,15 @@ async function enrichItem(it, env) {
       });
       if (res.ok) {
         const pageHtml = (await res.text()).slice(0, 600000);
-        // 1) og:image / twitter:image / image meta
+        // 1) og:image / twitter:image / image meta — priorité absolue, jamais écrasée par une <img> du gabarit
         const meta = extractPageImage(pageHtml);
         if (meta && isValidImage(meta) && !it.pageImage) it.pageImage = meta;
-        // 2) toutes les balises <img> de la page (prend la plus grande / la plus probable)
-        const imgs = allPageImages(pageHtml, it.link || '');
-        for (const u of imgs) {
-          if (isValidImage(u) && u !== it.pageImage) { it.pageImage = u; break; }
+        // 2) sinon seulement : balises <img> de la page (la plus grande / la plus probable)
+        if (!it.pageImage) {
+          const imgs = allPageImages(pageHtml, it.link || '');
+          for (const u of imgs) {
+            if (isValidImage(u)) { it.pageImage = u; break; }
+          }
         }
         // ne remplace pas le texte Firecrawl (plus propre) par l'extraction brute HTML
         if (!firecrawlText) {
@@ -1426,11 +1482,14 @@ async function handleTelegramUpdate(env, update) {
     await answer('Recherche d’une image…');
     const ar = approvalPost(bundle);
     const fr = (bundle.posts || []).find((p) => p.lang === 'fr') || ar;
-    const it = { link: bundle.sourceUrl || '', title: ar.title || fr.title || '', image: '', pageImage: '' };
+    const it = { link: bundle.sourceUrl || '', title: ar.title || fr.title || '', image: '', pageImage: '', raw: { creator: '' }, feed: { name: bundle.feed || '' } };
     let found = '';
-    try { found = await findFallbackImage(env, it, bundle.posts || [], String(ar.image || '')); } catch (e) { found = ''; }
-    if (!found) {
-      await sendTelegram(env, '😕 Aucune image propre trouvée pour « ' + bundleTitle(bundle) + ' ». Essaie « Coller une URL d’image ».');
+    try {
+      if (/^https?:\/\//i.test(it.link)) await enrichItem(it, env);
+      found = await chooseArticleImage(env, it, bundle.posts || [], () => {});
+    } catch (e) { found = ''; }
+    if (!found || found === DEFAULT_IMAGE) {
+      await sendTelegram(env, '😕 Aucune image pertinente trouvée pour « ' + bundleTitle(bundle) + ' ». Essaie « Coller une URL d’image ».');
       return new Response('ok', { status: 200 });
     }
     for (const post of (bundle.posts || [])) post.image = found;
@@ -1598,31 +1657,8 @@ async function runAutomation(env, opts = {}) {
   const publish = async (it) => {
     await enrichItem(it, env);
     const { byLang, model, stories } = await generateStories(env, it);
-    // Image garantie : source → fallback web → vision relaxée → image par défaut.
-    let chosen = '';
-    const primary = it.pageImage || it.image || '';
-    if (primary) {
-      const img = await downloadImage(primary);
-      const ok = img ? await isImageClean(env, img) : false;
-      if (ok) { chosen = primary; }
-      else { log('Scoop212 image: source refusée (logo/texte) — ' + primary.slice(0, 120)); }
-    }
-    if (!chosen) {
-      const fallback = await findFallbackImage(env, it, stories, primary);
-      if (fallback) { chosen = fallback; }
-      else {
-        // vision relaxée : accepte la première image téléchargeable même si l'IA la refuse (mieux vaut une image imparfaite que pas d'image)
-        const cands = [];
-        if (primary) cands.push(primary);
-        if (it.pageImage && it.pageImage !== primary) cands.push(it.pageImage);
-        for (const u of cands) {
-          const img = await downloadImage(u);
-          if (img) { chosen = u; break; }
-        }
-      }
-    }
-    if (!chosen) chosen = DEFAULT_IMAGE;
-    it.pageImage = chosen;
+    // Image garantie : source → fallback web → image pertinente avec texte/logo → visuel par défaut.
+    it.pageImage = await chooseArticleImage(env, it, stories, log);
     const files = {};
     const slugs = [];
     const builtPosts = [];
@@ -1937,30 +1973,8 @@ async function processFreshQueue(env, log, control) {
     if (!env.GEMINI_API_KEY || !env.GITHUB_TOKEN) throw new Error('GEMINI_API_KEY ou GITHUB_TOKEN manquant');
     await enrichItem(it, env);
     const { byLang, model, stories } = await generateStories(env, it);
-    // Image garantie : source → fallback web → vision relaxée → image par défaut.
-    let chosen = '';
-    const primary = it.pageImage || it.image || '';
-    if (primary) {
-      const img = await downloadImage(primary);
-      const ok = img ? await isImageClean(env, img) : false;
-      if (ok) { chosen = primary; }
-      else if (log) log('Scoop212 freshlist image: source refusée (logo/texte) — ' + primary.slice(0, 120));
-    }
-    if (!chosen) {
-      const fallback = await findFallbackImage(env, it, stories, primary);
-      if (fallback) { chosen = fallback; }
-      else {
-        const cands = [];
-        if (primary) cands.push(primary);
-        if (it.pageImage && it.pageImage !== primary) cands.push(it.pageImage);
-        for (const u of cands) {
-          const img = await downloadImage(u);
-          if (img) { chosen = u; break; }
-        }
-      }
-    }
-    if (!chosen) chosen = DEFAULT_IMAGE;
-    it.pageImage = chosen;
+    // Image garantie : source → fallback web → image pertinente avec texte/logo → visuel par défaut.
+    it.pageImage = await chooseArticleImage(env, it, stories, log);
     const builtPosts = [];
     for (const lang of LANGS) {
       const st = byLang.get(lang);
