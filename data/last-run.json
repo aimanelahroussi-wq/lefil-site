@@ -1,16 +1,18 @@
 {
-  "at": "2026-12-25T16:10:47.549Z",
+  "at": "2026-12-25T16:21:30.538Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [
-    "Al Arabiya : HTTP 403"
+    "Elbotola AR : HTTP 403",
+    "Elbotola Botola : HTTP 403",
+    "Elbotola FR : HTTP 403"
   ],
-  "itemsRead": 36,
+  "itemsRead": 12,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "washington-confirme-que-la-treve-de-noel-entre-la-russie-1ca22f"
+    "trois-grandes-entreprises-en-lice-pour-un-tunnel-routier-f9990f"
   ],
   "approval": "required",
   "failed": 0,
