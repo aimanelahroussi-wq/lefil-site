@@ -1,18 +1,16 @@
 {
-  "at": "2026-12-25T13:40:46.852Z",
+  "at": "2026-12-25T13:50:42.635Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [
-    "Elbotola Botola : HTTP 403",
-    "Elbotola FR : HTTP 403",
-    "Elbotola AR : HTTP 403"
+    "Al Arabiya : HTTP 403"
   ],
-  "itemsRead": 12,
+  "itemsRead": 36,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "nouvelles-morts-de-migrants-par-le-froid-aux-frontieres-c4ce08"
+    "japon-fuite-de-donnees-de-300-000-personnes-apres-une-cy-ed6c4b"
   ],
   "approval": "required",
   "failed": 0,
