@@ -1,18 +1,14 @@
 {
-  "at": "2026-12-25T11:20:50.818Z",
+  "at": "2026-12-25T11:25:43.199Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [
-    "Elbotola FR : HTTP 403",
-    "Elbotola Botola : HTTP 403",
-    "Elbotola AR : HTTP 403"
-  ],
-  "itemsRead": 12,
+  "feedsFailed": [],
+  "itemsRead": 44,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "cyberattaque-au-japon-menacant-les-donnees-de-300-000-pe-dd5bd6"
+    "celebrites-et-officiels-reunis-au-caire-pour-les-funerai-8af883"
   ],
   "approval": "required",
   "failed": 0,
