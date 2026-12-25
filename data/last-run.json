@@ -1,16 +1,18 @@
 {
-  "at": "2026-12-25T09:10:40.677Z",
-  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-25T09:21:15.168Z",
+  "model": "gemini-flash-latest",
   "feeds": 79,
   "feedsFailed": [
-    "Al Arabiya : HTTP 403"
+    "Elbotola AR : HTTP 403",
+    "Elbotola FR : HTTP 403",
+    "Elbotola Botola : HTTP 403"
   ],
-  "itemsRead": 36,
+  "itemsRead": 12,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "hind-zemmama-devient-la-premiere-marocaine-a-gravir-les-2f0e48"
+    "le-repos-biologique-de-la-sardine-plonge-les-poissonnier-431e79"
   ],
   "approval": "required",
   "failed": 0,
