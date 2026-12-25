@@ -1,18 +1,16 @@
 {
-  "at": "2026-12-25T15:40:34.478Z",
+  "at": "2026-12-25T15:50:39.127Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [
-    "Elbotola Botola : HTTP 403",
-    "Elbotola AR : HTTP 403",
-    "Elbotola FR : HTTP 403"
+    "Al Arabiya : HTTP 403"
   ],
-  "itemsRead": 12,
+  "itemsRead": 36,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "casablanca-saisie-importante-de-peaux-de-bovins-et-de-po-dd8518"
+    "decouverte-de-74-roquettes-grad-en-irak-liees-a-daech-014afd"
   ],
   "approval": "required",
   "failed": 0,
