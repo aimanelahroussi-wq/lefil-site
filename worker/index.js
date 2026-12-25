@@ -1504,6 +1504,10 @@ async function runAutomation(env, opts = {}) {
   if (control.requireApproval && !approvalOn) log('Scoop212: approbation activée mais Telegram non configuré (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID manquants) → publication directe');
   log('Scoop212 cron: IA = Gemini' + (approvalOn ? ' · approbation Telegram' : ' · publication directe'));
 
+  // Article choisi depuis la liste fraîche sur Telegram → génération prioritaire (à toute minute)
+  const queued = await processFreshQueue(env, log, control);
+  if (queued) return done(queued.summary);
+
   // Toutes les 15 min : envoyer la liste des articles frais sur Telegram pour sélection manuelle
   if (now.getUTCMinutes() % 15 === 0 && env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
     return sendFreshArticleList(env, log);
@@ -1715,8 +1719,17 @@ async function sendFreshArticleList(env, log) {
   const enabledFeeds = allFeeds.filter((f) => f.enabled !== false);
   enabledFeeds.sort((a, b) => (b.priority || 5) - (a.priority || 5));
 
-  // Récupère TOUS les flux (pas de batching)
-  const results = await Promise.all(enabledFeeds.map(async (feed) => {
+  // Cloudflare plafonne les sous-requêtes par invocation (50 en plan gratuit) : on n'interroge
+  // qu'un quart des flux par créneau de 15 min, réparti par priorité (round-robin sur la liste triée).
+  // Chaque flux est ainsi couvert une fois par heure.
+  const groups = [[], [], [], []];
+  enabledFeeds.forEach((f, i) => groups[i % groups.length].push(f));
+  const slot = Math.floor(now.getTime() / (15 * 60 * 1000));
+  const partIdx = slot % groups.length;
+  const sliceFeeds = groups[partIdx];
+  if (log) log('Scoop212 freshlist: volet ' + (partIdx + 1) + '/' + groups.length + ' — ' + sliceFeeds.length + ' flux');
+
+  const results = await Promise.all(sliceFeeds.map(async (feed) => {
     try { return { feed, items: await fetchFeed(feed) }; }
     catch (e) { return null; }
   }));
@@ -1766,13 +1779,21 @@ async function sendFreshArticleList(env, log) {
 
   const top = scored.slice(0, 15);
   if (top.length === 0) {
-    if (log) log('Scoop212 freshlist: aucun article frais');
-    await tgApi(env, 'sendMessage', { chat_id: env.TELEGRAM_CHAT_ID, text: '📰 Aucun article frais dans les 24h.', disable_web_page_preview: true });
+    if (log) log('Scoop212 freshlist: aucun article frais (volet ' + (partIdx + 1) + '/' + groups.length + ')');
     return { ok: true, count: 0 };
   }
 
-  // Stocke dans data/freshlist.json pour pouvoir résoudre le hash au clic
+  // Fusionne avec la liste précédente (2 h max, 30 entrées max) pour que les boutons
+  // des messages Telegram récents restent cliquables.
+  let prevList = {};
+  try { prevList = (await readRepoJson(env, 'data/freshlist.json')) || {}; } catch (e) { prevList = {}; }
+  const nowMs = now.getTime();
+  const kept = Object.entries(prevList)
+    .filter(([, v]) => v && v.at && nowMs - Date.parse(v.at) < 2 * 3600 * 1000)
+    .sort((a, b) => Date.parse(b[1].at) - Date.parse(a[1].at))
+    .slice(0, 30);
   const freshlist = {};
+  for (const [k, v] of kept) freshlist[k] = v;
   for (const s of top) {
     const hash = (await sha1Hex(s.it.link || s.it.title)).slice(0, 6);
     freshlist[hash] = {
@@ -1786,22 +1807,27 @@ async function sendFreshArticleList(env, log) {
       bodyText: s.it.bodyText || '',
       categories: s.it.categories || [],
       image: s.it.image || '',
-      score: s.score
+      score: s.score,
+      at: now.toISOString()
     };
   }
   await commitFiles(env, 'freshlist: mise à jour (' + now.toISOString().slice(0, 16) + 'Z)', { 'data/freshlist.json': JSON.stringify(freshlist, null, 2) + '\n' });
 
-  // Construit le message Telegram
-  const lines = ['📰 Nouveaux articles frais — Scoop212', '', 'Sélectionne ceux à publier :', ''];
-  const keyboard = [];
+  // Construit le message Telegram (articles numérotés → boutons ✅ 1 … ✅ 15)
+  const lines = ['📰 Nouveaux articles frais — Scoop212 (volet ' + (partIdx + 1) + '/' + groups.length + ')', '', 'Choisis avec ✅ N ci-dessous :', ''];
+  const buttons = [];
+  let n = 0;
   for (const s of top) {
     const hash = (await sha1Hex(s.it.link || s.it.title)).slice(0, 6);
     const title = String(s.it.title || '').slice(0, 55);
     const feedName = String(s.it.feed && s.it.feed.name || '').slice(0, 25);
     const ageH = Math.round(((now.getTime() - s.it.date.getTime()) / 36e5) * 10) / 10;
-    lines.push(scoreEmoji(s.score) + ' ' + title + ' — ' + feedName + ' (' + ageH + 'h)');
-    keyboard.push([{ text: '✅ Publier', callback_data: 'pub:' + hash }]);
+    n++;
+    lines.push(n + '. ' + scoreEmoji(s.score) + ' ' + title + ' — ' + feedName + ' (' + ageH + 'h)');
+    buttons.push({ text: '✅ ' + n, callback_data: 'pub:' + hash });
   }
+  const keyboard = [];
+  for (let i = 0; i < buttons.length; i += 3) keyboard.push(buttons.slice(i, i + 3));
   keyboard.push([{ text: '❌ Tout ignorer', callback_data: 'skip:all' }]);
 
   const text = lines.join('\n').slice(0, 4000);
@@ -1822,58 +1848,169 @@ function scoreEmoji(score) {
   return '•';
 }
 
-/* Sélectionne un article depuis la liste fraîche : le déplace vers data/pending/ pour approbation. */
+/* Sélectionne un article depuis la liste fraîche : l'ajoute à la file de génération
+   (data/queue.json). Le cron suivant rédige FR/EN/AR, choisit l'image et envoie la carte d'approbation. */
 async function handleFreshlistPublish(env, chatId, hash, answer, cq) {
   const freshlist = await readRepoJson(env, 'data/freshlist.json') || {};
   const item = freshlist[hash];
   if (!item) {
-    await answer('Article introuvable dans la liste fraîche');
+    await answer('Article introuvable dans la liste fraîche (déjà traité ?)');
     if (cq.message && cq.message.message_id) await tgApi(env, 'editMessageReplyMarkup', { chat_id: chatId, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
     return new Response('not found', { status: 404 });
   }
-  const pendingPath = 'data/pending/' + hash + '.json';
-  const bundle = {
-    id: hash,
+  const queue = await readRepoJson(env, 'data/queue.json') || {};
+  const already = !!queue[hash];
+  queue[hash] = {
     hash: hash,
-    createdAt: new Date().toISOString(),
-    model: 'freshlist-selection',
-    sourceUrl: item.link,
-    sourceTitle: item.feed,
-    feed: item.feed,
-    posts: [
-      {
-        slug: slugify(item.title) + '-' + hash + '-' + item.lang,
-        title: item.title,
-        excerpt: '',
-        content: '',
-        category: item.category || 'CULTURE',
-        section: '',
-        lang: item.lang,
-        author: 'Rédaction',
-        date: item.date,
-        readingTime: '3 MIN',
-        image: item.image,
-        imageCaption: '',
-        sourceUrl: item.link,
-        sourceTitle: item.feed
-      }
-    ]
+    feed: item.feed || '',
+    feedUrl: item.feedUrl || '',
+    lang: item.lang || '',
+    category: item.category || '',
+    title: item.title || '',
+    link: item.link || '',
+    date: item.date || '',
+    bodyText: item.bodyText || '',
+    categories: item.categories || [],
+    image: item.image || '',
+    requestedAt: new Date().toISOString(),
+    attempts: 0
   };
   try {
-    await commitFiles(env, 'freshlist: approbation (' + hash + ')', {
-      [pendingPath]: JSON.stringify(bundle, null, 2) + '\n',
-      'data/freshlist.json': null
-    });
-    delete freshlist[hash];
-    await commitFiles(env, 'freshlist: retiré (' + hash + ')', { 'data/freshlist.json': JSON.stringify(freshlist, null, 2) + '\n' });
+    await commitFiles(env, 'freshlist: sélection → file de génération (' + hash + ')', { 'data/queue.json': JSON.stringify(queue, null, 2) + '\n' });
   } catch (e) {
     await answer('Échec GitHub : ' + (e && e.message ? e.message : e));
     return new Response('commit failed', { status: 500 });
   }
-  await answer('Article ajouté à l’attente d’approbation');
-  if (cq.message && cq.message.message_id) await tgApi(env, 'editMessageReplyMarkup', { chat_id: chatId, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
-  await sendApprovalPrompt(env, bundle, () => {});
+  await answer(already ? '⏳ Déjà en file — génération en cours' : '✅ En file — génération FR/EN/AR puis carte d’approbation (~1 min)');
   return new Response('ok', { status: 200 });
+}
+
+/* Génère un article choisi dans la liste fraîche : Firecrawl → Gemini FR/EN/AR → image → carte d'approbation. */
+const FRESH_QUEUE_MAX_ATTEMPTS = 3;
+async function processFreshQueue(env, log, control) {
+  const queue = await readRepoJson(env, 'data/queue.json');
+  if (!queue || typeof queue !== 'object') return null;
+  const hashes = Object.keys(queue);
+  if (!hashes.length) return null;
+  const hash = hashes[0];
+  const item = queue[hash] || {};
+  const restQueue = Object.assign({}, queue);
+  delete restQueue[hash];
+  const queueFile = () => ({ 'data/queue.json': (Object.keys(restQueue).length ? JSON.stringify(restQueue, null, 2) : '{}') + '\n' });
+  const removeFresh = async (files) => {
+    const freshlist = await readRepoJson(env, 'data/freshlist.json');
+    if (freshlist && freshlist[hash]) {
+      delete freshlist[hash];
+      files['data/freshlist.json'] = JSON.stringify(freshlist, null, 2) + '\n';
+    }
+    return files;
+  };
+
+  const date = new Date(item.date || '');
+  if (isNaN(date.getTime())) date.setTime(Date.now());
+  const it = {
+    feed: { name: item.feed || 'Source', url: item.feedUrl || '', lang: item.lang || '', category: item.category || '', priority: 5 },
+    raw: { creator: '', categories: item.categories || [] },
+    title: item.title || '',
+    link: item.link || '',
+    key: 't:' + (normTitle(item.title) || item.link || hash),
+    date,
+    fresh: true,
+    bodyText: item.bodyText || '',
+    categories: item.categories || [],
+    image: item.image || '',
+    priority: 5,
+    hash
+  };
+
+  // Déjà publié ou déjà en attente d'approbation ? → retire simplement de la file
+  const paths = await getTreePaths(env);
+  if ([...paths].some((p) => p.indexOf('-' + hash + '-') !== -1)) {
+    const files = await removeFresh(queueFile());
+    await commitFiles(env, 'freshlist: déjà traité (' + hash + ')', files);
+    if (log) log('Scoop212 freshlist: article déjà publié ou en attente (' + hash + ')');
+    return { processed: true, summary: 'liste fraîche : déjà traité (' + hash + ')' };
+  }
+
+  const tgOn = !!(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID);
+  try {
+    if (!env.GEMINI_API_KEY || !env.GITHUB_TOKEN) throw new Error('GEMINI_API_KEY ou GITHUB_TOKEN manquant');
+    await enrichItem(it, env);
+    const { byLang, model, stories } = await generateStories(env, it);
+    // Image garantie : source → fallback web → vision relaxée → image par défaut.
+    let chosen = '';
+    const primary = it.pageImage || it.image || '';
+    if (primary) {
+      const img = await downloadImage(primary);
+      const ok = img ? await isImageClean(env, img) : false;
+      if (ok) { chosen = primary; }
+      else if (log) log('Scoop212 freshlist image: source refusée (logo/texte) — ' + primary.slice(0, 120));
+    }
+    if (!chosen) {
+      const fallback = await findFallbackImage(env, it, stories, primary);
+      if (fallback) { chosen = fallback; }
+      else {
+        const cands = [];
+        if (primary) cands.push(primary);
+        if (it.pageImage && it.pageImage !== primary) cands.push(it.pageImage);
+        for (const u of cands) {
+          const img = await downloadImage(u);
+          if (img) { chosen = u; break; }
+        }
+      }
+    }
+    if (!chosen) chosen = DEFAULT_IMAGE;
+    it.pageImage = chosen;
+    const builtPosts = [];
+    for (const lang of LANGS) {
+      const st = byLang.get(lang);
+      if (!st) continue;
+      builtPosts.push(buildPost(it, st, hash));
+    }
+    if (!builtPosts.length) throw new Error('aucun article généré');
+    const files = await removeFresh(queueFile());
+    if (control && control.requireApproval && tgOn) {
+      const pendingId = String(builtPosts[0].slug || '').replace(/-[a-z]{2}$/, '') || hash;
+      const bundle = {
+        id: pendingId,
+        hash: hash,
+        createdAt: new Date().toISOString(),
+        model,
+        sourceUrl: it.link || '',
+        sourceTitle: it.raw.creator || it.feed.name || '',
+        feed: it.feed.name || '',
+        posts: builtPosts
+      };
+      files['data/pending/' + pendingId + '.json'] = JSON.stringify(bundle, null, 2) + '\n';
+      const sha = await commitFiles(env, 'freshlist: généré → en attente d’approbation (' + hash + ')', files);
+      if (log) log('Scoop212 freshlist: en attente d’approbation ' + pendingId + ' (' + builtPosts.map((p) => p.lang).join(' · ') + ') @ ' + sha);
+      await sendApprovalPrompt(env, bundle, log);
+      return { processed: true, summary: 'liste fraîche : en attente d’approbation ' + pendingId };
+    }
+    for (const post of builtPosts) files['data/posts/' + post.slug + '.json'] = JSON.stringify(post, null, 2) + '\n';
+    const sha = await commitFiles(env, 'freshlist: publié (' + hash + ')', files);
+    if (log) log('Scoop212 freshlist: publié ' + builtPosts.map((p) => p.slug).join(' · ') + ' @ ' + sha);
+    try { await runSocial(env, builtPosts, log); } catch (e) { if (log) log('Scoop212 social: ' + (e && e.message ? e.message : e)); }
+    await sendTelegram(env, '✅ Scoop212 — article publié : ' + String(builtPosts[0].title || hash));
+    return { processed: true, summary: 'liste fraîche : publié (' + hash + ')' };
+  } catch (e) {
+    const msg = e && e.message ? e.message : String(e);
+    const attempts = (Number(item.attempts) || 0) + 1;
+    if (log) log('Scoop212 freshlist: échec génération ' + hash + ' (' + attempts + '/' + FRESH_QUEUE_MAX_ATTEMPTS + ') — ' + msg);
+    try {
+      if (attempts < FRESH_QUEUE_MAX_ATTEMPTS) {
+        restQueue[hash] = Object.assign({}, item, { attempts, lastError: msg.slice(0, 300) });
+        await commitFiles(env, 'freshlist: échec génération, nouvel essai (' + hash + ') ' + attempts + '/' + FRESH_QUEUE_MAX_ATTEMPTS, queueFile());
+      } else {
+        const files = await removeFresh(queueFile());
+        await commitFiles(env, 'freshlist: échec définitif (' + hash + ')', files);
+        await sendTelegram(env, '❌ Scoop212 — échec de génération pour « ' + String(it.title || hash).slice(0, 80) + ' » (' + FRESH_QUEUE_MAX_ATTEMPTS + ' essais) : ' + msg.slice(0, 200));
+      }
+    } catch (e2) {
+      if (log) log('Scoop212 freshlist: file non mise à jour — ' + (e2 && e2.message ? e2.message : e2));
+    }
+    return { processed: true, summary: 'liste fraîche : échec génération (' + attempts + '/' + FRESH_QUEUE_MAX_ATTEMPTS + ')' };
+  }
 }
 
 /* Ignore un article depuis la liste fraîche (supprime de freshlist.json). */
