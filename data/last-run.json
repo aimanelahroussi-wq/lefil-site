@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-25T01:25:35.783Z",
+  "at": "2026-12-25T01:35:49.259Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [],
-  "itemsRead": 44,
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "marrakech-se-prepare-pour-la-quatrieme-edition-du-festiv-37c60a"
+    "francois-cheng-adresse-une-hymne-de-noel-aux-lecteurs-267e1a"
   ],
   "approval": "required",
   "failed": 0,
