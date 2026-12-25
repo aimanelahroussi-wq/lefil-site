@@ -1,18 +1,16 @@
 {
-  "at": "2026-12-25T11:40:36.681Z",
+  "at": "2026-12-25T11:50:43.941Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [
-    "Elbotola AR : HTTP 403",
-    "Elbotola Botola : HTTP 403",
-    "Elbotola FR : HTTP 403"
+    "Al Arabiya : HTTP 403"
   ],
-  "itemsRead": 12,
+  "itemsRead": 36,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "l-algerie-rapatrie-49-marocains-par-le-passage-de-zouj-b-6dfe3b"
+    "bilan-fifa-2026-deux-selections-arabes-dans-le-top-10-mo-75fbae"
   ],
   "approval": "required",
   "failed": 0,
