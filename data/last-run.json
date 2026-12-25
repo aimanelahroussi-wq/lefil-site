@@ -1,14 +1,16 @@
 {
-  "at": "2026-12-25T13:05:41.086Z",
+  "at": "2026-12-25T13:10:51.479Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 44,
+  "feedsFailed": [
+    "Al Arabiya : HTTP 403"
+  ],
+  "itemsRead": 36,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "le-roi-mohammed-vi-decore-97-fonctionnaires-du-ministere-3cf188"
+    "michael-burry-achete-des-parts-chez-le-plus-grand-promot-d32b6a"
   ],
   "approval": "required",
   "failed": 0,
