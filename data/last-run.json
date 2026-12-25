@@ -1,18 +1,14 @@
 {
-  "at": "2026-12-25T14:20:43.830Z",
+  "at": "2026-12-25T14:25:38.800Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [
-    "Elbotola Botola : HTTP 403",
-    "Elbotola FR : HTTP 403",
-    "Elbotola AR : HTTP 403"
-  ],
-  "itemsRead": 12,
+  "feedsFailed": [],
+  "itemsRead": 44,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "violences-dans-un-lycee-a-moulay-idriss-zerhoun-trois-bl-18f656"
+    "le-parlement-marocain-adopte-les-reformes-des-systemes-d-c2534b"
   ],
   "approval": "required",
   "failed": 0,
