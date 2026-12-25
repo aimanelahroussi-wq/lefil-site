@@ -1,14 +1,16 @@
 {
-  "at": "2026-12-25T10:05:57.534Z",
-  "model": "gemini-flash-latest",
+  "at": "2026-12-25T10:10:38.582Z",
+  "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 44,
+  "feedsFailed": [
+    "Al Arabiya : HTTP 403"
+  ],
+  "itemsRead": 36,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "le-kawkab-marrakech-affronte-le-fus-rabat-pour-la-tete-d-71f38c"
+    "les-arrets-de-yassine-bounou-impressionnent-lamine-yamal-c9f846"
   ],
   "approval": "required",
   "failed": 0,
