@@ -1,16 +1,18 @@
 {
-  "at": "2026-12-25T12:10:49.681Z",
-  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-25T12:21:30.350Z",
+  "model": "gemini-3.5-flash",
   "feeds": 79,
   "feedsFailed": [
-    "Al Arabiya : HTTP 403"
+    "Elbotola Botola : HTTP 403",
+    "Elbotola AR : HTTP 403",
+    "Elbotola FR : HTTP 403"
   ],
-  "itemsRead": 36,
+  "itemsRead": 12,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "bilan-fifa-2026-deux-selections-arabes-dans-le-top-10-mo-75fbae"
+    "maroc-la-dgi-detaille-la-feuille-de-route-fiscale-2027-2-122415"
   ],
   "approval": "required",
   "failed": 0,
