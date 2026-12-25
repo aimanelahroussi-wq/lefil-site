@@ -1,16 +1,14 @@
 {
-  "at": "2026-12-25T09:50:46.519Z",
-  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-25T09:56:29.969Z",
+  "model": "gemini-3.5-flash",
   "feeds": 79,
-  "feedsFailed": [
-    "Al Arabiya : HTTP 403"
-  ],
-  "itemsRead": 36,
+  "feedsFailed": [],
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "yassine-bounou-impressionne-lamine-yamal-lors-d-un-entra-c9f846"
+    "le-livre-nouvel-accessoire-de-luxe-et-symbole-d-elite-se-9d89e6"
   ],
   "approval": "required",
   "failed": 0,
