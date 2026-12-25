@@ -1,24 +1,13 @@
 {
-  "at": "2026-12-25T15:25:42.636Z",
-  "model": "gemini-3.5-flash-lite",
-  "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 44,
-  "candidates": 1,
+  "at": "2026-12-25T15:35:31.129Z",
+  "failed": 1,
   "publishedFiles": 0,
-  "pendingFiles": 3,
-  "pendingBundles": [
-    "marrakech-lance-les-examens-medicaux-et-vaccinations-pou-58671a"
+  "error": "échec auto — \"Noël sans stollen, ce n'est pas Noël\" : les secrets de fabrication de la célèbre brioche allemande : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
+  "consecutiveFailures": 1,
+  "failures": [
+    "échec auto — \"Noël sans stollen, ce n'est pas Noël\" : les secrets de fabrication de la célèbre brioche allemande : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
   ],
-  "approval": "required",
-  "failed": 0,
-  "failures": [],
-  "consecutiveFailures": 0,
   "recentFailures": [
-    {
-      "at": "2026-12-25T06:40:28.180Z",
-      "error": "échec auto — \"بطاقات المتفجرات\" تدفع منجميين تقليديين إلى التصعيد في إقليم الرشيدية : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3."
-    },
     {
       "at": "2026-12-25T06:50:27.836Z",
       "error": "échec auto — حصاد العلوم 2026.. علاجات جديدة وأرقام قياسية في الفضاء : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite fo"
@@ -54,6 +43,10 @@
     {
       "at": "2026-12-25T14:10:35.194Z",
       "error": "échec auto — اليابان تعلن تسريب بيانات 300 ألف شخص إثر هجوم إلكتروني : aucune story valide dans la réponse Gemini"
+    },
+    {
+      "at": "2026-12-25T15:35:31.129Z",
+      "error": "échec auto — \"Noël sans stollen, ce n'est pas Noël\" : les secrets de fabrication de la célèbre brioche allemande : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your"
     }
   ],
   "requestHandled": ""
