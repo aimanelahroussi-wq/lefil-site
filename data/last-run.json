@@ -1,12 +1,23 @@
 {
-  "at": "2026-12-25T15:35:31.129Z",
-  "failed": 1,
-  "publishedFiles": 0,
-  "error": "échec auto — \"Noël sans stollen, ce n'est pas Noël\" : les secrets de fabrication de la célèbre brioche allemande : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
-  "consecutiveFailures": 1,
-  "failures": [
-    "échec auto — \"Noël sans stollen, ce n'est pas Noël\" : les secrets de fabrication de la célèbre brioche allemande : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
+  "at": "2026-12-25T15:40:34.478Z",
+  "model": "gemini-3.5-flash-lite",
+  "feeds": 79,
+  "feedsFailed": [
+    "Elbotola Botola : HTTP 403",
+    "Elbotola AR : HTTP 403",
+    "Elbotola FR : HTTP 403"
   ],
+  "itemsRead": 12,
+  "candidates": 1,
+  "publishedFiles": 0,
+  "pendingFiles": 3,
+  "pendingBundles": [
+    "casablanca-saisie-importante-de-peaux-de-bovins-et-de-po-dd8518"
+  ],
+  "approval": "required",
+  "failed": 0,
+  "failures": [],
+  "consecutiveFailures": 0,
   "recentFailures": [
     {
       "at": "2026-12-25T06:50:27.836Z",
