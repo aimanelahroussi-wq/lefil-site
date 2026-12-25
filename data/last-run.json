@@ -1,14 +1,16 @@
 {
-  "at": "2026-12-25T01:05:36.784Z",
+  "at": "2026-12-25T01:10:43.540Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 44,
+  "feedsFailed": [
+    "Al Arabiya : HTTP 403"
+  ],
+  "itemsRead": 36,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "marrakech-se-prepare-a-accueillir-la-quatrieme-edition-d-37c60a"
+    "cuba-pret-a-affronter-toute-operation-militaire-des-etat-4870c3"
   ],
   "approval": "required",
   "failed": 0,
