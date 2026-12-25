@@ -1,18 +1,16 @@
 {
-  "at": "2026-12-25T12:40:40.892Z",
+  "at": "2026-12-25T12:51:11.807Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [
-    "Elbotola FR : HTTP 403",
-    "Elbotola Botola : HTTP 403",
-    "Elbotola AR : HTTP 403"
+    "Al Arabiya : HTTP 403"
   ],
-  "itemsRead": 12,
+  "itemsRead": 36,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "samsung-devoile-ses-nouveaux-appareils-electromenagers-d-cd2693"
+    "spicejet-risque-de-perdre-tous-ses-boeing-d-ici-quelques-25ad27"
   ],
   "approval": "required",
   "failed": 0,
