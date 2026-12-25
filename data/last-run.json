@@ -1,11 +1,11 @@
 {
-  "at": "2026-12-25T04:40:28.077Z",
+  "at": "2026-12-25T04:50:27.471Z",
   "failed": 1,
   "publishedFiles": 0,
-  "error": "échec auto — خلاف حزبي يربك دورة مجلس البيضاء : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
-  "consecutiveFailures": 1,
+  "error": "échec auto — الصين.. عودة فيروس لم يظهر منذ 2015 : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
+  "consecutiveFailures": 2,
   "failures": [
-    "échec auto — خلاف حزبي يربك دورة مجلس البيضاء : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
+    "échec auto — الصين.. عودة فيروس لم يظهر منذ 2015 : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
   ],
   "recentFailures": [
     {
@@ -31,6 +31,10 @@
     {
       "at": "2026-12-25T04:40:28.077Z",
       "error": "échec auto — خلاف حزبي يربك دورة مجلس البيضاء : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features a"
+    },
+    {
+      "at": "2026-12-25T04:50:27.471Z",
+      "error": "échec auto — الصين.. عودة فيروس لم يظهر منذ 2015 : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest feature"
     }
   ],
   "requestHandled": ""
