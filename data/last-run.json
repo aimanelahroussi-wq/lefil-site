@@ -1,14 +1,16 @@
 {
-  "at": "2026-12-25T09:05:35.889Z",
+  "at": "2026-12-25T09:10:40.677Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 44,
+  "feedsFailed": [
+    "Al Arabiya : HTTP 403"
+  ],
+  "itemsRead": 36,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "le-festival-international-du-conte-de-marrakech-revient-37c60a"
+    "hind-zemmama-devient-la-premiere-marocaine-a-gravir-les-2f0e48"
   ],
   "approval": "required",
   "failed": 0,
