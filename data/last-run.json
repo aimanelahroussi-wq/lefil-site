@@ -1,16 +1,18 @@
 {
-  "at": "2026-12-25T17:35:42.970Z",
+  "at": "2026-12-25T17:40:40.500Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 48,
-  "candidates": 1,
-  "publishedFiles": 0,
-  "pendingFiles": 3,
-  "pendingBundles": [
-    "le-photographe-douglas-corrance-immortalise-les-bureaux-c1597d"
+  "feedsFailed": [
+    "Elbotola AR : HTTP 403",
+    "Elbotola FR : HTTP 403",
+    "Elbotola Botola : HTTP 403"
   ],
-  "approval": "required",
+  "itemsRead": 12,
+  "candidates": 1,
+  "publishedFiles": 3,
+  "pendingFiles": 0,
+  "pendingBundles": [],
+  "approval": "off",
   "failed": 0,
   "failures": [],
   "consecutiveFailures": 0,
