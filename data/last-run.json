@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-25T02:25:36.143Z",
+  "at": "2026-12-25T02:35:45.392Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [],
-  "itemsRead": 44,
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "le-festival-international-du-conte-de-marrakech-revient-37c60a"
+    "le-poete-francois-cheng-adresse-une-hymne-de-noel-surpri-267e1a"
   ],
   "approval": "required",
   "failed": 0,
