@@ -1,14 +1,16 @@
 {
-  "at": "2026-12-25T08:05:34.343Z",
+  "at": "2026-12-25T08:10:45.734Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 44,
+  "feedsFailed": [
+    "Al Arabiya : HTTP 403"
+  ],
+  "itemsRead": 36,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "le-festival-international-du-conte-de-marrakech-revient-37c60a"
+    "une-grand-mere-marocaine-devient-la-premiere-femme-a-gra-2f0e48"
   ],
   "approval": "required",
   "failed": 0,
