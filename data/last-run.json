@@ -1,14 +1,18 @@
 {
-  "at": "2026-12-25T03:36:12.144Z",
-  "model": "gemini-3.5-flash",
+  "at": "2026-12-25T03:41:36.437Z",
+  "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 48,
+  "feedsFailed": [
+    "Elbotola FR : HTTP 403",
+    "Elbotola AR : HTTP 403",
+    "Elbotola Botola : HTTP 403"
+  ],
+  "itemsRead": 12,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "francois-cheng-adresse-par-surprise-une-hymne-de-noel-au-267e1a"
+    "le-severe-secheresse-frappe-durement-les-lacs-de-l-amazo-8b4236"
   ],
   "approval": "required",
   "failed": 0,
