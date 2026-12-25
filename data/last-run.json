@@ -1,18 +1,14 @@
 {
-  "at": "2026-12-25T17:21:02.522Z",
+  "at": "2026-12-25T17:25:38.197Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [
-    "Elbotola Botola : HTTP 403",
-    "Elbotola FR : HTTP 403",
-    "Elbotola AR : HTTP 403"
-  ],
-  "itemsRead": 12,
+  "feedsFailed": [],
+  "itemsRead": 44,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "ouarzazate-un-ex-maire-en-prison-pour-corruption-et-deto-fa8fa1"
+    "marrakech-safi-la-nouvelle-directrice-de-la-sante-entame-b8a2ea"
   ],
   "approval": "required",
   "failed": 0,
