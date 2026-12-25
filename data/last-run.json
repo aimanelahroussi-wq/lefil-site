@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-25T05:26:02.988Z",
-  "model": "gemini-3.5-flash",
+  "at": "2026-12-25T05:35:46.252Z",
+  "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [],
-  "itemsRead": 44,
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "marrakech-accueille-la-4e-edition-du-festival-internatio-37c60a"
+    "sept-looks-de-series-marquants-en-2026-decryptes-4f2380"
   ],
   "approval": "required",
   "failed": 0,
