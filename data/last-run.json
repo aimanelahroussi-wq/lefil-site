@@ -1,14 +1,16 @@
 {
-  "at": "2026-12-25T17:05:59.987Z",
-  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-25T17:14:08.496Z",
+  "model": "gemini-3.5-flash",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 44,
+  "feedsFailed": [
+    "Al Arabiya : HTTP 403"
+  ],
+  "itemsRead": 36,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "marrakech-safi-la-nouvelle-directrice-de-la-sante-entame-b8a2ea"
+    "le-koweit-denonce-des-attaques-de-drones-venues-du-terri-2f974b"
   ],
   "approval": "required",
   "failed": 0,
