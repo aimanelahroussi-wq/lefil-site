@@ -1,16 +1,18 @@
 {
-  "at": "2026-12-25T00:10:40.170Z",
+  "at": "2026-12-25T00:20:48.619Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [
-    "Al Arabiya : HTTP 403"
+    "Elbotola AR : HTTP 403",
+    "Elbotola Botola : HTTP 403",
+    "Elbotola FR : HTTP 403"
   ],
-  "itemsRead": 36,
+  "itemsRead": 12,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "un-secret-nucleaire-decouvert-dans-les-archives-de-la-na-d842f2"
+    "reactions-contrastees-apres-la-victoire-du-raja-face-au-67bd94"
   ],
   "approval": "required",
   "failed": 0,
