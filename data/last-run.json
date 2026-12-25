@@ -1,14 +1,16 @@
 {
-  "at": "2026-12-25T11:05:39.999Z",
+  "at": "2026-12-25T11:10:46.012Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 44,
+  "feedsFailed": [
+    "Al Arabiya : HTTP 403"
+  ],
+  "itemsRead": 36,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "baisse-notable-de-la-mortalite-maternelle-au-maroc-selon-31ba61"
+    "bilan-fifa-2026-le-maroc-et-l-espagne-a-l-honneur-75fbae"
   ],
   "approval": "required",
   "failed": 0,
