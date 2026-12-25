@@ -1,16 +1,14 @@
 {
-  "at": "2026-12-25T08:50:47.419Z",
+  "at": "2026-12-25T08:55:43.362Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [
-    "Al Arabiya : HTTP 403"
-  ],
-  "itemsRead": 36,
+  "feedsFailed": [],
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "hind-zemmama-devient-la-premiere-marocaine-a-gravir-les-2f0e48"
+    "george-michael-raconte-par-son-biographe-sathnam-sangher-b90d89"
   ],
   "approval": "required",
   "failed": 0,
