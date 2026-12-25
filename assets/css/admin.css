@@ -33,13 +33,13 @@ body {
 }
 
 .admin-logo {
-  font-size: 28px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
   color: var(--fg);
   text-decoration: none;
   border: none;
 }
+.admin-logo img { display: block; height: 34px; width: auto; }
 .admin-logo:hover { color: var(--accent); }
 
 .admin-divider { color: var(--muted); margin: 0 8px; }
