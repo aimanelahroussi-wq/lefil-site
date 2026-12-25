@@ -1,14 +1,18 @@
 {
-  "at": "2026-12-25T01:35:49.259Z",
+  "at": "2026-12-25T01:40:38.222Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 48,
+  "feedsFailed": [
+    "Elbotola FR : HTTP 403",
+    "Elbotola Botola : HTTP 403",
+    "Elbotola AR : HTTP 403"
+  ],
+  "itemsRead": 12,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "francois-cheng-adresse-une-hymne-de-noel-aux-lecteurs-267e1a"
+    "des-syndicalistes-esperent-un-dialogue-sectoriel-regulie-2f143c"
   ],
   "approval": "required",
   "failed": 0,
