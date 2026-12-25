@@ -1,16 +1,14 @@
 {
-  "at": "2026-12-25T01:50:39.355Z",
+  "at": "2026-12-25T01:55:55.539Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [
-    "Al Arabiya : HTTP 403"
-  ],
-  "itemsRead": 36,
+  "feedsFailed": [],
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "l-afghanistan-annonce-une-frappe-au-pakistan-qui-rejette-b280ac"
+    "francois-cheng-adresse-une-magnifique-hymne-de-noel-aux-267e1a"
   ],
   "approval": "required",
   "failed": 0,
