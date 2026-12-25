@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-25T13:25:42.783Z",
+  "at": "2026-12-25T13:35:52.269Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [],
-  "itemsRead": 44,
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "le-roi-mohammed-vi-decore-97-fonctionnaires-du-ministere-3cf188"
+    "le-marche-du-jouet-signe-une-annee-historique-en-france-4c01e1"
   ],
   "approval": "required",
   "failed": 0,
