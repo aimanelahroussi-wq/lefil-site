@@ -1,14 +1,16 @@
 {
-  "at": "2026-12-25T00:05:35.657Z",
+  "at": "2026-12-25T00:10:40.170Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 44,
+  "feedsFailed": [
+    "Al Arabiya : HTTP 403"
+  ],
+  "itemsRead": 36,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "le-festival-international-du-conte-de-marrakech-revient-37c60a"
+    "un-secret-nucleaire-decouvert-dans-les-archives-de-la-na-d842f2"
   ],
   "approval": "required",
   "failed": 0,
