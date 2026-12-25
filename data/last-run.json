@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-25T03:55:45.305Z",
-  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-25T04:05:56.801Z",
+  "model": "gemini-3.5-flash",
   "feeds": 79,
   "feedsFailed": [],
-  "itemsRead": 48,
+  "itemsRead": 44,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "l-hymne-de-noel-de-francois-cheng-offert-au-figaro-267e1a"
+    "le-festival-international-du-conte-de-marrakech-revient-37c60a"
   ],
   "approval": "required",
   "failed": 0,
