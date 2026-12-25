@@ -1,18 +1,14 @@
 {
-  "at": "2026-12-25T03:41:36.437Z",
+  "at": "2026-12-25T03:55:45.305Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [
-    "Elbotola FR : HTTP 403",
-    "Elbotola AR : HTTP 403",
-    "Elbotola Botola : HTTP 403"
-  ],
-  "itemsRead": 12,
+  "feedsFailed": [],
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "le-severe-secheresse-frappe-durement-les-lacs-de-l-amazo-8b4236"
+    "l-hymne-de-noel-de-francois-cheng-offert-au-figaro-267e1a"
   ],
   "approval": "required",
   "failed": 0,
