@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-25T14:55:38.638Z",
+  "at": "2026-12-25T15:05:47.536Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [],
-  "itemsRead": 48,
+  "itemsRead": 44,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "prolonger-l-univers-de-rocky-apres-la-sortie-d-i-play-ro-7b2d9a"
+    "marrakech-lance-les-examens-medicaux-et-vaccinations-pou-58671a"
   ],
   "approval": "required",
   "failed": 0,
