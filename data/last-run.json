@@ -1,12 +1,19 @@
 {
-  "at": "2026-12-25T05:20:27.452Z",
-  "failed": 1,
+  "at": "2026-12-25T05:26:02.988Z",
+  "model": "gemini-3.5-flash",
+  "feeds": 79,
+  "feedsFailed": [],
+  "itemsRead": 44,
+  "candidates": 1,
   "publishedFiles": 0,
-  "error": "échec auto — مشروع قانون يعيد تنظيم الملك العمومي للمطارات ويغير \"قواعد الامتيازات\" : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
-  "consecutiveFailures": 6,
-  "failures": [
-    "échec auto — مشروع قانون يعيد تنظيم الملك العمومي للمطارات ويغير \"قواعد الامتيازات\" : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
+  "pendingFiles": 3,
+  "pendingBundles": [
+    "marrakech-accueille-la-4e-edition-du-festival-internatio-37c60a"
   ],
+  "approval": "required",
+  "failed": 0,
+  "failures": [],
+  "consecutiveFailures": 0,
   "recentFailures": [
     {
       "at": "2026-12-24T15:40:36.328Z",
