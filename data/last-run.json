@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-25T16:25:39.047Z",
+  "at": "2026-12-25T16:35:47.978Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [],
-  "itemsRead": 44,
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "marrakech-safi-la-nouvelle-directrice-de-la-sante-entame-b8a2ea"
+    "l-impact-revolutionnaire-du-micro-sur-l-art-des-crooners-c420cf"
   ],
   "approval": "required",
   "failed": 0,
