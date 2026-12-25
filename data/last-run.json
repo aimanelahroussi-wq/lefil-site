@@ -1,18 +1,16 @@
 {
-  "at": "2026-12-25T09:42:28.335Z",
+  "at": "2026-12-25T09:50:46.519Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [
-    "Elbotola Botola : HTTP 403",
-    "Elbotola FR : HTTP 403",
-    "Elbotola AR : HTTP 403"
+    "Al Arabiya : HTTP 403"
   ],
-  "itemsRead": 12,
+  "itemsRead": 36,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "rdn-mohamed-chouki-dissout-la-commission-preparatoire-de-305f97"
+    "yassine-bounou-impressionne-lamine-yamal-lors-d-un-entra-c9f846"
   ],
   "approval": "required",
   "failed": 0,
