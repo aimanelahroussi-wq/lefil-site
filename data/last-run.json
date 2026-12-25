@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-25T08:25:35.261Z",
-  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-25T08:36:29.199Z",
+  "model": "gemini-3.5-flash",
   "feeds": 79,
   "feedsFailed": [],
-  "itemsRead": 44,
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "le-festival-international-du-conte-de-marrakech-revient-37c60a"
+    "sathnam-sanghera-consacre-un-ouvrage-au-genie-de-george-b90d89"
   ],
   "approval": "required",
   "failed": 0,
