@@ -1,16 +1,14 @@
 {
-  "at": "2026-12-25T12:51:11.807Z",
+  "at": "2026-12-25T12:55:44.073Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [
-    "Al Arabiya : HTTP 403"
-  ],
-  "itemsRead": 36,
+  "feedsFailed": [],
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "spicejet-risque-de-perdre-tous-ses-boeing-d-ici-quelques-25ad27"
+    "le-marche-du-jouet-signe-une-annee-record-en-2026-selon-4c01e1"
   ],
   "approval": "required",
   "failed": 0,
