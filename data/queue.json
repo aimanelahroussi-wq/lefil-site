@@ -1,26 +1,17 @@
 {
-  "e96365": {
-    "hash": "e96365",
-    "feed": "La Vie Eco",
-    "feedUrl": "https://lavieeco.com/feed",
+  "515da4": {
+    "hash": "515da4",
+    "feed": "France 24",
+    "feedUrl": "https://www.france24.com/fr/rss",
     "lang": "fr",
     "category": "",
-    "title": "Fès : Un programme d’aménagement urbain de 532,5 MDH",
-    "link": "https://www.lavieeco.com/au-royaume/fes-un-programme-damenagement-urbain-de-5325-mdh/",
-    "date": "2026-12-24T17:10:28.000Z",
-    "bodyText": "Le programme est financé à hauteur de 106,5 MDH par la contribution de la Commune, soit 20 % du montant global, tandis que les 426 MDH restants devraient être mobilisés auprès du Fonds d’équipement communal (FEC). L’article Fès : Un programme d’aménagement urbain de 532,5 MDH est apparu en premier sur La Vie éco .",
-    "categories": [
-      "Au Royaume",
-      "Amégement urbain",
-      "budget 2027",
-      "commune",
-      "conseil communal",
-      "en-vedette",
-      "Fès",
-      "ville de Fès"
-    ],
-    "image": "https://www.lavieeco.com/wp-content/uploads/2026/09/vue-aerienne-que-faire-fes-1024x685.webp",
-    "requestedAt": "2026-12-25T10:51:01.823Z",
+    "title": "Cyberattaque : Macron presse l'Iran de cesser les \"actions hostiles\" contre la France",
+    "link": "https://www.france24.com/fr/vid%C3%A9o/20261225-cyberattaque-macron-presse-l-iran-de-cesser-les-actions-hostiles-contre-la-france",
+    "date": "2026-12-25T10:17:27.000Z",
+    "bodyText": "Emmanuel Macron a demandé jeudi au président iranien Massoud Pezeshkian de faire \"cesser\" les \"actions hostiles\" contre la France, Paris ayant accusé notamment l'Iran d'être à l'origine de cyberattaques d'ampleur en octobre contre des réfrigérateurs connectés, ce que Téhéran a de nouveau démenti. Analyse d'Anne Corpet, chorniqueuse international France 24.",
+    "categories": [],
+    "image": "https://s.france24.com/media/display/13d1ac88-004c-11f2-a2fd-b345180e84f4/w:1024/p:16x9/2026-12-19T102535Z-277191882-RC2WAPA9S7OT-RTRMADP-3-IRAN-CRISIS.jpg",
+    "requestedAt": "2026-12-25T10:51:17.726Z",
     "attempts": 0
   }
 }
