@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-25T17:25:38.197Z",
+  "at": "2026-12-25T17:35:42.970Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [],
-  "itemsRead": 44,
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "marrakech-safi-la-nouvelle-directrice-de-la-sante-entame-b8a2ea"
+    "le-photographe-douglas-corrance-immortalise-les-bureaux-c1597d"
   ],
   "approval": "required",
   "failed": 0,
