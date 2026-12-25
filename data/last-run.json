@@ -1,14 +1,16 @@
 {
-  "at": "2026-12-25T03:07:24.511Z",
+  "at": "2026-12-25T03:10:35.718Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 44,
+  "feedsFailed": [
+    "Al Arabiya : HTTP 403"
+  ],
+  "itemsRead": 36,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "le-festival-international-du-conte-de-marrakech-revient-37c60a"
+    "la-va-verser-10-milliards-de-dollars-pour-les-troupes-am-bd1ebb"
   ],
   "approval": "required",
   "failed": 0,
