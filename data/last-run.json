@@ -1,14 +1,16 @@
 {
-  "at": "2026-12-25T15:05:47.536Z",
+  "at": "2026-12-25T15:10:53.152Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 44,
+  "feedsFailed": [
+    "Al Arabiya : HTTP 403"
+  ],
+  "itemsRead": 36,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "marrakech-lance-les-examens-medicaux-et-vaccinations-pou-58671a"
+    "une-entreprise-canadienne-acquiert-trois-secteurs-de-rec-a81175"
   ],
   "approval": "required",
   "failed": 0,
