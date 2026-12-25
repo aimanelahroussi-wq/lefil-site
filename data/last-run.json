@@ -1,14 +1,16 @@
 {
-  "at": "2026-12-25T12:05:39.552Z",
+  "at": "2026-12-25T12:10:49.681Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 44,
+  "feedsFailed": [
+    "Al Arabiya : HTTP 403"
+  ],
+  "itemsRead": 36,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "le-parlement-marocain-adopte-les-reformes-des-regimes-de-c2534b"
+    "bilan-fifa-2026-deux-selections-arabes-dans-le-top-10-mo-75fbae"
   ],
   "approval": "required",
   "failed": 0,
