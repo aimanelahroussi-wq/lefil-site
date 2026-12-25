@@ -1,16 +1,18 @@
 {
-  "at": "2026-12-25T13:10:51.479Z",
+  "at": "2026-12-25T13:20:48.811Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [
-    "Al Arabiya : HTTP 403"
+    "Elbotola AR : HTTP 403",
+    "Elbotola FR : HTTP 403",
+    "Elbotola Botola : HTTP 403"
   ],
-  "itemsRead": 36,
+  "itemsRead": 12,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "michael-burry-achete-des-parts-chez-le-plus-grand-promot-d32b6a"
+    "nouvelles-morts-de-migrants-par-le-froid-aux-frontieres-c4ce08"
   ],
   "approval": "required",
   "failed": 0,
