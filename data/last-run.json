@@ -1,12 +1,19 @@
 {
-  "at": "2026-12-25T07:25:29.567Z",
-  "failed": 1,
+  "at": "2026-12-25T07:37:33.283Z",
+  "model": "gemini-3.5-flash-lite",
+  "feeds": 79,
+  "feedsFailed": [],
+  "itemsRead": 48,
+  "candidates": 1,
   "publishedFiles": 0,
-  "error": "échec auto — مهرجان مراكش الدولي للحكاية يعود في دورته الرابعة : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
-  "consecutiveFailures": 10,
-  "failures": [
-    "échec auto — مهرجان مراكش الدولي للحكاية يعود في دورته الرابعة : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
+  "pendingFiles": 3,
+  "pendingBundles": [
+    "reveillon-de-noel-maraudes-et-repas-partages-contre-l-is-eacb50"
   ],
+  "approval": "required",
+  "failed": 0,
+  "failures": [],
+  "consecutiveFailures": 0,
   "recentFailures": [
     {
       "at": "2026-12-25T06:10:27.537Z",
