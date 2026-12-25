@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-25T09:25:34.777Z",
+  "at": "2026-12-25T09:35:34.191Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [],
-  "itemsRead": 44,
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
-  "pendingFiles": 3,
+  "pendingFiles": 2,
   "pendingBundles": [
-    "marrakech-se-prepare-pour-la-quatrieme-edition-du-festiv-37c60a"
+    "le-livre-devient-un-accessoire-de-luxe-pour-les-elites-9d89e6"
   ],
   "approval": "required",
   "failed": 0,

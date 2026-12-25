@@ -1,0 +1,43 @@
+{
+  "id": "le-livre-devient-un-accessoire-de-luxe-pour-les-elites-9d89e6",
+  "hash": "9d89e6",
+  "createdAt": "2026-12-25T09:35:34.191Z",
+  "model": "gemini-3.5-flash-lite",
+  "sourceUrl": "https://www.lemonde.fr/idees/article/2026/12/25/le-livre-est-devenu-le-nouveau-code-du-raffinement-des-elites-disqualifiant-dans-le-meme-temps-la-culture-de-masse-numerique_6825245_3232.html",
+  "sourceTitle": "Le Monde Culture",
+  "feed": "Le Monde Culture",
+  "posts": [
+    {
+      "slug": "le-livre-devient-un-accessoire-de-luxe-pour-les-elites-9d89e6-fr",
+      "title": "Le livre devient un accessoire de luxe pour les élites",
+      "excerpt": "Le sociologue Vincent Chabault analyse la transformation du livre, devenu un symbole de raffinement qui s'éloigne de la lecture traditionnelle.",
+      "content": "<p>À mesure que les pratiques de lecture déclinent au sein de la population, le livre connaît une mutation symbolique majeure. Il s'impose désormais comme un accessoire de plus en plus présent dans l'univers du luxe et de la distinction sociale.</p>\n<p>Cette évolution transforme l'objet livre en un nouveau code de raffinement propre aux élites. Par ce glissement, la culture de masse numérique se trouve simultanément disqualifiée au profit d'une matérialité élitiste et ostentatoire.</p>\n<h2>Un symbole de distinction éloigné de la lecture</h2>\n<p>Dans une tribune publiée dans Le Monde, le sociologue Vincent Chabault alerte sur cette tendance. Selon son analyse, cet usage décoratif et statutaire du livre risque d'accentuer la fracture culturelle existante.</p>\n<p>Cette dynamique marchande et symbolique pourrait en effet éloigner encore davantage certains publics de la lecture effective, réduisant l'objet textuel à un simple marqueur d'appartenance sociale plutôt qu'à un vecteur de savoir.</p>",
+      "category": "CULTURE",
+      "section": "culture",
+      "lang": "fr",
+      "author": "Rédaction",
+      "date": "2026-12-25T09:30:06.000Z",
+      "readingTime": "2 MIN",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/9/90/Horseferry_House.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "imageCaption": "",
+      "sourceUrl": "https://www.lemonde.fr/idees/article/2026/12/25/le-livre-est-devenu-le-nouveau-code-du-raffinement-des-elites-disqualifiant-dans-le-meme-temps-la-culture-de-masse-numerique_6825245_3232.html",
+      "sourceTitle": "Le Monde Culture"
+    },
+    {
+      "slug": "the-book-becomes-a-luxury-accessory-for-the-elites-9d89e6-en",
+      "title": "The book becomes a luxury accessory for the elites",
+      "excerpt": "Sociologist Vincent Chabault analyzes the transformation of the book into a symbol of refinement away from traditional reading.",
+      "content": "<p>As reading practices decline among the general population, the book is undergoing a major symbolic transformation. It is increasingly establishing itself as an accessory within the world of luxury and social distinction.</p>\n<p>This evolution turns the book object into a new code of refinement exclusive to the elites. Through this shift, digital mass culture finds itself simultaneously disqualified in favor of an elitist and ostentatious materiality.</p>\n<h2>A symbol of distinction far from reading</h2>\n<p>In an opinion piece published in Le Monde, sociologist Vincent Chabault warns against this trend. According to his analysis, this decorative and status-driven use of the book risks widening the existing cultural divide.</p>\n<p>This commercial and symbolic dynamic could indeed alienate certain audiences even further from actual reading, reducing the textual object to a mere marker of social belonging rather than a vector of knowledge.</p>",
+      "category": "CULTURE",
+      "section": "culture",
+      "lang": "en",
+      "author": "Rédaction",
+      "date": "2026-12-25T09:30:06.000Z",
+      "readingTime": "2 MIN",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/9/90/Horseferry_House.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "imageCaption": "",
+      "sourceUrl": "https://www.lemonde.fr/idees/article/2026/12/25/le-livre-est-devenu-le-nouveau-code-du-raffinement-des-elites-disqualifiant-dans-le-meme-temps-la-culture-de-masse-numerique_6825245_3232.html",
+      "sourceTitle": "Le Monde Culture"
+    }
+  ]
+}
