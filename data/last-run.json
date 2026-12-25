@@ -1,16 +1,14 @@
 {
-  "at": "2026-12-25T03:10:35.718Z",
-  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-25T03:36:12.144Z",
+  "model": "gemini-3.5-flash",
   "feeds": 79,
-  "feedsFailed": [
-    "Al Arabiya : HTTP 403"
-  ],
-  "itemsRead": 36,
+  "feedsFailed": [],
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "la-va-verser-10-milliards-de-dollars-pour-les-troupes-am-bd1ebb"
+    "francois-cheng-adresse-par-surprise-une-hymne-de-noel-au-267e1a"
   ],
   "approval": "required",
   "failed": 0,
