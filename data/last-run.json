@@ -1,14 +1,18 @@
 {
-  "at": "2026-12-25T13:35:52.269Z",
+  "at": "2026-12-25T13:40:46.852Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 48,
+  "feedsFailed": [
+    "Elbotola Botola : HTTP 403",
+    "Elbotola FR : HTTP 403",
+    "Elbotola AR : HTTP 403"
+  ],
+  "itemsRead": 12,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "le-marche-du-jouet-signe-une-annee-historique-en-france-4c01e1"
+    "nouvelles-morts-de-migrants-par-le-froid-aux-frontieres-c4ce08"
   ],
   "approval": "required",
   "failed": 0,
