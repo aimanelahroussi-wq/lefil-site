@@ -1,11 +1,9 @@
 {
-  "at": "2026-12-25T18:50:40.489Z",
+  "at": "2026-12-25T18:55:36.270Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [
-    "Al Arabiya : HTTP 403"
-  ],
-  "itemsRead": 36,
+  "feedsFailed": [],
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 3,
   "pendingFiles": 0,
