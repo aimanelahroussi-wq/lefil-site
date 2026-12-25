@@ -1,17 +1,13 @@
 {
-  "at": "2026-12-25T06:20:30.983Z",
+  "at": "2026-12-25T06:25:29.806Z",
   "failed": 1,
   "publishedFiles": 0,
-  "error": "échec auto — \"بطاقات المتفجرات\" تدفع منجميين تقليديين إلى التصعيد في إقليم الرشيدية : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
-  "consecutiveFailures": 2,
+  "error": "échec auto — مهرجان مراكش الدولي للحكاية يعود في دورته الرابعة : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
+  "consecutiveFailures": 3,
   "failures": [
-    "échec auto — \"بطاقات المتفجرات\" تدفع منجميين تقليديين إلى التصعيد في إقليم الرشيدية : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
+    "échec auto — مهرجان مراكش الدولي للحكاية يعود في دورته الرابعة : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
   ],
   "recentFailures": [
-    {
-      "at": "2026-12-25T04:25:28.673Z",
-      "error": "échec auto — مهرجان مراكش الدولي للحكاية يعود في دورته الرابعة : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the "
-    },
     {
       "at": "2026-12-25T04:40:28.077Z",
       "error": "échec auto — خلاف حزبي يربك دورة مجلس البيضاء : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features a"
@@ -47,6 +43,10 @@
     {
       "at": "2026-12-25T06:20:30.983Z",
       "error": "échec auto — \"بطاقات المتفجرات\" تدفع منجميين تقليديين إلى التصعيد في إقليم الرشيدية : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3."
+    },
+    {
+      "at": "2026-12-25T06:25:29.806Z",
+      "error": "échec auto — مهرجان مراكش الدولي للحكاية يعود في دورته الرابعة : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the "
     }
   ],
   "requestHandled": ""
