@@ -1,18 +1,16 @@
 {
-  "at": "2026-12-25T08:40:36.000Z",
+  "at": "2026-12-25T08:50:47.419Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [
-    "Elbotola AR : HTTP 403",
-    "Elbotola Botola : HTTP 403",
-    "Elbotola FR : HTTP 403"
+    "Al Arabiya : HTTP 403"
   ],
-  "itemsRead": 12,
+  "itemsRead": 36,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "une-etude-analyse-les-ambitions-professionnelles-des-ele-2f764a"
+    "hind-zemmama-devient-la-premiere-marocaine-a-gravir-les-2f0e48"
   ],
   "approval": "required",
   "failed": 0,
