@@ -72,6 +72,12 @@ function toBase64(str) {
   }
   return btoa(bin);
 }
+function fromBase64(b64) {
+  const bin = atob(String(b64 || '').replace(/\s+/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
 function decodeEntities(s) {
   return String(s || '')
     .replace(/<!\[CDATA\[|\]\]>/g, '')
@@ -1012,7 +1018,7 @@ async function getTreePaths(env) {
 }
 async function commitFiles(env, message, files) {
   let lastErr = null;
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt < 6; attempt++) {
     try {
       const ref = await gh(env, 'GET', '/git/ref/heads/' + GITHUB_BRANCH);
       const parentSha = ref.object.sha;
@@ -1033,7 +1039,10 @@ async function commitFiles(env, message, files) {
       return commit.sha;
     } catch (e) {
       lastErr = e;
-      if (attempt === 0 && (e.status === 422 || e.status === 409)) continue;
+      if (attempt < 5 && (e.status === 422 || e.status === 409)) {
+        await new Promise((r) => setTimeout(r, 120 * (attempt + 1)));
+        continue;
+      }
       throw e;
     }
   }
@@ -1076,6 +1085,14 @@ async function generateStories(env, it) {
 
 /* ================= état / contrôle / alertes ================= */
 async function readRepoJson(env, path) {
+  // Lecture fraîche via l'API GitHub (raw.githubusercontent.com est mis en cache CDN :
+  // un read-modify-write sur une valeur périmée écrasait les sélections/entrées récentes).
+  try {
+    const j = await gh(env, 'GET', '/contents/' + path + '?ref=' + encodeURIComponent(GITHUB_BRANCH));
+    if (j && typeof j.content === 'string' && j.encoding === 'base64') {
+      return JSON.parse(fromBase64(j.content));
+    }
+  } catch (e) { /* repli ci-dessous */ }
   try {
     const res = await fetch('https://raw.githubusercontent.com/' + repoOf(env) + '/' + GITHUB_BRANCH + '/' + path + '?t=' + Date.now(), {
       headers: { 'User-Agent': UA },
@@ -1884,8 +1901,10 @@ function scoreEmoji(score) {
   return '•';
 }
 
-/* Sélectionne un article depuis la liste fraîche : l'ajoute à la file de génération
-   (data/queue.json). Le cron suivant rédige FR/EN/AR, choisit l'image et envoie la carte d'approbation. */
+/* Sélectionne un article depuis la liste fraîche : dépose un fichier de file dédié
+   (data/queue/<hash>.json) — pas de read-modify-write partagé, donc plusieurs clics
+   simultanés ne s'écrasent plus. Le cron suivant rédige FR/EN/AR, choisit l'image et
+   envoie la carte d'approbation. */
 async function handleFreshlistPublish(env, chatId, hash, answer, cq) {
   const freshlist = await readRepoJson(env, 'data/freshlist.json') || {};
   const item = freshlist[hash];
@@ -1894,9 +1913,7 @@ async function handleFreshlistPublish(env, chatId, hash, answer, cq) {
     if (cq.message && cq.message.message_id) await tgApi(env, 'editMessageReplyMarkup', { chat_id: chatId, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
     return new Response('not found', { status: 404 });
   }
-  const queue = await readRepoJson(env, 'data/queue.json') || {};
-  const already = !!queue[hash];
-  queue[hash] = {
+  const entry = {
     hash: hash,
     feed: item.feed || '',
     feedUrl: item.feedUrl || '',
@@ -1912,28 +1929,29 @@ async function handleFreshlistPublish(env, chatId, hash, answer, cq) {
     attempts: 0
   };
   try {
-    await commitFiles(env, 'freshlist: sélection → file de génération (' + hash + ')', { 'data/queue.json': JSON.stringify(queue, null, 2) + '\n' });
+    await commitFiles(env, 'freshlist: sélection → file de génération (' + hash + ')', { ['data/queue/' + hash + '.json']: JSON.stringify(entry, null, 2) + '\n' });
   } catch (e) {
     await answer('Échec GitHub : ' + (e && e.message ? e.message : e));
     return new Response('commit failed', { status: 500 });
   }
-  await answer(already ? '⏳ Déjà en file — génération en cours' : '✅ En file — génération FR/EN/AR puis carte d’approbation (~1 min)');
+  await answer('✅ En file — génération FR/EN/AR puis carte d’approbation (~1 min)');
   return new Response('ok', { status: 200 });
 }
 
 /* Génère un article choisi dans la liste fraîche : Firecrawl → Gemini FR/EN/AR → image → carte d'approbation. */
 const FRESH_QUEUE_MAX_ATTEMPTS = 3;
 async function processFreshQueue(env, log, control) {
-  const queue = await readRepoJson(env, 'data/queue.json');
-  if (!queue || typeof queue !== 'object') return null;
-  const hashes = Object.keys(queue);
-  if (!hashes.length) return null;
-  const hash = hashes[0];
-  const item = queue[hash] || {};
-  const restQueue = Object.assign({}, queue);
-  delete restQueue[hash];
-  const queueFile = () => ({ 'data/queue.json': (Object.keys(restQueue).length ? JSON.stringify(restQueue, null, 2) : '{}') + '\n' });
-  const removeFresh = async (files) => {
+  const paths = await getTreePaths(env);
+  const queuePaths = [...paths].filter((p) => p.indexOf('data/queue/') === 0 && p.endsWith('.json')).sort();
+  if (!queuePaths.length) return null;
+  const queuePath = queuePaths[0];
+  const hash = queuePath.slice('data/queue/'.length, -'.json'.length);
+  const item = await readRepoJson(env, queuePath);
+  if (!item) return null;
+  // Retire le fichier de file + l'entrée de la liste fraîche (lecture fraîche via API GitHub).
+  const removeQueueAndFresh = async (extra) => {
+    const files = Object.assign({}, extra || {});
+    files[queuePath] = null;
     const freshlist = await readRepoJson(env, 'data/freshlist.json');
     if (freshlist && freshlist[hash]) {
       delete freshlist[hash];
@@ -1960,9 +1978,10 @@ async function processFreshQueue(env, log, control) {
   };
 
   // Déjà publié ou déjà en attente d'approbation ? → retire simplement de la file
-  const paths = await getTreePaths(env);
-  if ([...paths].some((p) => p.indexOf('-' + hash + '-') !== -1)) {
-    const files = await removeFresh(queueFile());
+  const alreadyPost = [...paths].some((p) => p.indexOf('data/posts/') === 0 && p.indexOf('-' + hash + '-') !== -1);
+  const alreadyPending = [...paths].some((p) => p.indexOf('data/pending/') === 0 && p.endsWith('-' + hash + '.json'));
+  if (alreadyPost || alreadyPending) {
+    const files = await removeQueueAndFresh();
     await commitFiles(env, 'freshlist: déjà traité (' + hash + ')', files);
     if (log) log('Scoop212 freshlist: article déjà publié ou en attente (' + hash + ')');
     return { processed: true, summary: 'liste fraîche : déjà traité (' + hash + ')' };
@@ -1982,7 +2001,7 @@ async function processFreshQueue(env, log, control) {
       builtPosts.push(buildPost(it, st, hash));
     }
     if (!builtPosts.length) throw new Error('aucun article généré');
-    const files = await removeFresh(queueFile());
+    const files = await removeQueueAndFresh();
     if (control && control.requireApproval && tgOn) {
       const pendingId = String(builtPosts[0].slug || '').replace(/-[a-z]{2}$/, '') || hash;
       const bundle = {
@@ -2013,10 +2032,10 @@ async function processFreshQueue(env, log, control) {
     if (log) log('Scoop212 freshlist: échec génération ' + hash + ' (' + attempts + '/' + FRESH_QUEUE_MAX_ATTEMPTS + ') — ' + msg);
     try {
       if (attempts < FRESH_QUEUE_MAX_ATTEMPTS) {
-        restQueue[hash] = Object.assign({}, item, { attempts, lastError: msg.slice(0, 300) });
-        await commitFiles(env, 'freshlist: échec génération, nouvel essai (' + hash + ') ' + attempts + '/' + FRESH_QUEUE_MAX_ATTEMPTS, queueFile());
+        const retry = Object.assign({}, item, { attempts, lastError: msg.slice(0, 300) });
+        await commitFiles(env, 'freshlist: échec génération, nouvel essai (' + hash + ') ' + attempts + '/' + FRESH_QUEUE_MAX_ATTEMPTS, { [queuePath]: JSON.stringify(retry, null, 2) + '\n' });
       } else {
-        const files = await removeFresh(queueFile());
+        const files = await removeQueueAndFresh();
         await commitFiles(env, 'freshlist: échec définitif (' + hash + ')', files);
         await sendTelegram(env, '❌ Scoop212 — échec de génération pour « ' + String(it.title || hash).slice(0, 80) + ' » (' + FRESH_QUEUE_MAX_ATTEMPTS + ' essais) : ' + msg.slice(0, 200));
       }
