@@ -1,16 +1,14 @@
 {
-  "at": "2026-12-25T16:50:48.121Z",
+  "at": "2026-12-25T16:55:42.544Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [
-    "Al Arabiya : HTTP 403"
-  ],
-  "itemsRead": 36,
+  "feedsFailed": [],
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "nigeria-une-bousculade-mortelle-liee-a-une-rumeur-de-dis-53e698"
+    "le-micro-revolutionnaire-qui-a-donne-naissance-aux-croon-c420cf"
   ],
   "approval": "required",
   "failed": 0,
