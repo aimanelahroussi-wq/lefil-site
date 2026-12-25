@@ -1,18 +1,16 @@
 {
-  "at": "2026-12-25T00:40:46.201Z",
+  "at": "2026-12-25T00:50:41.170Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [
-    "Elbotola FR : HTTP 403",
-    "Elbotola Botola : HTTP 403",
-    "Elbotola AR : HTTP 403"
+    "Al Arabiya : HTTP 403"
   ],
-  "itemsRead": 12,
+  "itemsRead": 36,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "reactions-partagees-apres-la-victoire-du-raja-sur-le-wyd-67bd94"
+    "ekrem-imamoglu-vise-par-une-nouvelle-peine-de-prison-en-162df1"
   ],
   "approval": "required",
   "failed": 0,
