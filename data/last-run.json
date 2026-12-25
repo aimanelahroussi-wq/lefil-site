@@ -1,14 +1,18 @@
 {
-  "at": "2026-12-25T11:35:35.536Z",
+  "at": "2026-12-25T11:40:36.681Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 48,
+  "feedsFailed": [
+    "Elbotola AR : HTTP 403",
+    "Elbotola Botola : HTTP 403",
+    "Elbotola FR : HTTP 403"
+  ],
+  "itemsRead": 12,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "votre-couverture-preferee-de-telerama-en-2026-devoilee-845bc8"
+    "l-algerie-rapatrie-49-marocains-par-le-passage-de-zouj-b-6dfe3b"
   ],
   "approval": "required",
   "failed": 0,
