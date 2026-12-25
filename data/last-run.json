@@ -1,16 +1,14 @@
 {
-  "at": "2026-12-25T13:50:42.635Z",
+  "at": "2026-12-25T13:55:41.266Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [
-    "Al Arabiya : HTTP 403"
-  ],
-  "itemsRead": 36,
+  "feedsFailed": [],
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "japon-fuite-de-donnees-de-300-000-personnes-apres-une-cy-ed6c4b"
+    "la-serie-harry-potter-reussit-ses-debuts-sur-hbo-max-992fcf"
   ],
   "approval": "required",
   "failed": 0,
