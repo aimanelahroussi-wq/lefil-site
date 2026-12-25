@@ -1,16 +1,14 @@
 {
-  "at": "2026-12-25T10:50:40.792Z",
+  "at": "2026-12-25T11:05:39.999Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [
-    "Al Arabiya : HTTP 403"
-  ],
-  "itemsRead": 36,
+  "feedsFailed": [],
+  "itemsRead": 44,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "bilan-fifa-2026-deux-selections-arabes-dans-le-top-10-mo-75fbae"
+    "baisse-notable-de-la-mortalite-maternelle-au-maroc-selon-31ba61"
   ],
   "approval": "required",
   "failed": 0,
