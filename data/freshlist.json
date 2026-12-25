@@ -65,8 +65,226 @@
       "Rétrospective 2026"
     ],
     "image": "https://www.lavieeco.com/wp-content/uploads/2024/01/Cover-Fahd-1-large.png",
-    "score": 45.80078,
-    "at": "2026-12-25T10:45:27.192Z"
+    "score": 44.80079527777778,
+    "at": "2026-12-25T11:45:27.137Z"
+  },
+  "71f38c": {
+    "feed": "Marrakech 7",
+    "feedUrl": "https://marrakech7.com/feed",
+    "lang": "fr",
+    "category": "",
+    "title": "الكوكب المراكشي أمام الفتح.. ثلاث نقاط لإهدائها للمجانين في عيدهم العشرين واعتلاء صدارة البطولة",
+    "link": "https://marrakech7.com/0-756/",
+    "date": "2026-12-25T10:00:34.000Z",
+    "bodyText": "تتجه أنظار جماهير الكوكب المراكشي، عشية اليوم الجمعة، إلى ملعب الحارثي، الذي سيكون مسرحاً للمواجهة التي تجمع فارس النخيل بضيفه الفتح الرياضي، انطلاقاً من…",
+    "categories": [
+      "اخبار",
+      "رياضة",
+      "الكوكب",
+      "الكوكب المراكشي"
+    ],
+    "image": "",
+    "score": 116.50184055555556,
+    "at": "2026-12-25T11:30:27.374Z"
+  },
+  "31ba61": {
+    "feed": "Marrakech 7",
+    "feedUrl": "https://marrakech7.com/feed",
+    "lang": "fr",
+    "category": "",
+    "title": "وفيات الأمهات بالمغرب تسجل انخفاضاً لافتاً.. ووزارة الصحة ترصد تحديات التلقيح",
+    "link": "https://marrakech7.com/0-754/",
+    "date": "2026-12-25T10:00:33.000Z",
+    "bodyText": "أظهرت معطيات المسح الوطني السابع حول السكان وصحة الأسرة تراجعاً في معدل وفيات الأمهات بالمغرب، الذي انتقل من 72,6 وفاة لكل 100 ألف…",
+    "categories": [
+      "اخبار",
+      "مجتمع"
+    ],
+    "image": "",
+    "score": 116.50156277777778,
+    "at": "2026-12-25T11:30:27.374Z"
+  },
+  "37c60a": {
+    "feed": "Marrakech 7",
+    "feedUrl": "https://marrakech7.com/feed",
+    "lang": "fr",
+    "category": "",
+    "title": "مهرجان مراكش الدولي للحكاية يعود في دورته الرابعة",
+    "link": "https://marrakech7.com/2359-241226/",
+    "date": "2026-12-24T23:59:57.000Z",
+    "bodyText": "مهرجان مراكش الدولي للحكاية يعود في دورته الرابعة",
+    "categories": [
+      "ثقافة وفن",
+      "مهرجان مراكش الدولي للحكاية"
+    ],
+    "image": "",
+    "score": 106.49156277777777,
+    "at": "2026-12-25T11:30:27.374Z"
+  },
+  "dc14cd": {
+    "feed": "Marrakech 7",
+    "feedUrl": "https://marrakech7.com/feed",
+    "lang": "fr",
+    "category": "",
+    "title": "اتفاقية شراكة تجمع مؤسسات وهيئات وطنية لتعزيز الابتكار التربوي والتحول الرقمي في التعليم بمراكش",
+    "link": "https://marrakech7.com/2200-241226/",
+    "date": "2026-12-24T23:00:50.000Z",
+    "bodyText": "اتفاقية شراكة تجمع مؤسسات وهيئات وطنية لتعزيز الابتكار التربوي والتحول الرقمي في التعليم بمراكش",
+    "categories": [
+      "اخبار",
+      "تربية وتعليم",
+      "في رحاب الجامعة",
+      "محلية",
+      "اتفاقية إطار للشراكة",
+      "الابتكار التربوي",
+      "البحث التطبيقي",
+      "التحول الرقمي",
+      "التعليم",
+      "المؤسسة المغربية للتعليم الأولي",
+      "المدرسة العليا للدراسات الاقتصادية والتجارية والهندسية",
+      "جامعة القاضي عياض",
+      "جمعية أصدقاء المدرسة العمومية",
+      "جمعية أغبالو للتربية",
+      "شركة EBF والمركز الجهوي للاستثمار مراكش-آسفي",
+      "مؤسسة عثمان",
+      "مجموعة GEC Marrakech – مدرسة التدبير",
+      "وزارة التربية الوطنية والتعليم الأولي والرياضة"
+    ],
+    "image": "",
+    "score": 105.506285,
+    "at": "2026-12-25T11:30:27.374Z"
+  },
+  "f11edd": {
+    "feed": "Marrakech 7",
+    "feedUrl": "https://marrakech7.com/feed",
+    "lang": "fr",
+    "category": "",
+    "title": "المركز الاستشفائي الجامعي محمد السادس بمراكش يستقبل بعثة أمريكية لتعزيز الخبرات في جراحة القلب والشرايين",
+    "link": "https://marrakech7.com/2100-241226/",
+    "date": "2026-12-24T21:00:16.000Z",
+    "bodyText": "المركز الاستشفائي الجامعي محمد السادس بمراكش يستقبل بعثة أمريكية لتعزيز الخبرات في جراحة القلب والشرايين",
+    "categories": [
+      "مجتمع",
+      "Islamic Development and Empowerment in America",
+      "المركز الاستشفائي الجامعي محمد السادس",
+      "جراحة القلب والشرايين"
+    ],
+    "image": "",
+    "score": 103.49684055555555,
+    "at": "2026-12-25T11:30:27.374Z"
+  },
+  "7b413b": {
+    "feed": "Akhbarona",
+    "feedUrl": "https://akhbarona.com/feed/index.rss",
+    "lang": "fr",
+    "category": "",
+    "title": "تغييرات تنتظر المسافرين عبر المطارات المغربية",
+    "link": "https://www.akhbarona.com/national/438148.html",
+    "date": "2026-12-24T15:15:00.000Z",
+    "bodyText": "يستعد المكتب الوطني للمطارات لإدخال تغييرات جديدة على الأنظمة المعلوماتية المعتمدة في معالجة بيانات المسافرين وتدبير أمتعتهم، في إطار مشروع يشمل 18 مطاراً بمختلف جهات",
+    "categories": [
+      "أخبار وطنية"
+    ],
+    "image": "https://www.akhbarona.com/thumbs/article_large/a/0/aeroport_1798125691.webp",
+    "score": 97.7423961111111,
+    "at": "2026-12-25T11:30:27.374Z"
+  },
+  "9e08b4": {
+    "feed": "Akhbarona",
+    "feedUrl": "https://akhbarona.com/feed/index.rss",
+    "lang": "fr",
+    "category": "",
+    "title": "بعدما راهن البعض على فشل مشروعها.. فيديو وحملة تضامن ينقذان مقهى مغربية بنيويورك من الإغلاق",
+    "link": "https://www.akhbarona.com/last/438147.html",
+    "date": "2026-12-24T14:58:00.000Z",
+    "bodyText": "لم تكن المغربية م.ر.الإدريسي تتوقع أن تتحول زيارة عابرة لصانع محتوى إلى نقطة تحول في حياتها، بعدما كانت على وشك إغلاق مقهاها بمدينة نيويورك الأمريكية،",
+    "categories": [
+      "الأخـيـرة"
+    ],
+    "image": "https://www.akhbarona.com/thumbs/article_large/2/6/rita_1798124505.webp",
+    "score": 97.45906277777777,
+    "at": "2026-12-25T11:30:27.374Z"
+  },
+  "d2efb4": {
+    "feed": "Akhbarona",
+    "feedUrl": "https://akhbarona.com/feed/index.rss",
+    "lang": "fr",
+    "category": "",
+    "title": "رويدا مروة.. أوروبا تتسلل إلى الساحل عبر موريتانيا وتبون يفقد أعصابه لخروج نواكشوط عن بيت الطاعة والمغرب يكسب الرهان",
+    "link": "https://www.akhbarona.com/world/438146.html",
+    "date": "2026-12-24T14:42:00.000Z",
+    "bodyText": "لم تعد منطقة الساحل الإفريقي مجرد ساحة لمواجهة الإرهاب والجماعات المسلحة، بل تحولت إلى مسرح لتنافس دولي متصاعد حول النفوذ والثروات والممرات الاستراتيجية، خصوصا بعد",
+    "categories": [
+      "دولية"
+    ],
+    "image": "https://www.akhbarona.com/thumbs/article_large/d/b/roayda_1798123447.webp",
+    "score": 97.19239611111111,
+    "at": "2026-12-25T11:30:27.374Z"
+  },
+  "db1b45": {
+    "feed": "Akhbarona",
+    "feedUrl": "https://akhbarona.com/feed/index.rss",
+    "lang": "fr",
+    "category": "",
+    "title": "بعد جدل القفطان والزليج.. خروف صردي مغربي حر مرقم بالمملكة يظهر بالجزائر ويثير تساؤلات حول كيفية وصوله إلى هناك",
+    "link": "https://www.akhbarona.com/last/438144.html",
+    "date": "2026-12-24T13:33:00.000Z",
+    "bodyText": "أثار مقطع فيديو متداول على مواقع التواصل الاجتماعي جدلا واسعا، بعدما ظهر مواطن جزائري وهو يستعرض كبشا من سلالة الصردي المغربية الأصيلة، يحمل علامة ترقيم",
+    "categories": [
+      "الأخـيـرة"
+    ],
+    "image": "https://www.akhbarona.com/thumbs/article_large/7/2/PHOTO-2026-12-24-08-22-45_1798119342.webp",
+    "score": 96.04239611111112,
+    "at": "2026-12-25T11:30:27.374Z"
+  },
+  "f6be36": {
+    "feed": "Akhbarona",
+    "feedUrl": "https://akhbarona.com/feed/index.rss",
+    "lang": "fr",
+    "category": "",
+    "title": "الحكومة توقف التصدير قبل رمضان.. فهل ستنتصر قفة المواطن على \"الشناقة\"؟",
+    "link": "https://www.akhbarona.com/economy/438143.html",
+    "date": "2026-12-24T12:57:00.000Z",
+    "bodyText": "قبل حوالي شهرين من حلول شهر رمضان، عادت قضية القدرة الشرائية لتتصدر اهتمامات الأسر المغربية، بعدما أعلنت رئيسة الحكومة فاطمة الزهراء المنصوري، خلال جلسة المساءلة",
+    "categories": [
+      "اقتصاد"
+    ],
+    "image": "https://www.akhbarona.com/thumbs/article_large/5/8/IMG_5974_1798117088.webp",
+    "score": 95.44239611111111,
+    "at": "2026-12-25T11:30:27.374Z"
+  },
+  "b7fc9a": {
+    "feed": "Akhbarona",
+    "feedUrl": "https://akhbarona.com/feed/index.rss",
+    "lang": "fr",
+    "category": "",
+    "title": "سفير مصر بالرباط يحتفي بـ\"عيوش\" بعد تتويجه بالقاهرة.. تكريم بنكهة دبلوماسية ورسائل لتعزيز الشراكة السينمائية",
+    "link": "https://www.akhbarona.com/culture/438141.html",
+    "date": "2026-12-24T12:22:00.000Z",
+    "bodyText": "في مبادرة تحمل أكثر من دلالة فنية وثقافية ودبلوماسية، نظم سفير جمهورية مصر العربية لدى المملكة المغربية، مساء أمس الأربعاء، بمقر إقامته بالرباط، حفل استقبال",
+    "categories": [
+      "ثقافة وفنون"
+    ],
+    "image": "https://www.akhbarona.com/thumbs/article_large/2/0/PHOTO-2026-12-24-11-36-19_1798114961.webp",
+    "score": 94.85906277777778,
+    "at": "2026-12-25T11:30:27.374Z"
+  },
+  "b1257c": {
+    "feed": "Marrakech 7",
+    "feedUrl": "https://marrakech7.com/feed",
+    "lang": "fr",
+    "category": "",
+    "title": "تلاميذ إمكدال يدرسون في الظلام.. انقطاع الكهرباء يضاعف معاناة الأقسام المؤقتة",
+    "link": "https://marrakech7.com/0-757/",
+    "date": "2026-12-25T10:09:39.000Z",
+    "bodyText": "يشتكي أولياء أمور تلاميذ المؤسسة التعليمية المؤقتة بحقول إمكدال، بجماعة إمكدال، من استمرار انقطاع التيار الكهربائي، وما يرافقه من صعوبات تعرقل الدراسة داخل…",
+    "categories": [
+      "اخبار",
+      "تربية وتعليم"
+    ],
+    "image": "",
+    "score": 86.65322944444445,
+    "at": "2026-12-25T11:30:27.374Z"
   },
   "a21439": {
     "feed": "Al Maghrib Today",
@@ -292,8 +510,8 @@
       "Tanger Tétouan"
     ],
     "image": "https://www.lavieeco.com/wp-content/uploads/2026/12/Campagne-agricole-1024x512.jpg",
-    "score": 77.77966888888889,
-    "at": "2026-12-25T10:45:27.192Z"
+    "score": 76.77968416666667,
+    "at": "2026-12-25T11:45:27.137Z"
   },
   "0d67f0": {
     "feed": "La Vie Eco",
@@ -315,8 +533,8 @@
       "en-vedette"
     ],
     "image": "https://www.lavieeco.com/wp-content/uploads/2026/12/Entreprises-publiques-ANGSPE-1024x557.jpg",
-    "score": 76.60605777777778,
-    "at": "2026-12-25T10:45:27.192Z"
+    "score": 75.60607305555556,
+    "at": "2026-12-25T11:45:27.137Z"
   },
   "c60456": {
     "feed": "Jeune Afrique",
@@ -329,8 +547,8 @@
     "bodyText": "Après trois années de hausse, le Masi a cédé plus de 14 % depuis janvier. Les introductions en Bourse attirent toujours les foules, sans pour autant soutenir les cours.",
     "categories": [],
     "image": "",
-    "score": 68.24244666666667,
-    "at": "2026-12-25T10:45:27.192Z"
+    "score": 67.24246194444444,
+    "at": "2026-12-25T11:45:27.137Z"
   },
   "1b71f0": {
     "feed": "La Vie Eco",
@@ -361,8 +579,8 @@
       "session extraordinaire"
     ],
     "image": "https://www.lavieeco.com/wp-content/uploads/2026/12/PPCI3TEMYJEQ3KX3A5QU2LWYF4-1024x576.avif",
-    "score": 63.457724444444445,
-    "at": "2026-12-25T10:45:27.192Z"
+    "score": 62.45773972222222,
+    "at": "2026-12-25T11:45:27.137Z"
   },
   "4ca310": {
     "feed": "La Vie Eco",
@@ -385,8 +603,8 @@
       "Société régionale d’exécution des projets"
     ],
     "image": "https://www.lavieeco.com/wp-content/uploads/2026/12/images-4.jpg",
-    "score": 61.17272444444444,
-    "at": "2026-12-25T10:45:27.192Z"
+    "score": 60.17273972222222,
+    "at": "2026-12-25T11:45:27.137Z"
   },
   "e96365": {
     "feed": "La Vie Eco",
@@ -408,8 +626,8 @@
       "ville de Fès"
     ],
     "image": "https://www.lavieeco.com/wp-content/uploads/2026/09/vue-aerienne-que-faire-fes-1024x685.webp",
-    "score": 60.41689111111111,
-    "at": "2026-12-25T10:45:27.192Z"
+    "score": 59.41690638888889,
+    "at": "2026-12-25T11:45:27.137Z"
   },
   "865c6a": {
     "feed": "La Vie Eco",
@@ -432,311 +650,105 @@
       "premium"
     ],
     "image": "https://www.lavieeco.com/wp-content/uploads/2026/12/Gouvernement-El-Mansouri-1024x576.png",
-    "score": 46.50633555555555,
-    "at": "2026-12-25T10:45:27.192Z"
+    "score": 45.50635083333333,
+    "at": "2026-12-25T11:45:27.137Z"
   },
-  "be64f4": {
+  "f36201": {
+    "feed": "France 24",
+    "feedUrl": "https://www.france24.com/fr/rss",
+    "lang": "fr",
+    "category": "",
+    "title": "\"Harry Potter\", ou comment traduire des mots imaginaires",
+    "link": "https://www.france24.com/fr/vid%C3%A9o/20261225-harry-potter-ou-comment-traduire-des-mots-imaginaires-film-cin%C3%A9ma-litt%C3%A9rature-s%C3%A9rie-hbo-pass-culture-prime",
+    "date": "2026-12-25T11:42:31.000Z",
+    "bodyText": "\"Hogwarts\", \"Muggle\" ou encore \"Severus Snape\" : comment traduire ces noms essentiels de \"Harry Potter\" ? À l’occasion de la nouvelle série sur le monde des sorciers, testons vos connaissances sur les mots de la version anglaise et leur traduction en France ! Avec les explications de Thierry Laroche, éditeur chez Gallimard. Une vidéo réalisée en collaboration avec le Pass Culture.",
+    "categories": [],
+    "image": "https://s.france24.com/media/display/b3adec3a-feb7-11f1-8887-216aed18483f/w:1024/p:16x9/Miniature-Harry-Potter-Web.png",
+    "score": 38.951073055555554,
+    "at": "2026-12-25T11:45:27.137Z"
+  },
+  "3ced63": {
     "feed": "franceinfo",
     "feedUrl": "https://www.francetvinfo.fr/titres.rss",
     "lang": "fr",
     "category": "",
-    "title": "\"Harry Potter\", \"A l'est d'Eden\", \"Lucky Luke\" : pourquoi l'adaptation d'œuvres littéraires en séries a-t-elle autant la cote ?",
-    "link": "https://www.franceinfo.fr/culture/series/harry-potter-a-l-est-d-eden-lucky-luke-pourquoi-l-adaptation-d-uvres-litteraires-en-series-a-autant-la-cote_8318034.html#xtor=RSS-3-[lestitres]",
-    "date": "2026-12-25T10:36:59.000Z",
-    "bodyText": "De \"Harry Potter\" à \"Campus Drivers\", les adaptations littéraires se multiplient sur le petit écran. Ce phénomène s'explique autant par des enjeux économiques que par les possibilités offertes par le format sériel.",
+    "title": "Lors de sa bénédiction de Noël, le pape Léon XIV prie pour la fin des \"ténèbres\" à Gaza, au Soudan et en Ukraine",
+    "link": "https://www.franceinfo.fr/monde/vatican/pape-leon-xiv/lors-de-sa-benediction-de-noel-le-pape-leon-xiv-prie-pour-la-fin-des-tenebres-a-gaza-au-soudan-et-en-ukraine_8344247.html#xtor=RSS-3-[lestitres]",
+    "date": "2026-12-25T11:35:46.000Z",
+    "bodyText": "Sur la place Saint-Pierre à Rome, le pape a eu une pensée pour les victimes de plusieurs conflits dans le monde.",
     "categories": [],
-    "image": "https://www.franceinfo.fr/pictures/dEK7I6pyuBdUa10shGV5ML0dNgY/0x0:1920x1080/432x243/filters:format(jpg)/2026/12/23/6b2b863da8a6a996470370.jpg",
-    "score": 38.85883555555556,
-    "at": "2026-12-25T10:45:27.192Z"
+    "image": "",
+    "score": 38.83857305555556,
+    "at": "2026-12-25T11:45:27.137Z"
   },
-  "ea8820": {
+  "c8ace4": {
     "feed": "France 24",
     "feedUrl": "https://www.france24.com/fr/rss",
     "lang": "fr",
     "category": "",
-    "title": "Qu'est que le rasonque, ce nouveau traitement contre le cancer du pancréas ?",
-    "link": "https://www.france24.com/fr/vid%C3%A9o/20261225-qu-est-que-le-rasonque-ce-nouveau-traitement-contre-le-cancer-du-pancr%C3%A9as",
-    "date": "2026-12-25T10:33:58.000Z",
-    "bodyText": "Les progrès de la recherche contre le cancer ouvrent-ils une nouvelle ère thérapeutique ? Peut-on raisonnablement envisager, à moyen terme, de guérir davantage de cancers, y compris les plus redoutables comme celui du pancréas ? En France, un nouveau traitement révolutionnaire contre le cancer du pancréas fera son entrée sur le marché \"dès janvier\", a annoncé Emmanuel Macron. Plus de précisions avec Fabrice Barlesi, directeur général de l'Institut Gustave Roussy.",
+    "title": "Philippines : quatre mois et neuf messes d'affilée pour le Noël le plus long du monde",
+    "link": "https://www.france24.com/fr/vid%C3%A9o/20261225-philippines-quatre-mois-et-neuf-messes-d-affil%C3%A9e-pour-le-no%C3%ABl-le-plus-long-du-monde",
+    "date": "2026-12-25T11:26:33.000Z",
+    "bodyText": "Un Noël spectaculaire est en train de se dérouler aux Philippines : le plus long du monde ! Il a commencé il y a quatre mois avec des guirlandes lumineuses et des chants de Noël… et il commence maintenant à s’intensifier juste avant le 25 décembre, où des dizaines de millions de fidèles assistent à neuf messes d’affilée.",
     "categories": [],
-    "image": "https://s.france24.com/media/display/1d4eab88-004e-11f2-88a6-c96e65c7c051/w:1024/p:16x9/FR-20261225-081412-082737-CS.jpg",
-    "score": 38.80855777777778,
-    "at": "2026-12-25T10:45:27.192Z"
+    "image": "https://s.france24.com/media/display/a8183a0c-0055-11f2-b9ca-216aed18483f/w:1024/p:16x9/FR-20261225-120956-121322-CS.jpg",
+    "score": 38.684961944444446,
+    "at": "2026-12-25T11:45:27.137Z"
   },
-  "fab2c3": {
+  "8ee123": {
     "feed": "France 24",
     "feedUrl": "https://www.france24.com/fr/rss",
     "lang": "fr",
     "category": "",
-    "title": "Un traitement révolutionnaire contre le cancer du pancréas disponible \"dès janvier\"",
-    "link": "https://www.france24.com/fr/vid%C3%A9o/20261225-un-traitement-r%C3%A9volutionnaire-contre-le-cancer-du-pancr%C3%A9as-disponible-d%C3%A8s-janvier",
-    "date": "2026-12-25T10:32:13.000Z",
-    "bodyText": "Atteinte d’un cancer du pancréas, Valérie Paecht lançait un appel lundi dans le 20h pour avoir accès à un traitement révolutionnaire, et vivre quelques mois supplémentaires. Elle a été entendue. Emmanuel Macron annonce ce soir qu’un accord vient d'être trouvé avec le laboratoire.",
+    "title": "Le Père Noël à Goma pour faire oublier la guerre aux enfants... et aux adultes",
+    "link": "https://www.france24.com/fr/vid%C3%A9o/20261225-le-p%C3%A8re-no%C3%ABl-%C3%A0-goma-pour-faire-oublier-la-guerre-aux-enfants-et-aux-adultes",
+    "date": "2026-12-25T11:23:54.000Z",
+    "bodyText": "Malgré la guerre, les habitants de Goma célèbrent Noël. Dans cette ville à l’Est de la RD Congo, contrôlée par les rebelles du M23 depuis janvier 2025, le Père Noël a pu redonner le sourire aux enfants. Récit de Carolyn Lamboley.",
     "categories": [],
-    "image": "https://s.france24.com/media/display/30382838-004d-11f2-878b-b345180e84f4/w:1024/p:16x9/FR-20261225-081439-081624-CS.jpg",
-    "score": 38.77939111111111,
-    "at": "2026-12-25T10:45:27.192Z"
+    "image": "https://s.france24.com/media/display/9f64e168-0054-11f2-b625-b345180e84f4/w:1024/p:16x9/FR-20261224-215444-215621-CS.jpg",
+    "score": 38.64079527777778,
+    "at": "2026-12-25T11:45:27.137Z"
   },
-  "526c10": {
-    "feed": "franceinfo",
-    "feedUrl": "https://www.francetvinfo.fr/titres.rss",
-    "lang": "fr",
-    "category": "",
-    "title": "En République démocratique du Congo, au moins 115 morts et 12 disparus après des pluies diluviennes à Kinshasa",
-    "link": "https://www.franceinfo.fr/monde/afrique/republique-democratique-du-congo/en-republique-democratique-du-congo-au-moins-115-morts-et-12-disparus-apres-des-pluies-diluviennes-a-kinshasa_8344103.html#xtor=RSS-3-[lestitres]",
-    "date": "2026-12-25T10:24:52.000Z",
-    "bodyText": "Faute d'entretien et de réseaux adéquats, les voies d'évacuation des eaux de la capitale de la RDC, Kinshasa, sont généralement bouchées par des immondices.",
-    "categories": [],
-    "image": "https://www.franceinfo.fr/pictures/2vhFrRpG90PJVDoQzzZlbwZITWA/0x0:1920x1080/432x243/filters:format(jpg)/2026/12/25/6b2e44672e9bc017771530.jpg",
-    "score": 38.65689111111111,
-    "at": "2026-12-25T10:45:27.192Z"
-  },
-  "01d451": {
+  "379cf2": {
     "feed": "France 24",
     "feedUrl": "https://www.france24.com/fr/rss",
     "lang": "fr",
     "category": "",
-    "title": "Premier League : l'étrange Noël de Manchester United, entre crise et festivités",
-    "link": "https://www.france24.com/fr/%C3%A9missions/sports/20261225-premier-league-%C3%A9trange-no%C3%ABl-manchester-united-entre-crise-et-festivit%C3%A9s-haaland-arsenal-ekitike",
-    "date": "2026-12-25T10:14:54.000Z",
-    "bodyText": "Noël contrasté pour Manchester United. Fidèles à la tradition, les Red Devils ont distribué des cadeaux aux enfants hospitalisés alors que le club, dernier de Premier League, traverse une crise sportive historique.",
-    "categories": [
-      "Sports"
-    ],
-    "image": "https://s.france24.com/media/display/c5cfd5c2-0047-11f2-8d96-dda51d11c6f2/w:1024/p:16x9/MAN-U-HOPITAL.jpg",
-    "score": 38.49078,
-    "at": "2026-12-25T10:45:27.192Z"
+    "title": "L'Éthiopie joue-t-elle un rôle dans la guerre au Soudan ?",
+    "link": "https://www.france24.com/fr/vid%C3%A9o/20261225-l-%C3%A9thiopie-joue-t-elle-un-r%C3%B4le-dans-la-guerre-au-soudan",
+    "date": "2026-12-25T11:09:09.000Z",
+    "bodyText": "Le commandement général des Forces armées soudanaises a accusé jeudi l’Éthiopie d’avoir servi de point de départ à deux attaques de drones contre des zones frontalières de l’Est du Soudan, dans un communiqué. Les frappes, survenues les 22 et 23 décembre dans l’État de Gedaref, ont visé des positions militaires et des sites civils, selon un communiqué de l’armée. Dans une publication sur X, le Premier ministre éthiopien Abiy Ahmed a sommé les FSR de s'éloigner de la frontière éthiopienne, réaffirmé la neutralité d'Addis-Abeba et relancé son offre de médiation au Soudan sans évoquer les récentes frappes transfrontalières. Précisions de Tom Canetti, correspondant de France 24 à Addis Abeba.",
+    "categories": [],
+    "image": "https://s.france24.com/media/display/3a52def8-0052-11f2-8c53-b345180e84f4/w:1024/p:16x9/FR-20261224-214906-215100-CS.jpg",
+    "score": 38.39496194444445,
+    "at": "2026-12-25T11:45:27.137Z"
   },
-  "a5742f": {
+  "ef6edf": {
     "feed": "France 24",
     "feedUrl": "https://www.france24.com/fr/rss",
     "lang": "fr",
     "category": "",
-    "title": "\"La peur\" ne doit pas déterminer notre avenir : célébrations de Noël à Bethléem",
-    "link": "https://www.france24.com/fr/vid%C3%A9o/20261225-la-peur-ne-doit-pas-d%C3%A9terminer-notre-avenir-c%C3%A9l%C3%A9brations-de-no%C3%ABl-%C3%A0-bethl%C3%A9em",
-    "date": "2026-12-25T10:10:32.000Z",
-    "bodyText": "\"Nous ne pouvons pas laisser la peur, l'épuisement et les blessures être les seuls éléments qui déterminent notre avenir\", a assuré le patriarche de Jérusalem dans son homélie. Il a célébré jeudi soir la messe de minuit à Bethléem, en Cisjordanie, là-même où la tradition veut que Jésus soit né. Une messe devant des pèlerins peu nombreux, comme l’explique Stéphane Amar, correspondant de France 24.",
+    "title": "Sénégal : l'Ofnac ouvre une enquête anti-corruption après les propos d'Ousmane Sonko",
+    "link": "https://www.france24.com/fr/vid%C3%A9o/20261225-s%C3%A9n%C3%A9gal-l-ofnac-ouvre-une-enqu%C3%AAte-anti-corruption-apr%C3%A8s-les-propos-d-ousmane-sonko",
+    "date": "2026-12-25T11:07:08.000Z",
+    "bodyText": "Au Sénégal, les déclarations d'Ousmane Sonko sont dans le viseur de l'Ofnac, l'Office nationale de lutte contre la corruption. Ce mardi lors d'une conférence de presse, le Président de l'Assemblée nationale a révélé avoir subi une tentative de corruption lorsqu'il était Premier ministre, dans le but de faire passer certaines lois à l'Assemblée nationale, sans pour autant citer la personne qui aurait tenté de le corrompre. Ousmane Sonko annonce ce jeudi avoir saisi l'Ofnac en lui donnant les informations sur l'identité de son présumé corrupteur. Précisions d'Élimane Ndao, correspondant de France 24 à Dakar.",
     "categories": [],
-    "image": "https://s.france24.com/media/display/2b9a4100-004b-11f2-a293-c96e65c7c051/w:1024/p:16x9/2026-12-25T021029Z-16514659-RC2QEPA4TQEI-RTRMADP-3-CHRISTMAS-SEASON-MIDNIGHT-MASS.jpg",
-    "score": 38.41800222222222,
-    "at": "2026-12-25T10:45:27.192Z"
+    "image": "https://s.france24.com/media/display/9d2a746a-0051-11f2-aa72-93f4f5b28d02/w:1024/p:16x9/FR-20261224-214710-214906-CS.jpg",
+    "score": 38.36135083333333,
+    "at": "2026-12-25T11:45:27.137Z"
   },
-  "71f38c": {
-    "feed": "Marrakech 7",
-    "feedUrl": "https://marrakech7.com/feed",
+  "ab5f15": {
+    "feed": "France 24",
+    "feedUrl": "https://www.france24.com/fr/rss",
     "lang": "fr",
     "category": "",
-    "title": "الكوكب المراكشي أمام الفتح.. ثلاث نقاط لإهدائها للمجانين في عيدهم العشرين واعتلاء صدارة البطولة",
-    "link": "https://marrakech7.com/0-756/",
-    "date": "2026-12-25T10:00:34.000Z",
-    "bodyText": "تتجه أنظار جماهير الكوكب المراكشي، عشية اليوم الجمعة، إلى ملعب الحارثي، الذي سيكون مسرحاً للمواجهة التي تجمع فارس النخيل بضيفه الفتح الرياضي، انطلاقاً من…",
-    "categories": [
-      "اخبار",
-      "رياضة",
-      "الكوكب",
-      "الكوكب المراكشي"
-    ],
-    "image": "",
-    "score": 116.50184055555556,
-    "at": "2026-12-25T11:30:27.374Z"
-  },
-  "31ba61": {
-    "feed": "Marrakech 7",
-    "feedUrl": "https://marrakech7.com/feed",
-    "lang": "fr",
-    "category": "",
-    "title": "وفيات الأمهات بالمغرب تسجل انخفاضاً لافتاً.. ووزارة الصحة ترصد تحديات التلقيح",
-    "link": "https://marrakech7.com/0-754/",
-    "date": "2026-12-25T10:00:33.000Z",
-    "bodyText": "أظهرت معطيات المسح الوطني السابع حول السكان وصحة الأسرة تراجعاً في معدل وفيات الأمهات بالمغرب، الذي انتقل من 72,6 وفاة لكل 100 ألف…",
-    "categories": [
-      "اخبار",
-      "مجتمع"
-    ],
-    "image": "",
-    "score": 116.50156277777778,
-    "at": "2026-12-25T11:30:27.374Z"
-  },
-  "37c60a": {
-    "feed": "Marrakech 7",
-    "feedUrl": "https://marrakech7.com/feed",
-    "lang": "fr",
-    "category": "",
-    "title": "مهرجان مراكش الدولي للحكاية يعود في دورته الرابعة",
-    "link": "https://marrakech7.com/2359-241226/",
-    "date": "2026-12-24T23:59:57.000Z",
-    "bodyText": "مهرجان مراكش الدولي للحكاية يعود في دورته الرابعة",
-    "categories": [
-      "ثقافة وفن",
-      "مهرجان مراكش الدولي للحكاية"
-    ],
-    "image": "",
-    "score": 106.49156277777777,
-    "at": "2026-12-25T11:30:27.374Z"
-  },
-  "dc14cd": {
-    "feed": "Marrakech 7",
-    "feedUrl": "https://marrakech7.com/feed",
-    "lang": "fr",
-    "category": "",
-    "title": "اتفاقية شراكة تجمع مؤسسات وهيئات وطنية لتعزيز الابتكار التربوي والتحول الرقمي في التعليم بمراكش",
-    "link": "https://marrakech7.com/2200-241226/",
-    "date": "2026-12-24T23:00:50.000Z",
-    "bodyText": "اتفاقية شراكة تجمع مؤسسات وهيئات وطنية لتعزيز الابتكار التربوي والتحول الرقمي في التعليم بمراكش",
-    "categories": [
-      "اخبار",
-      "تربية وتعليم",
-      "في رحاب الجامعة",
-      "محلية",
-      "اتفاقية إطار للشراكة",
-      "الابتكار التربوي",
-      "البحث التطبيقي",
-      "التحول الرقمي",
-      "التعليم",
-      "المؤسسة المغربية للتعليم الأولي",
-      "المدرسة العليا للدراسات الاقتصادية والتجارية والهندسية",
-      "جامعة القاضي عياض",
-      "جمعية أصدقاء المدرسة العمومية",
-      "جمعية أغبالو للتربية",
-      "شركة EBF والمركز الجهوي للاستثمار مراكش-آسفي",
-      "مؤسسة عثمان",
-      "مجموعة GEC Marrakech – مدرسة التدبير",
-      "وزارة التربية الوطنية والتعليم الأولي والرياضة"
-    ],
-    "image": "",
-    "score": 105.506285,
-    "at": "2026-12-25T11:30:27.374Z"
-  },
-  "f11edd": {
-    "feed": "Marrakech 7",
-    "feedUrl": "https://marrakech7.com/feed",
-    "lang": "fr",
-    "category": "",
-    "title": "المركز الاستشفائي الجامعي محمد السادس بمراكش يستقبل بعثة أمريكية لتعزيز الخبرات في جراحة القلب والشرايين",
-    "link": "https://marrakech7.com/2100-241226/",
-    "date": "2026-12-24T21:00:16.000Z",
-    "bodyText": "المركز الاستشفائي الجامعي محمد السادس بمراكش يستقبل بعثة أمريكية لتعزيز الخبرات في جراحة القلب والشرايين",
-    "categories": [
-      "مجتمع",
-      "Islamic Development and Empowerment in America",
-      "المركز الاستشفائي الجامعي محمد السادس",
-      "جراحة القلب والشرايين"
-    ],
-    "image": "",
-    "score": 103.49684055555555,
-    "at": "2026-12-25T11:30:27.374Z"
-  },
-  "7b413b": {
-    "feed": "Akhbarona",
-    "feedUrl": "https://akhbarona.com/feed/index.rss",
-    "lang": "fr",
-    "category": "",
-    "title": "تغييرات تنتظر المسافرين عبر المطارات المغربية",
-    "link": "https://www.akhbarona.com/national/438148.html",
-    "date": "2026-12-24T15:15:00.000Z",
-    "bodyText": "يستعد المكتب الوطني للمطارات لإدخال تغييرات جديدة على الأنظمة المعلوماتية المعتمدة في معالجة بيانات المسافرين وتدبير أمتعتهم، في إطار مشروع يشمل 18 مطاراً بمختلف جهات",
-    "categories": [
-      "أخبار وطنية"
-    ],
-    "image": "https://www.akhbarona.com/thumbs/article_large/a/0/aeroport_1798125691.webp",
-    "score": 97.7423961111111,
-    "at": "2026-12-25T11:30:27.374Z"
-  },
-  "9e08b4": {
-    "feed": "Akhbarona",
-    "feedUrl": "https://akhbarona.com/feed/index.rss",
-    "lang": "fr",
-    "category": "",
-    "title": "بعدما راهن البعض على فشل مشروعها.. فيديو وحملة تضامن ينقذان مقهى مغربية بنيويورك من الإغلاق",
-    "link": "https://www.akhbarona.com/last/438147.html",
-    "date": "2026-12-24T14:58:00.000Z",
-    "bodyText": "لم تكن المغربية م.ر.الإدريسي تتوقع أن تتحول زيارة عابرة لصانع محتوى إلى نقطة تحول في حياتها، بعدما كانت على وشك إغلاق مقهاها بمدينة نيويورك الأمريكية،",
-    "categories": [
-      "الأخـيـرة"
-    ],
-    "image": "https://www.akhbarona.com/thumbs/article_large/2/6/rita_1798124505.webp",
-    "score": 97.45906277777777,
-    "at": "2026-12-25T11:30:27.374Z"
-  },
-  "d2efb4": {
-    "feed": "Akhbarona",
-    "feedUrl": "https://akhbarona.com/feed/index.rss",
-    "lang": "fr",
-    "category": "",
-    "title": "رويدا مروة.. أوروبا تتسلل إلى الساحل عبر موريتانيا وتبون يفقد أعصابه لخروج نواكشوط عن بيت الطاعة والمغرب يكسب الرهان",
-    "link": "https://www.akhbarona.com/world/438146.html",
-    "date": "2026-12-24T14:42:00.000Z",
-    "bodyText": "لم تعد منطقة الساحل الإفريقي مجرد ساحة لمواجهة الإرهاب والجماعات المسلحة، بل تحولت إلى مسرح لتنافس دولي متصاعد حول النفوذ والثروات والممرات الاستراتيجية، خصوصا بعد",
-    "categories": [
-      "دولية"
-    ],
-    "image": "https://www.akhbarona.com/thumbs/article_large/d/b/roayda_1798123447.webp",
-    "score": 97.19239611111111,
-    "at": "2026-12-25T11:30:27.374Z"
-  },
-  "db1b45": {
-    "feed": "Akhbarona",
-    "feedUrl": "https://akhbarona.com/feed/index.rss",
-    "lang": "fr",
-    "category": "",
-    "title": "بعد جدل القفطان والزليج.. خروف صردي مغربي حر مرقم بالمملكة يظهر بالجزائر ويثير تساؤلات حول كيفية وصوله إلى هناك",
-    "link": "https://www.akhbarona.com/last/438144.html",
-    "date": "2026-12-24T13:33:00.000Z",
-    "bodyText": "أثار مقطع فيديو متداول على مواقع التواصل الاجتماعي جدلا واسعا، بعدما ظهر مواطن جزائري وهو يستعرض كبشا من سلالة الصردي المغربية الأصيلة، يحمل علامة ترقيم",
-    "categories": [
-      "الأخـيـرة"
-    ],
-    "image": "https://www.akhbarona.com/thumbs/article_large/7/2/PHOTO-2026-12-24-08-22-45_1798119342.webp",
-    "score": 96.04239611111112,
-    "at": "2026-12-25T11:30:27.374Z"
-  },
-  "f6be36": {
-    "feed": "Akhbarona",
-    "feedUrl": "https://akhbarona.com/feed/index.rss",
-    "lang": "fr",
-    "category": "",
-    "title": "الحكومة توقف التصدير قبل رمضان.. فهل ستنتصر قفة المواطن على \"الشناقة\"؟",
-    "link": "https://www.akhbarona.com/economy/438143.html",
-    "date": "2026-12-24T12:57:00.000Z",
-    "bodyText": "قبل حوالي شهرين من حلول شهر رمضان، عادت قضية القدرة الشرائية لتتصدر اهتمامات الأسر المغربية، بعدما أعلنت رئيسة الحكومة فاطمة الزهراء المنصوري، خلال جلسة المساءلة",
-    "categories": [
-      "اقتصاد"
-    ],
-    "image": "https://www.akhbarona.com/thumbs/article_large/5/8/IMG_5974_1798117088.webp",
-    "score": 95.44239611111111,
-    "at": "2026-12-25T11:30:27.374Z"
-  },
-  "b7fc9a": {
-    "feed": "Akhbarona",
-    "feedUrl": "https://akhbarona.com/feed/index.rss",
-    "lang": "fr",
-    "category": "",
-    "title": "سفير مصر بالرباط يحتفي بـ\"عيوش\" بعد تتويجه بالقاهرة.. تكريم بنكهة دبلوماسية ورسائل لتعزيز الشراكة السينمائية",
-    "link": "https://www.akhbarona.com/culture/438141.html",
-    "date": "2026-12-24T12:22:00.000Z",
-    "bodyText": "في مبادرة تحمل أكثر من دلالة فنية وثقافية ودبلوماسية، نظم سفير جمهورية مصر العربية لدى المملكة المغربية، مساء أمس الأربعاء، بمقر إقامته بالرباط، حفل استقبال",
-    "categories": [
-      "ثقافة وفنون"
-    ],
-    "image": "https://www.akhbarona.com/thumbs/article_large/2/0/PHOTO-2026-12-24-11-36-19_1798114961.webp",
-    "score": 94.85906277777778,
-    "at": "2026-12-25T11:30:27.374Z"
-  },
-  "b1257c": {
-    "feed": "Marrakech 7",
-    "feedUrl": "https://marrakech7.com/feed",
-    "lang": "fr",
-    "category": "",
-    "title": "تلاميذ إمكدال يدرسون في الظلام.. انقطاع الكهرباء يضاعف معاناة الأقسام المؤقتة",
-    "link": "https://marrakech7.com/0-757/",
-    "date": "2026-12-25T10:09:39.000Z",
-    "bodyText": "يشتكي أولياء أمور تلاميذ المؤسسة التعليمية المؤقتة بحقول إمكدال، بجماعة إمكدال، من استمرار انقطاع التيار الكهربائي، وما يرافقه من صعوبات تعرقل الدراسة داخل…",
-    "categories": [
-      "اخبار",
-      "تربية وتعليم"
-    ],
-    "image": "",
-    "score": 86.65322944444445,
-    "at": "2026-12-25T11:30:27.374Z"
+    "title": "Affrontements au Bangladesh avant le retour annoncé de l'ex-Première ministre Hasina",
+    "link": "https://www.france24.com/fr/vid%C3%A9o/20261225-affrontements-au-bangladesh-avant-le-retour-annonc%C3%A9-de-l-ex-premi%C3%A8re-ministre-hasina",
+    "date": "2026-12-25T11:04:48.000Z",
+    "bodyText": "Sheikh Hasina s’apprête à retourner au Bangladesh. L'ex-Première ministre, condamnée à mort par contumace, doit revenir ce samedi dans le pays qu'elle a gouverné d'une main de fer pendant 15 ans… Une annonce qui provoque une vague d'affrontements meurtriers depuis plus d'un mois. Récit de Nicolas Chamontin.",
+    "categories": [],
+    "image": "https://s.france24.com/media/display/bc761f50-0050-11f2-9c07-93f4f5b28d02/w:1024/p:16x9/FR-20261225-100943-101119-CS.jpg",
+    "score": 38.32246194444444,
+    "at": "2026-12-25T11:45:27.137Z"
   }
 }
