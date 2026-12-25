@@ -1,14 +1,18 @@
 {
-  "at": "2026-12-25T10:36:49.265Z",
-  "model": "gemini-flash-latest",
+  "at": "2026-12-25T10:43:09.941Z",
+  "model": "gemini-3.5-flash",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 48,
+  "feedsFailed": [
+    "Elbotola Botola : HTTP 403",
+    "Elbotola FR : HTTP 403",
+    "Elbotola AR : HTTP 403"
+  ],
+  "itemsRead": 12,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "harry-potter-revient-sur-hbo-max-dans-une-adaptation-en-0243d9"
+    "le-maroc-seduit-les-nouveaux-maries-bresiliens-pour-leur-79be29"
   ],
   "approval": "required",
   "failed": 0,
