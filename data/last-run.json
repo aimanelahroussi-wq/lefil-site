@@ -1,14 +1,18 @@
 {
-  "at": "2026-12-25T12:35:47.989Z",
+  "at": "2026-12-25T12:40:40.892Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 48,
+  "feedsFailed": [
+    "Elbotola FR : HTTP 403",
+    "Elbotola Botola : HTTP 403",
+    "Elbotola AR : HTTP 403"
+  ],
+  "itemsRead": 12,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "le-marche-du-jouet-signe-une-annee-historique-en-france-4c01e1"
+    "samsung-devoile-ses-nouveaux-appareils-electromenagers-d-cd2693"
   ],
   "approval": "required",
   "failed": 0,
