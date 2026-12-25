@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-24T23:55:39.265Z",
+  "at": "2026-12-25T00:05:35.657Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [],
-  "itemsRead": 48,
+  "itemsRead": 44,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "francois-cheng-adresse-une-surprise-de-noel-aux-lecteurs-267e1a"
+    "le-festival-international-du-conte-de-marrakech-revient-37c60a"
   ],
   "approval": "required",
   "failed": 0,
