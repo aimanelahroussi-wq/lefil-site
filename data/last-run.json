@@ -1,16 +1,14 @@
 {
-  "at": "2026-12-25T00:50:41.170Z",
+  "at": "2026-12-25T00:55:47.106Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [
-    "Al Arabiya : HTTP 403"
-  ],
-  "itemsRead": 36,
+  "feedsFailed": [],
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "ekrem-imamoglu-vise-par-une-nouvelle-peine-de-prison-en-162df1"
+    "francois-cheng-adresse-une-magnifique-hymne-de-noel-aux-267e1a"
   ],
   "approval": "required",
   "failed": 0,
