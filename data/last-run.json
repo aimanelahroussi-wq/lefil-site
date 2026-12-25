@@ -1,14 +1,16 @@
 {
-  "at": "2026-12-25T16:05:40.035Z",
+  "at": "2026-12-25T16:10:47.549Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 44,
+  "feedsFailed": [
+    "Al Arabiya : HTTP 403"
+  ],
+  "itemsRead": 36,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "marrakech-safi-la-nouvelle-directrice-de-la-sante-lance-b8a2ea"
+    "washington-confirme-que-la-treve-de-noel-entre-la-russie-1ca22f"
   ],
   "approval": "required",
   "failed": 0,
