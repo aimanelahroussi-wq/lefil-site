@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-25T11:25:43.199Z",
+  "at": "2026-12-25T11:35:35.536Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
   "feedsFailed": [],
-  "itemsRead": 44,
+  "itemsRead": 48,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "celebrites-et-officiels-reunis-au-caire-pour-les-funerai-8af883"
+    "votre-couverture-preferee-de-telerama-en-2026-devoilee-845bc8"
   ],
   "approval": "required",
   "failed": 0,
