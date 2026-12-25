@@ -1,14 +1,18 @@
 {
-  "at": "2026-12-25T14:35:33.442Z",
+  "at": "2026-12-25T14:40:47.455Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [],
-  "itemsRead": 48,
+  "feedsFailed": [
+    "Elbotola AR : HTTP 403",
+    "Elbotola FR : HTTP 403",
+    "Elbotola Botola : HTTP 403"
+  ],
+  "itemsRead": 12,
   "candidates": 1,
   "publishedFiles": 0,
   "pendingFiles": 3,
   "pendingBundles": [
-    "l-annee-2026-vue-par-les-dessinateurs-de-telerama-936e7c"
+    "agadir-la-police-integre-les-patrouilles-intelligentes-a-00298b"
   ],
   "approval": "required",
   "failed": 0,
