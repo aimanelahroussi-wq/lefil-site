@@ -1,17 +1,13 @@
 {
-  "at": "2026-12-26T00:50:28.601Z",
+  "at": "2026-12-26T00:55:28.882Z",
   "failed": 1,
   "publishedFiles": 0,
-  "error": "échec auto — الزيدي: وقعنا شهادة وفاة السلاح خارج الدولة في العراق : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
-  "consecutiveFailures": 1,
+  "error": "échec auto — La télévision contrainte de se transformer pour éviter de disparaître : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
+  "consecutiveFailures": 2,
   "failures": [
-    "échec auto — الزيدي: وقعنا شهادة وفاة السلاح خارج الدولة في العراق : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
+    "échec auto — La télévision contrainte de se transformer pour éviter de disparaître : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
   ],
   "recentFailures": [
-    {
-      "at": "2026-12-25T07:25:29.567Z",
-      "error": "échec auto — مهرجان مراكش الدولي للحكاية يعود في دورته الرابعة : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the "
-    },
     {
       "at": "2026-12-25T07:40:28.124Z",
       "error": "échec auto — المتقاعدون يطالبون بـ \"المعاش المتحرك'\" : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest fea"
@@ -47,6 +43,10 @@
     {
       "at": "2026-12-26T00:50:28.601Z",
       "error": "échec auto — الزيدي: وقعنا شهادة وفاة السلاح خارج الدولة في العراق : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for "
+    },
+    {
+      "at": "2026-12-26T00:55:28.882Z",
+      "error": "échec auto — La télévision contrainte de se transformer pour éviter de disparaître : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5"
     }
   ],
   "requestHandled": ""
