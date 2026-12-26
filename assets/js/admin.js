@@ -136,7 +136,14 @@
   /* ---------- auth ---------- */
   async function login() {
     const pwd = elPassword.value;
-    if (!pwd) return;
+    if (!pwd) {
+      if (elLoginError) {
+        elLoginError.textContent = 'Entre ton mot de passe admin.';
+        elLoginError.hidden = false;
+      }
+      if (elPassword) elPassword.focus();
+      return;
+    }
     if (elLoginBtn) elLoginBtn.disabled = true;
     if (elLoginError) elLoginError.hidden = true;
     try {
