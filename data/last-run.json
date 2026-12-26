@@ -1,17 +1,13 @@
 {
-  "at": "2026-12-26T04:50:29.660Z",
+  "at": "2026-12-26T04:55:28.042Z",
   "failed": 1,
   "publishedFiles": 0,
-  "error": "échec auto — زاهي حواس يرد على اتهامات احتكار علم المصريات : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
-  "consecutiveFailures": 21,
+  "error": "échec auto — Marion Cotillard à l’affiche dans « Roma Elastica » : « Jouer dans un film de Bertrand Mandico, c’est entrer dans une œuvre d’art » : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
+  "consecutiveFailures": 22,
   "failures": [
-    "échec auto — زاهي حواس يرد على اتهامات احتكار علم المصريات : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
+    "échec auto — Marion Cotillard à l’affiche dans « Roma Elastica » : « Jouer dans un film de Bertrand Mandico, c’est entrer dans une œuvre d’art » : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
   ],
   "recentFailures": [
-    {
-      "at": "2026-12-26T03:35:29.254Z",
-      "error": "échec auto — Cinq choses à savoir sur \"Lady Liberty\", le rêve du sculpteur alsacien Auguste Bartholdi : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to us"
-    },
     {
       "at": "2026-12-26T03:40:28.570Z",
       "error": "échec auto — بن تميم يعيد اكتشاف \"اختراعات المتنبي\" : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest feat"
@@ -47,6 +43,10 @@
     {
       "at": "2026-12-26T04:50:29.660Z",
       "error": "échec auto — زاهي حواس يرد على اتهامات احتكار علم المصريات : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the late"
+    },
+    {
+      "at": "2026-12-26T04:55:28.042Z",
+      "error": "échec auto — Marion Cotillard à l’affiche dans « Roma Elastica » : « Jouer dans un film de Bertrand Mandico, c’est entrer dans une œuvre d’art » : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available "
     }
   ],
   "requestHandled": ""
