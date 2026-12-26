@@ -1,17 +1,13 @@
 {
-  "at": "2026-12-26T01:25:29.474Z",
+  "at": "2026-12-26T01:50:28.513Z",
   "failed": 1,
   "publishedFiles": 0,
-  "error": "échec auto — شراكة أكاديمية بين جامعة القاضي عياض والجامعة الدولية للرباط تفتح آفاقا جديدة للتكوين والبحث العلمي : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
-  "consecutiveFailures": 5,
+  "error": "échec auto — فنلندا تشتبه في انتهاك روسي جديد لأجوائها مساء عيد الميلاد : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
+  "consecutiveFailures": 6,
   "failures": [
-    "échec auto — شراكة أكاديمية بين جامعة القاضي عياض والجامعة الدولية للرباط تفتح آفاقا جديدة للتكوين والبحث العلمي : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
+    "échec auto — فنلندا تشتبه في انتهاك روسي جديد لأجوائها مساء عيد الميلاد : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
   ],
   "recentFailures": [
-    {
-      "at": "2026-12-25T14:10:35.194Z",
-      "error": "échec auto — اليابان تعلن تسريب بيانات 300 ألف شخص إثر هجوم إلكتروني : aucune story valide dans la réponse Gemini"
-    },
     {
       "at": "2026-12-25T15:35:31.129Z",
       "error": "échec auto — \"Noël sans stollen, ce n'est pas Noël\" : les secrets de fabrication de la célèbre brioche allemande : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your"
@@ -47,6 +43,10 @@
     {
       "at": "2026-12-26T01:25:29.474Z",
       "error": "échec auto — شراكة أكاديمية بين جامعة القاضي عياض والجامعة الدولية للرباط تفتح آفاقا جديدة للتكوين والبحث العلمي : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your"
+    },
+    {
+      "at": "2026-12-26T01:50:28.513Z",
+      "error": "échec auto — فنلندا تشتبه في انتهاك روسي جديد لأجوائها مساء عيد الميلاد : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite"
     }
   ],
   "requestHandled": ""
