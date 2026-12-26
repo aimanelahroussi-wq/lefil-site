@@ -1,17 +1,13 @@
 {
-  "at": "2026-12-26T05:20:28.021Z",
+  "at": "2026-12-26T05:25:31.165Z",
   "failed": 1,
   "publishedFiles": 0,
-  "error": "échec auto — مكتب الصرف يوسع حرية مقاولات \"القطب المالي\" في الاستثمار والتحويلات : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
-  "consecutiveFailures": 2,
+  "error": "échec auto — شراكة أكاديمية بين جامعة القاضي عياض والجامعة الدولية للرباط تفتح آفاقا جديدة للتكوين والبحث العلمي : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
+  "consecutiveFailures": 3,
   "failures": [
-    "échec auto — مكتب الصرف يوسع حرية مقاولات \"القطب المالي\" في الاستثمار والتحويلات : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
+    "échec auto — شراكة أكاديمية بين جامعة القاضي عياض والجامعة الدولية للرباط تفتح آفاقا جديدة للتكوين والبحث العلمي : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
   ],
   "recentFailures": [
-    {
-      "at": "2026-12-26T03:55:28.464Z",
-      "error": "échec auto — Le top 5 des films préférés des critiques du « Monde » en 2026 : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-"
-    },
     {
       "at": "2026-12-26T04:10:27.929Z",
       "error": "échec auto — عراقجي: لا مفاوضات جادة مع أميركا لوقف إطلاق النار : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the"
@@ -47,6 +43,10 @@
     {
       "at": "2026-12-26T05:20:28.021Z",
       "error": "échec auto — مكتب الصرف يوسع حرية مقاولات \"القطب المالي\" في الاستثمار والتحويلات : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-f"
+    },
+    {
+      "at": "2026-12-26T05:25:31.165Z",
+      "error": "échec auto — شراكة أكاديمية بين جامعة القاضي عياض والجامعة الدولية للرباط تفتح آفاقا جديدة للتكوين والبحث العلمي : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your"
     }
   ],
   "requestHandled": ""
