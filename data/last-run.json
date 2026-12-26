@@ -1,12 +1,17 @@
 {
-  "at": "2026-12-26T07:55:28.469Z",
-  "failed": 1,
-  "publishedFiles": 0,
-  "error": "échec auto — Nouvel An en Italie : à Naples, la salade de renfort avec le chef Stefano Marano : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
-  "consecutiveFailures": 23,
-  "failures": [
-    "échec auto — Nouvel An en Italie : à Naples, la salade de renfort avec le chef Stefano Marano : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
-  ],
+  "at": "2026-12-26T08:05:35.451Z",
+  "model": "gemini-3.5-flash-lite",
+  "feeds": 79,
+  "feedsFailed": [],
+  "itemsRead": 44,
+  "candidates": 1,
+  "publishedFiles": 3,
+  "pendingFiles": 0,
+  "pendingBundles": [],
+  "approval": "off",
+  "failed": 0,
+  "failures": [],
+  "consecutiveFailures": 0,
   "recentFailures": [
     {
       "at": "2026-12-26T06:50:31.425Z",
