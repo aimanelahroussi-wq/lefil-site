@@ -1,12 +1,21 @@
 {
-  "at": "2026-12-26T00:35:28.604Z",
-  "failed": 1,
-  "publishedFiles": 0,
-  "error": "échec auto — La télévision contrainte de se transformer pour éviter de disparaître : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
-  "consecutiveFailures": 1,
-  "failures": [
-    "échec auto — La télévision contrainte de se transformer pour éviter de disparaître : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
+  "at": "2026-12-26T00:40:51.652Z",
+  "model": "gemini-3.5-flash-lite",
+  "feeds": 79,
+  "feedsFailed": [
+    "Elbotola Botola : HTTP 403",
+    "Elbotola AR : HTTP 403",
+    "Elbotola FR : HTTP 403"
   ],
+  "itemsRead": 12,
+  "candidates": 1,
+  "publishedFiles": 3,
+  "pendingFiles": 0,
+  "pendingBundles": [],
+  "approval": "off",
+  "failed": 0,
+  "failures": [],
+  "consecutiveFailures": 0,
   "recentFailures": [
     {
       "at": "2026-12-25T07:20:27.586Z",
