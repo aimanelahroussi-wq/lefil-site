@@ -1,26 +1,13 @@
 {
-  "at": "2026-12-26T10:40:42.580Z",
-  "model": "gemini-3.5-flash-lite",
-  "feeds": 79,
-  "feedsFailed": [
-    "Elbotola Botola : HTTP 403",
-    "Elbotola AR : HTTP 403",
-    "Elbotola FR : HTTP 403"
+  "at": "2026-12-26T10:50:40.759Z",
+  "failed": 1,
+  "publishedFiles": 0,
+  "error": "échec auto — قيمته تضاعفت 3 مرات.. المغربي بلحيان يخطف الأنظار في أوروبا : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
+  "consecutiveFailures": 1,
+  "failures": [
+    "échec auto — قيمته تضاعفت 3 مرات.. المغربي بلحيان يخطف الأنظار في أوروبا : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
   ],
-  "itemsRead": 12,
-  "candidates": 1,
-  "publishedFiles": 3,
-  "pendingFiles": 0,
-  "pendingBundles": [],
-  "approval": "off",
-  "failed": 0,
-  "failures": [],
-  "consecutiveFailures": 0,
   "recentFailures": [
-    {
-      "at": "2026-12-26T07:05:31.394Z",
-      "error": "échec auto — شراكة أكاديمية بين جامعة القاضي عياض والجامعة الدولية للرباط تفتح آفاقا جديدة للتكوين والبحث العلمي : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your"
-    },
     {
       "at": "2026-12-26T07:10:28.138Z",
       "error": "échec auto — بعد 12 عاما من النزوح.. مسقط رأس صدام حسين يفتح أبوابه : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for"
@@ -56,6 +43,10 @@
     {
       "at": "2026-12-26T10:12:35.197Z",
       "error": "échec auto — إثيوبيا تطالب الجيش السوداني بوقف دعم جماعات مسلحة تنشط ضدها : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-li"
+    },
+    {
+      "at": "2026-12-26T10:50:40.759Z",
+      "error": "échec auto — قيمته تضاعفت 3 مرات.. المغربي بلحيان يخطف الأنظار في أوروبا : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lit"
     }
   ],
   "requestHandled": ""
