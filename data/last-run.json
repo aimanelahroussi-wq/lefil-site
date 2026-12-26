@@ -1,13 +1,9 @@
 {
-  "at": "2026-12-26T00:21:31.284Z",
+  "at": "2026-12-26T00:25:44.206Z",
   "model": "gemini-3.5-flash-lite",
   "feeds": 79,
-  "feedsFailed": [
-    "Elbotola AR : HTTP 403",
-    "Elbotola Botola : HTTP 403",
-    "Elbotola FR : HTTP 403"
-  ],
-  "itemsRead": 12,
+  "feedsFailed": [],
+  "itemsRead": 44,
   "candidates": 1,
   "publishedFiles": 3,
   "pendingFiles": 0,
