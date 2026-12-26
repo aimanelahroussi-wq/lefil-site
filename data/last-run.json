@@ -1,17 +1,13 @@
 {
-  "at": "2026-12-26T05:40:30.124Z",
+  "at": "2026-12-26T05:50:28.397Z",
   "failed": 1,
   "publishedFiles": 0,
-  "error": "échec auto — مكتب الصرف يوسع حرية مقاولات \"القطب المالي\" في الاستثمار والتحويلات : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
-  "consecutiveFailures": 5,
+  "error": "échec auto — القهوة قبل النوم.. ما الذي يحدث في دماغك ليلا؟ : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com",
+  "consecutiveFailures": 6,
   "failures": [
-    "échec auto — مكتب الصرف يوسع حرية مقاولات \"القطب المالي\" في الاستثمار والتحويلات : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
+    "échec auto — القهوة قبل النوم.. ما الذي يحدث في دماغك ليلا؟ : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com"
   ],
   "recentFailures": [
-    {
-      "at": "2026-12-26T04:25:30.682Z",
-      "error": "échec auto — شالة بالرباط تحتضن الدورة الثانية لمهرجان أقدم قفطان مغربي : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite"
-    },
     {
       "at": "2026-12-26T04:35:28.689Z",
       "error": "échec auto — Le succès de l’escapisme, ou comment la quête de distractions pour échapper au réel est devenue légitime : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update"
@@ -47,6 +43,10 @@
     {
       "at": "2026-12-26T05:40:30.124Z",
       "error": "échec auto — مكتب الصرف يوسع حرية مقاولات \"القطب المالي\" في الاستثمار والتحويلات : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-f"
+    },
+    {
+      "at": "2026-12-26T05:50:28.397Z",
+      "error": "échec auto — القهوة قبل النوم.. ما الذي يحدث في دماغك ليلا؟ : Gemini HTTP 404 [gemini-2.5-flash-lite] : {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the lat"
     }
   ],
   "requestHandled": ""
