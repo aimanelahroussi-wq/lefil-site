@@ -7,10 +7,11 @@
  *   GEMINI_API_KEY   (obligatoire) clé Google AI Studio — seul fournisseur IA (modèles de secours inclus)
  *   GITHUB_TOKEN     (obligatoire) fine-grained PAT sur aimanelahroussi-wq/lefil-site, Contents: Read and write
  *   CRON_KEY         (optionnel) mot de passe pour déclencher à la main : /__cron?key=CRON_KEY
+ *   ADMIN_PASSWORD   (obligatoire pour admin.html) mot de passe de connexion à l'admin (cookie de session signé 12 h)
  *   TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID (optionnel) alertes + approbation des articles (boutons Publier / Rejeter)
  *   TELEGRAM_WEBHOOK_SECRET (optionnel) secret du webhook Telegram (défaut : dérivé de CRON_KEY)
  *   FIRECRAWL_API_KEY   (optionnel) clé firecrawl.dev — scrape complet de la page source avant Gemini (meilleur texte d'entrée)
- *   Approbation : data/control.json { "requireApproval": false } pour republier directement (défaut : true)
+ *   Publication manuelle uniquement : aucun article n'est publié sans validation explicite (Publier / Rejeter) — l'auto-publication a été retirée
  *   Le webhook Telegram est enregistré automatiquement par le cron ; manuel : GET /__telegram?key=CRON_KEY&set=1
  *   X_ACCESS_TOKEN   (optionnel) token OAuth2 user (write) pour poster sur X
  *   FB_PAGE_TOKEN + FB_PAGE_ID (optionnel) Page Facebook (feed)
@@ -32,12 +33,22 @@ const LANGS = ['fr', 'en', 'ar'];
 const CATEGORIES = ['CULTURE', 'SPORT', 'ÉCONOMIE'];
 
 const MAX_AGE_HOURS = 24;          // âge max d'un article source
-const FEED_BATCH = 4;              // flux traités par invocation (rotation automatique)
-const PUBLISH_MINUTE_MOD = 5;      // publie au plus 1 article toutes les 5 min (minutes UTC % 5 === 0)
-const MAX_POSTS_PER_RUN = 1;       // articles source traités par invocation
-const IMAGE_CANDIDATES_MAX = 12;   // max d'images candidates testées par l'IA (sans logo/texte)
-const DEFAULT_IMAGE = 'https://placehold.co/1200x630/0b274f/ffffff?text=SCOOP212'; // image par défaut garantie
+const FRESH_SLOT_MIN = 15;         // liste fraîche envoyée toutes les 15 min (sélection manuelle uniquement)
+const FRESH_TOP_N = 15;            // nombre d'articles proposés dans la liste fraîche
+const IMAGE_CANDIDATES_MAX = 12;   // max d'images candidates téléchargées/vérifiées par article
+const IMAGE_VISION_MAX = 6;        // max de candidats notés par la vision (on garde le meilleur)
+const IMG_MIN_W = 800;             // largeur min de l'image (px)
+const IMG_MIN_H = 400;             // hauteur min de l'image (px)
+const IMG_MIN_RATIO = 1.25;        // ratio largeur/hauteur min (paysage)
+const IMG_MAX_RATIO = 2.1;         // ratio largeur/hauteur max
+const IMG_MIN_BYTES = 15000;       // taille min du fichier
+const IMG_MAX_BYTES = 1250000;     // taille max du fichier (stocké dans le repo)
+const IMG_GRADE_MIN = 75;          // note de pertinence vision minimale
+const IMG_GRADE_FAST = 90;         // au-dessus, on s'arrête au premier candidat
 const SITE_URL = 'https://lefil-site.aimanelahroussi.workers.dev';
+const IMG_CARDS_BASE = SITE_URL + '/assets/img/cards/';
+const PILLAR_CARD = { maroc: 'card-maroc.jpg', football: 'card-football.jpg', economie: 'card-economie.jpg', afrique: 'card-afrique.jpg', intl: 'card-intl.jpg' };
+const DEFAULT_IMAGE = IMG_CARDS_BASE + 'card-maroc.jpg'; // visuel de marque Scoop212 (remplace l'ancien placeholder)
 const ALERT_AFTER = 3;             // échecs consécutifs avant alerte Telegram
 const SOCIAL_MAX_PER_HOUR = 1;     // max 1 post / heure / plateforme
 const SOCIAL_PLATFORMS = ['x', 'facebook', 'instagram'];
@@ -125,6 +136,12 @@ function extractPageImage(html) {
       return decodeEntities(v[1]).trim();
     }
   }
+  // JSON-LD (schema.org NewsArticle/Article) : "image": "..." | ["..."] | { "@type":"ImageObject", "url":"..." }
+  for (const m of clean.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    const block = m[1];
+    const jm = /"image"\s*:\s*(?:\{|\[)?\s*(?:[^,}\]]*?"(?:url|contentUrl|thumbnailUrl)"\s*:\s*)?"(https?:\\?\/\\?\/[^"]+?\.(?:jpe?g|png|webp)(?:\?[^"]*)?)"/i.exec(block);
+    if (jm) return decodeEntities(jm[1].replace(/\\\//g, '/')).trim();
+  }
   const im = clean.match(/<img[^>]+src=["']([^"']+)["']/i);
   if (im) return decodeEntities(im[1]);
   return '';
@@ -144,13 +161,20 @@ function resolveImageUrl(rel, base) {
   } catch (e) { return ''; }
 }
 
-/* ================= images de secours (sans logo ni texte) ================= */
+/* ================= image engine v2 : pré-filtres, dimensions, vision notée ================= */
+const IMG_BLOCK_HOST_RE = /(?:gettyimages|shutterstock|alamy|dreamstime|123rf|istockphoto|depositphotos|vecteezy|freepik|pinterest|pinimg|facebook\.com|fbcdn\.net|instagram\.com|cdninstagram\.com|twimg\.com|ytimg\.com|lookaside\.fbsbx\.com|tiktokcdn|snapchat|gstatic\.com|encrypted-tbn|placehold\.co|placeimg|via\.placeholder)/i;
+const IMG_BLOCK_PATH_RE = /(?:ai[-_]?generated|placeholder|placehold|no[-_]?image|default[-_]?(?:img|image)|sprite|favicon|watermark|shutterstock|gettyimages|alamy|dreamstime|123rf)/i;
+const IMG_BLOCK_EXT_RE = /\.(?:svg|gif|ico)(?:\?|#|$)/i;
+const PILLAR_LABEL = { maroc: 'Maroc', football: 'Football', economie: 'Économie', afrique: 'Afrique', intl: 'International' };
+function pillarOf(it) { return (it && (it.pillar || feedPillar(it.feed))) || 'maroc'; }
+function cardImageFor(it) { return IMG_CARDS_BASE + (PILLAR_CARD[pillarOf(it)] || PILLAR_CARD.maroc); }
+function isCardImage(u) { return /\/assets\/img\/cards\/card-[a-z]+\.jpg(?:\?|$)/.test(String(u || '')); }
 async function downloadImage(url) {
   if (!isValidImage(url)) return null;
   try {
     const res = await fetch(url, {
       redirect: 'follow',
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(12000),
       headers: { 'User-Agent': UA, 'Accept': 'image/avif,image/webp,image/png,image/jpeg,*/*;q=0.5' }
     });
     if (!res.ok) return null;
@@ -158,11 +182,106 @@ async function downloadImage(url) {
     if (mime === 'image/jpg') mime = 'image/jpeg';
     if (!/^image\/(jpeg|png|webp)$/.test(mime)) return null;
     const len = parseInt(res.headers.get('content-length') || '0', 10);
-    if (len > 4 * 1024 * 1024) return null;
+    if (len > IMG_MAX_BYTES) return null;
     const bytes = await res.arrayBuffer();
-    if (bytes.byteLength < 3000 || bytes.byteLength > 4 * 1024 * 1024) return null;
-    return { mime, bytes };
+    if (bytes.byteLength < IMG_MIN_BYTES || bytes.byteLength > IMG_MAX_BYTES) return null;
+    const dims = imageDims(bytes);
+    if (!dims) return null;
+    if (dims.mime && dims.mime !== mime) mime = dims.mime;
+    if (!/^image\/(jpeg|png|webp)$/.test(mime)) return null;
+    return { mime, bytes, width: dims.width, height: dims.height };
   } catch (e) { return null; }
+}
+/* Lit largeur/hauteur depuis l'en-tête du fichier (JPEG SOF, PNG IHDR, WebP VP8/VP8L/VP8X). */
+function imageDims(buf) {
+  const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  const len = b.length;
+  if (len >= 24 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) {
+    const dv = new DataView(b.buffer, b.byteOffset, 24);
+    return { mime: 'image/png', width: dv.getUint32(16), height: dv.getUint32(20) };
+  }
+  if (len >= 4 && b[0] === 0xFF && b[1] === 0xD8) {
+    let i = 2;
+    while (i + 9 < len) {
+      if (b[i] !== 0xFF) { i++; continue; }
+      let m = b[i + 1];
+      while (m === 0xFF && i + 2 < len) { i++; m = b[i + 1]; }
+      if (m === 0xD8 || m === 0x01 || (m >= 0xD0 && m <= 0xD7)) { i += 2; continue; }
+      if (m === 0xD9 || m === 0xDA) break;
+      const segLen = (b[i + 2] << 8) | b[i + 3];
+      if (segLen < 2) break;
+      if ((m >= 0xC0 && m <= 0xC3) || (m >= 0xC5 && m <= 0xC7) || (m >= 0xC9 && m <= 0xCB) || (m >= 0xCD && m <= 0xCF)) {
+        if (i + 9 <= len) {
+          const h = (b[i + 5] << 8) | b[i + 6];
+          const w = (b[i + 7] << 8) | b[i + 8];
+          return { mime: 'image/jpeg', width: w, height: h };
+        }
+        break;
+      }
+      i += 2 + segLen;
+    }
+    return null;
+  }
+  if (len >= 30 && b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) {
+    const chunk = String.fromCharCode(b[12], b[13], b[14], b[15]);
+    if (chunk === 'VP8X') {
+      const w = 1 + (b[24] | (b[25] << 8) | (b[26] << 16));
+      const h = 1 + (b[27] | (b[28] << 8) | (b[29] << 16));
+      return { mime: 'image/webp', width: w, height: h };
+    }
+    if (chunk === 'VP8 ') {
+      const w = (b[26] | (b[27] << 8)) & 0x3FFF;
+      const h = (b[28] | (b[29] << 8)) & 0x3FFF;
+      return { mime: 'image/webp', width: w, height: h };
+    }
+    if (chunk === 'VP8L') {
+      const bits = (b[21] | (b[22] << 8) | (b[23] << 16) | (b[24] << 24)) >>> 0;
+      const w = (bits & 0x3FFF) + 1;
+      const h = ((bits >> 14) & 0x3FFF) + 1;
+      return { mime: 'image/webp', width: w, height: h };
+    }
+  }
+  return null;
+}
+function imageTechOk(info) {
+  if (!info) return false;
+  if (!(info.width >= IMG_MIN_W && info.height >= IMG_MIN_H)) return false;
+  const ratio = info.width / info.height;
+  return ratio >= IMG_MIN_RATIO && ratio <= IMG_MAX_RATIO;
+}
+async function sha256Hex(buf) {
+  const sig = await crypto.subtle.digest('SHA-256', buf);
+  let out = '';
+  for (const b of new Uint8Array(sig)) out += b.toString(16).padStart(2, '0');
+  return out;
+}
+function imageKey(u) {
+  try {
+    const x = new URL(String(u || '').trim());
+    return (x.hostname.replace(/^www\./, '') + x.pathname).toLowerCase();
+  } catch (e) { return String(u || '').toLowerCase(); }
+}
+/* Pré-filtre d'URL : stock/watermark, réseaux sociaux, logos, tailles trop petites, déjà utilisée. */
+function imagePrecheck(u, used) {
+  const s = String(u || '').trim();
+  if (!/^https?:\/\//i.test(s)) return { ok: false, reason: 'url invalide' };
+  if (IMG_BLOCK_EXT_RE.test(s)) return { ok: false, reason: 'format refusé' };
+  if (!isValidImage(s)) return { ok: false, reason: 'url générique' };
+  let host = '';
+  try { host = new URL(s).hostname.toLowerCase(); } catch (e) { return { ok: false, reason: 'hôte illisible' }; }
+  if (IMG_BLOCK_HOST_RE.test(host)) return { ok: false, reason: 'stock/réseau social (' + host + ')' };
+  if (IMG_BLOCK_PATH_RE.test(s)) return { ok: false, reason: 'logo/placeholder/IA' };
+  let hintW = 0, hintH = 0;
+  try {
+    const sp = new URL(s).searchParams;
+    for (const k of ['w', 'width', 'wid']) { const v = parseInt(sp.get(k) || '', 10); if (v > 0) hintW = Math.max(hintW, v); }
+    for (const k of ['h', 'height', 'hei']) { const v = parseInt(sp.get(k) || '', 10); if (v > 0) hintH = Math.max(hintH, v); }
+  } catch (e) {}
+  if (hintW && hintW < 600) return { ok: false, reason: 'petite (' + hintW + 'px)' };
+  if (hintH && hintH < 320) return { ok: false, reason: 'petite (' + hintH + 'px)' };
+  const key = imageKey(s);
+  if (used && used[key]) return { ok: false, reason: 'déjà utilisée' };
+  return { ok: true, reason: '' };
 }
 function bytesToBase64(buf) {
   const bytes = new Uint8Array(buf);
@@ -182,10 +301,10 @@ function visionModels(env) {
   }
   return list.slice(0, 3);
 }
-/* Sujet de l'article transmis au contrôle vision (titres FR + EN, sinon titre source). */
+/* Sujet de l'article transmis au contrôle vision (titres FR + EN + AR). */
 function imageTopic(it, stories) {
   const titles = [];
-  for (const lang of ['fr', 'en']) {
+  for (const lang of ['fr', 'en', 'ar']) {
     const st = (stories || []).find((s) => s.lang === lang);
     if (st && st.title) titles.push(String(st.title));
   }
@@ -194,56 +313,77 @@ function imageTopic(it, stories) {
     const n = stripAccents(it.title).toLowerCase();
     if (!titles.some((t) => stripAccents(t).toLowerCase() === n)) titles.push(String(it.title));
   }
-  return [...new Set(titles)].join(' | ').slice(0, 280);
+  return [...new Set(titles)].join(' | ').slice(0, 320);
 }
-/* Contrôle vision : l'image est-elle SANS texte/logo ET pertinente par rapport au sujet ?
-   Réponses attendues : OK (propre + pertinente) · TEXTE (pertinente mais avec texte/logo) · HORS_SUJET (sans rapport). */
-async function inspectImage(env, img, topic) {
-  const tries = [];
+/* Notation vision : pertinence 0-100 + texte/logo + capture + collage (JSON strict). */
+async function gradeImageVision(env, img, topic) {
+  const prompt = 'You moderate images for a news website.\n'
+    + 'Headline(s): ' + (topic ? '"' + topic + '"' : '(unknown)') + '\n'
+    + 'Look at the image carefully and reply with ONLY a JSON object, no markdown, no extra text:\n'
+    + '{"subject": <integer 0-100>, "text": <boolean>, "screenshot": <boolean>, "collage": <boolean>}\n'
+    + 'subject = how clearly the image shows the specific person, team, club, place, event, organisation, flag, trophy, stadium or thing the headline is about. 100 = directly shows the subject; 60 = loosely related; 0 = unrelated (random animal, landscape, generic stock photo, wrong person).\n'
+    + 'text = true if ANY visible lettering, logo, watermark, corner bug, caption bar, title card, graphic overlay, banner or social-media handle is present.\n'
+    + 'screenshot = true if the image is a screenshot of a website, app, article, social post or video with UI/bars.\n'
+    + 'collage = true if several different pictures are combined in one image.\n'
+    + 'Reply with the JSON object only.';
+  const bad = { ok: false, subject: 0, text: true, screenshot: true, collage: true, error: 'vision indisponible' };
   try {
-    const prompt = 'You moderate images for a news website.\n'
-      + 'Headline(s): ' + (topic ? '"' + topic + '"' : '(unknown)') + '\n'
-      + 'Look at the image carefully, then answer with exactly ONE word:\n'
-      + 'OK — the image is clearly related to the headline (it shows a person, team, club, event, place, organisation, flag, trophy, stadium or thing the headline is about) AND has NO visible text or lettering in any language, no logo, watermark, corner bug, caption bar, title card, graphic overlay, banner, social-media handle, and is not a screenshot.\n'
-      + 'TEXTE — the image is related to the headline BUT contains visible text, lettering, a logo, a watermark, an overlay, or is a screenshot.\n'
-      + 'HORS_SUJET — the image is unrelated to the headline (random animal, landscape, generic stock photo, unknown person or object with no connection to the headline).\n'
-      + 'Answer with the single word only.';
     const body = {
       contents: [{ role: 'user', parts: [
         { inlineData: { mimeType: img.mime, data: bytesToBase64(img.bytes) } },
         { text: prompt }
       ] }],
-      generationConfig: { temperature: 0, maxOutputTokens: 16 }
+      generationConfig: { temperature: 0, maxOutputTokens: 96, responseMimeType: 'application/json' }
     };
-    for (const model of await modelCandidates(env)) {
+    const models = await modelCandidates(env);
+    const tried = new Set();
+    for (const m of [...models, ...visionModels(env)]) {
+      if (!m || tried.has(m)) continue;
+      tried.add(m);
       let res;
       try {
-        res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+        res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(m) + ':generateContent', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
           body: JSON.stringify(body),
           signal: AbortSignal.timeout(45000)
         });
-      } catch (e) { tries.push(model + ':ERR'); continue; }
-      if (!res.ok) { tries.push(model + ':HTTP' + res.status); continue; }
+      } catch (e) { continue; }
+      if (!res.ok) continue;
       let j;
-      try { j = await res.json(); } catch (e) { tries.push(model + ':JSON'); continue; }
+      try { j = await res.json(); } catch (e) { continue; }
       const cand = j && j.candidates && j.candidates[0];
       const text = cand && cand.content && Array.isArray(cand.content.parts)
         ? cand.content.parts.filter((p) => p && !p.thought).map((p) => p.text || '').join('')
         : '';
-      const raw = stripAccents(text).toUpperCase().replace(/[^A-Z]+/g, ' ').trim().slice(0, 24);
-      tries.push(model + ':' + raw);
-      if (/^(OK|OUI)\b/.test(raw)) return { clean: true, relevant: true, verdict: 'ok', answer: raw, model, tries };
-      if (/^(TEXTE|TEXT)\b/.test(raw)) return { clean: false, relevant: true, verdict: 'texte', answer: raw, model, tries };
-      if (/^(HORS SUJET|HORS|IRRELEVANT|UNRELATED|NO)\b/.test(raw)) return { clean: false, relevant: false, verdict: 'hors_sujet', answer: raw, model, tries };
-      // réponse un peu verbeuse : on cherche le mot clé où qu'il soit
-      if (/\b(HORS SUJET|IRRELEVANT|UNRELATED)\b/.test(raw)) return { clean: false, relevant: false, verdict: 'hors_sujet', answer: raw, model, tries };
-      if (/\bTEXTE\b/.test(raw)) return { clean: false, relevant: true, verdict: 'texte', answer: raw, model, tries };
-      if (/\b(OK|OUI)\b/.test(raw)) return { clean: true, relevant: true, verdict: 'ok', answer: raw, model, tries };
+      const a = text.indexOf('{');
+      const b = text.lastIndexOf('}');
+      if (a < 0 || b <= a) continue;
+      let g;
+      try { g = JSON.parse(text.slice(a, b + 1)); } catch (e) { continue; }
+      if (!g || typeof g !== 'object') continue;
+      let subject = Number(g.subject);
+      if (!isFinite(subject)) subject = 0;
+      subject = Math.max(0, Math.min(100, Math.round(subject)));
+      const textFlag = g.text === true || g.text === 'true';
+      const screenshot = g.screenshot === true || g.screenshot === 'true';
+      const collage = g.collage === true || g.collage === 'true';
+      const ok = subject >= IMG_GRADE_MIN && !textFlag && !screenshot && !collage;
+      return { ok, subject, text: textFlag, screenshot, collage, model: m };
     }
-  } catch (e) { tries.push('ERR:' + (e && e.message ? e.message : e)); }
-  return { clean: false, relevant: false, verdict: 'inconnu', answer: '', tries };
+  } catch (e) { /* vision indisponible */ }
+  return bad;
+}
+/* Nom d'entité probable (pour n'interroger Wikipédia que sur des sujets nommés). */
+function hasNamedEntity(title) {
+  const t = String(title || '').trim();
+  if (!t) return false;
+  if (/[\u0600-\u06ff]/.test(t)) return t.split(/\s+/).length >= 3;
+  const words = t.split(/\s+/);
+  for (let i = 1; i < words.length; i++) {
+    if (/^[A-ZÀ-Ý][\p{L}'’-]+$/u.test(words[i]) && words[i].length >= 3) return true;
+  }
+  return false;
 }
 function decodeBingLink(raw) {
   const s = decodeEntities(String(raw || '')).trim();
@@ -386,86 +526,116 @@ async function googleImages(title) {
   } catch (e) { /* rien */ }
   return out;
 }
-async function findFallbackImage(env, it, stories, exclude, topic, log) {
-  const en = stories.find((s) => s.lang === 'en') || stories[0];
-  const fr = stories.find((s) => s.lang === 'fr') || en;
-  const candidates = [];
+/* Collection des candidats : page source (og:image) → couverture du même sujet (Bing News → og:image des autres médias)
+   → Wikipédia (entités nommées seulement) → moteurs d'images (DDG, Bing, Google) comme simple vivier. */
+async function collectImageCandidates(env, it, stories, log) {
+  const urls = [];
+  const seen = new Set();
   const add = (u) => {
     const abs = resolveImageUrl(u, it.link || '');
-    if (abs && isValidImage(abs) && !candidates.some((c) => c === abs) && (!exclude || abs !== exclude)) candidates.push(abs);
+    if (!abs) return;
+    const k = imageKey(abs);
+    if (seen.has(k) || urls.includes(abs)) return;
+    seen.add(k);
+    urls.push(abs);
   };
-
-  // 1) même sujet couvert par d'autres sites (Bing News)
-  const title = (en && en.title) || it.title;
-  const b = await bingNewsCandidates(title);
-  if (b.pages.length) {
-    const found = await Promise.all(b.pages.map(async (pageUrl) => {
+  // 1) page source
+  add(it.pageImage || '');
+  if (it.image && it.image !== it.pageImage) add(it.image);
+  const en = (stories || []).find((s) => s.lang === 'en');
+  const fr = (stories || []).find((s) => s.lang === 'fr');
+  const title = (fr && fr.title) || (en && en.title) || it.title || '';
+  // 2) même sujet couvert par d'autres sites
+  try {
+    const b = await bingNewsCandidates(title || it.title);
+    for (const u of b.images) add(u);
+    const pages = (b.pages || []).slice(0, 3);
+    const found = await Promise.all(pages.map(async (pageUrl) => {
       try {
         const res = await fetch(pageUrl, {
-          redirect: 'follow',
-          signal: AbortSignal.timeout(12000),
+          redirect: 'follow', signal: AbortSignal.timeout(10000),
           headers: { 'User-Agent': UA, 'Accept': 'text/html,application/xhtml+xml', 'Accept-Language': 'en-US,en;q=0.8,fr;q=0.7' }
         });
         if (!res.ok) return '';
-        const html = (await res.text()).slice(0, 300000);
+        const html = (await res.text()).slice(0, 250000);
         return resolveImageUrl(extractPageImage(html), pageUrl);
       } catch (e) { return ''; }
     }));
     for (const u of found) if (u) add(u);
+  } catch (e) {}
+  // 3) Wikipédia : entités nommées uniquement
+  if (hasNamedEntity(it.title || title)) {
+    try { add(await wikipediaImage(title || it.title)); } catch (e) {}
   }
-  for (const u of b.images) add(u);
-
-  // 2) Wikipédia (sujets, personnes, lieux, événements)
-  const wiki = await wikipediaImage(title);
-  if (wiki) add(wiki);
-
-  // 3) DuckDuckGo Images
-  for (const u of await duckduckgoImages(title)) add(u);
-
-  // 4) Bing Images
-  for (const u of await bingImages(title)) add(u);
-
-  // 5) Google Images
-  for (const u of await googleImages(title)) add(u);
-
-  let tested = 0;
-  let relaxed = '';
-  for (const url of candidates) {
-    if (tested >= IMAGE_CANDIDATES_MAX) break;
-    tested++;
-    const img = await downloadImage(url);
-    if (!img) continue;
-    const r = await inspectImage(env, img, topic);
-    if (log) log('Scoop212 image secours: ' + r.verdict + ' — ' + url.slice(0, 110));
-    if (r.clean) return url;
-    if (r.verdict === 'texte' && !relaxed) relaxed = url;
+  // 4) moteurs d'images (vivier)
+  for (const fn of [duckduckgoImages, bingImages, googleImages]) {
+    try {
+      const list = await fn(title || it.title);
+      for (const u of list) add(u);
+    } catch (e) {}
   }
-  return relaxed;
+  return urls.slice(0, 28);
 }
-/* Choisit l'image de l'article : source (og:image) → recherches de secours → image pertinente avec texte/logo → visuel par défaut.
-   Le contrôle vision vérifie l'absence de texte/logo ET la pertinence par rapport au sujet. */
-async function chooseArticleImage(env, it, stories, log) {
+/* Choisit la meilleure image : pré-filtre → téléchargement → contrôle dimensions → doublon SHA-256 → vision notée.
+   Retourne { best, candidates, topic } (best = null si rien ne passe). */
+async function pickBestImage(env, it, stories, used, log) {
   const topic = imageTopic(it, stories);
-  const primary = String(it.pageImage || it.image || '');
-  let relaxed = '';
-  if (primary && isValidImage(primary)) {
-    const img = await downloadImage(primary);
-    if (img) {
-      const r = await inspectImage(env, img, topic);
-      if (log) log('Scoop212 image source: ' + r.verdict + ' — ' + primary.slice(0, 110));
-      if (r.clean) return primary;
-      if (r.verdict === 'texte') relaxed = primary;
+  const urls = await collectImageCandidates(env, it, stories, log);
+  const passed = [];
+  let tested = 0;
+  for (const url of urls) {
+    if (tested >= IMAGE_CANDIDATES_MAX) break;
+    const pre = imagePrecheck(url, used);
+    if (!pre.ok) {
+      if (log) log('Scoop212 image ✗ ' + pre.reason + ' — ' + url.slice(0, 110));
+      continue;
     }
+    tested++;
+    const info = await downloadImage(url);
+    if (!info) { if (log) log('Scoop212 image ✗ téléchargement/taille — ' + url.slice(0, 110)); continue; }
+    if (!imageTechOk(info)) { if (log) log('Scoop212 image ✗ ' + info.width + '×' + info.height + ' — ' + url.slice(0, 110)); continue; }
+    const sha = await sha256Hex(info.bytes);
+    if (used && (used[imageKey(url)] || used['sha:' + sha])) {
+      if (log) log('Scoop212 image ✗ doublon exact — ' + url.slice(0, 110));
+      continue;
+    }
+    const grade = await gradeImageVision(env, info, topic);
+    if (log) log('Scoop212 image ' + (grade.ok ? '✓' : '✗') + ' ' + info.width + '×' + info.height + ' sujet=' + grade.subject + (grade.text ? ' texte' : '') + (grade.screenshot ? ' capture' : '') + (grade.collage ? ' collage' : '') + ' — ' + url.slice(0, 110));
+    if (!grade.ok) continue;
+    passed.push({ url, key: imageKey(url), sha, width: info.width, height: info.height, subject: grade.subject, verified: true, mime: info.mime, bytes: info.bytes });
+    if (grade.subject >= IMG_GRADE_FAST) break;
+    if (passed.length >= IMAGE_VISION_MAX) break;
   }
-  const fb = await findFallbackImage(env, it, stories, primary, topic, log);
-  if (fb) return fb;
-  if (relaxed) {
-    if (log) log('Scoop212 image: repli sur une image pertinente avec texte/logo — ' + relaxed.slice(0, 110));
-    return relaxed;
-  }
-  if (log) log('Scoop212 image: aucune image pertinente trouvée → visuel par défaut Scoop212');
-  return DEFAULT_IMAGE;
+  passed.sort((a, b) => b.subject - a.subject);
+  return { best: passed[0] || null, candidates: passed, topic };
 }
+/* Journal des images utilisées (data/image-log.json) : { entries: { <storyHash>: { url, key, sha, width, height, source, credit, at } } } */
+async function loadImageLog(env) {
+  const raw = await readRepoJson(env, 'data/image-log.json');
+  if (raw && typeof raw === 'object' && raw.entries && typeof raw.entries === 'object') return raw;
+  return { entries: {} };
+}
+function usedImagesFromLog(log, storyHash) {
+  const used = {};
+  const entries = (log && log.entries) || {};
+  for (const [h, e] of Object.entries(entries)) {
+    if (!e || h === storyHash) continue;
+    if (e.key) used[e.key] = true;
+    if (e.sha) used['sha:' + e.sha] = true;
+  }
+  return used;
+}
+function addImageLogEntry(log, storyHash, meta) {
+  if (!log.entries) log.entries = {};
+  log.entries[storyHash] = Object.assign({ at: new Date().toISOString() }, meta);
+  const keys = Object.keys(log.entries);
+  if (keys.length > 600) {
+    keys.sort((a, b) => String(log.entries[a].at || '').localeCompare(String(log.entries[b].at || '')));
+    for (const k of keys.slice(0, keys.length - 600)) delete log.entries[k];
+  }
+  return log;
+}
+
 function sanitizeHtml(html) {
   let out = String(html || '').trim();
   out = out.replace(/```(?:html)?/gi, '').trim();
@@ -982,6 +1152,10 @@ function buildPost(it, story, hash) {
     readingTime: story.readingTime,
     image: it.pageImage || it.image || '',
     imageCaption: '',
+    imageCredit: it.imageCredit || '',
+    imageSourceUrl: it.imageSourceUrl || '',
+    imageSource: it.imageSource || '',
+    pillar: pillarOf(it),
     sourceUrl: it.link || '',
     sourceTitle: it.raw.creator || it.feed.name || ''
   };
@@ -1030,7 +1204,9 @@ async function commitFiles(env, message, files) {
           entries.push({ path, mode: '100644', type: 'blob', sha: null });
           continue;
         }
-        const blob = await gh(env, 'POST', '/git/blobs', { content: toBase64(content), encoding: 'base64' });
+        // contenu texte (chaîne) ou binaire déjà encodé { b64: '...' } (image stockée dans le repo)
+        const b64 = (content && typeof content === 'object' && typeof content.b64 === 'string') ? content.b64 : toBase64(content);
+        const blob = await gh(env, 'POST', '/git/blobs', { content: b64, encoding: 'base64' });
         entries.push({ path, mode: '100644', type: 'blob', sha: blob.sha });
       }
       const tree = await gh(env, 'POST', '/git/trees', { base_tree: parent.tree.sha, tree: entries });
@@ -1048,6 +1224,128 @@ async function commitFiles(env, message, files) {
   }
   throw lastErr;
 }
+
+/* ================= sources : piliers, règles, gate ================= */
+const PILLARS = ['maroc', 'football', 'economie', 'afrique', 'intl'];
+const PILLAR_EMOJI = { maroc: '🇲🇦', football: '⚽', economie: '💰', afrique: '🌍', intl: '🌐' };
+const DEFAULT_RULES = {
+  version: 1,
+  blockKeywords: [],
+  intlAllow: [
+    'maroc', 'morocco', 'moroccan', 'marocain', 'marocaine', 'marocains', 'marocaines',
+    'rabat', 'casablanca', 'marrakech', 'agadir', 'tanger', 'tangier', 'tetouan', 'fes', 'meknes', 'oujda', 'kenitra', 'laayoune', 'dakhla', 'sahara',
+    'atlas lions', "lions de l'atlas", 'botola',
+    'المغرب', 'الرباط', 'الدار البيضاء', 'مراكش', 'أكادير', 'طنجة', 'فاس', 'وجدة', 'تطوان', 'القنيطرة', 'العيون', 'الداخلة', 'الصحراء', 'البطولة', 'المنتخب الوطني', 'أسود الأطلس',
+    'afrique', 'africa', 'african', 'africain', 'africaine', 'أفريقيا', 'إفريقيا'
+  ]
+};
+const MOROCCO_FEED_RE = /elbotola|hespress|le360|yabiladi|aujourd|morocco times|oujdacity|lnt\.ma|akhbarona|lavieeco|agadir24|al maghrib|marrakech 7|zagora|tanja news|le matin|snrt|medias24|telquel|assabah|almassae|mapnews|ledesk/;
+function normGateText(s) {
+  return stripAccents(String(s || '')).toLowerCase().replace(/[\u2018\u2019`]/g, "'").replace(/\s+/g, ' ');
+}
+function normalizeRules(r) {
+  const out = { version: 1, blockKeywords: [], intlAllow: [] };
+  const clean = (arr, fallback) => {
+    if (!Array.isArray(arr)) return fallback.slice();
+    const seen = new Set();
+    const list = [];
+    for (const x of arr) {
+      const k = normGateText(x).trim();
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      list.push(k);
+      if (list.length >= 200) break;
+    }
+    return list;
+  };
+  if (r && typeof r === 'object') {
+    out.blockKeywords = clean(r.blockKeywords, DEFAULT_RULES.blockKeywords);
+    out.intlAllow = clean(r.intlAllow, DEFAULT_RULES.intlAllow);
+  } else {
+    out.blockKeywords = DEFAULT_RULES.blockKeywords.slice();
+    out.intlAllow = DEFAULT_RULES.intlAllow.slice();
+  }
+  return out;
+}
+async function loadRules(env) {
+  try {
+    const raw = await readRepoJson(env, 'data/rules.json');
+    if (raw && typeof raw === 'object') return normalizeRules(raw);
+  } catch (e) { /* règles par défaut */ }
+  return normalizeRules(null);
+}
+function feedPillar(feed) {
+  const p = String((feed && feed.pillar) || '').toLowerCase();
+  if (PILLARS.includes(p)) return p;
+  // repli pour un flux sans pilier : source marocaine reconnue → son pilier, sinon intl (soumis au filtre Maroc/Afrique)
+  const name = String((feed && feed.name) || '').toLowerCase();
+  if (MOROCCO_FEED_RE.test(name)) {
+    if (feed && feed.category === 'SPORT') return 'football';
+    if (feed && normalizeFeedCategory(feed.category) === 'ÉCONOMIE') return 'economie';
+    return 'maroc';
+  }
+  return 'intl';
+}
+function isIntlAllowed(normText, rules) {
+  const list = (rules && rules.intlAllow && rules.intlAllow.length) ? rules.intlAllow : DEFAULT_RULES.intlAllow;
+  for (const k of list) {
+    if (!k) continue;
+    if (/[\u0600-\u06ff]/.test(k)) { if (normText.includes(k)) return k; }
+    else if (new RegExp('(?:^|[^a-z0-9])' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:$|[^a-z0-9])').test(normText)) return k;
+  }
+  return '';
+}
+function gateTextOf(it) {
+  return normGateText([it.title || '', String(it.bodyText || '').slice(0, 600), (it.categories || []).join(' ')].join(' '));
+}
+/* Gate unique : liste fraîche, clic ✅ et génération passent tous par ici. */
+function evaluateItem(it, rules, nowMs) {
+  const feed = (it && it.feed) || {};
+  const pillar = feedPillar(feed);
+  const text = gateTextOf(it);
+  const r = (rules && Array.isArray(rules.blockKeywords)) ? rules : DEFAULT_RULES;
+  const hit = (r.blockKeywords || []).find((k) => k && text.includes(k)) || '';
+  if (hit) return { accept: false, pillar, score: 0, reason: 'blocage: ' + hit };
+  if (pillar === 'intl') {
+    const ok = isIntlAllowed(text, r);
+    if (!ok) return { accept: false, pillar, score: 0, reason: 'hors périmètre (pas de lien Maroc/Afrique)' };
+  }
+  const full = normGateText([it.title || '', it.bodyText || ''].join(' '));
+  const marocContent = /\b(maroc|morocco|rabat|casablanca|marrakech|agadir|tanger|tetouan|fes|meknes|oujda|kenitra|laayoune|dakhla|sahara|hespress|aujourdhui|lavieeco|oujdacity|agadir24|marrakech7|tanjanews|zagorapress|medias24|telquel|yabiladi|bladi|h24info|le360|mapexpress|barlamane|botola|atlas lions|lions de l.atlas|equipe nationale|selection nationale)\b/.test(full) ||
+    /(المغرب|الرباط|الدار البيضاء|مراكش|أكادير|طنجة|فاس|وجدة|تطوان|القنيطرة|العيون|الداخلة|الصحراء|البطولة|المنتخب الوطني|أسود الأطلس)/.test(String(it.bodyText || '') + ' ' + String(it.title || ''));
+  let score = 0;
+  if (pillar === 'maroc') score += 40;
+  else if (pillar === 'football') score += 35;
+  else if (pillar === 'economie') score += 35;
+  else if (pillar === 'afrique') score += 25;
+  else score += 10;
+  if (marocContent) score += 30;
+  if (feed.category === 'SPORT') score += 20;
+  score += (Number(it.priority || feed.priority) || 5) * 3;
+  const t = it.date ? new Date(it.date).getTime() : nowMs;
+  const ageH = nowMs && isFinite(t) ? Math.max(0, (nowMs - t) / 36e5) : 0;
+  score += Math.max(0, 24 - ageH);
+  return { accept: true, pillar, score: Math.round(score), reason: 'ok' };
+}
+/* Similarité de titres pour regrouper les dépêches sur le même événement. */
+const DUP_STOP_WORDS = new Set(['le','la','les','un','une','des','de','du','et','en','a','au','aux','ce','ces','cette','dans','sur','pour','par','avec','apres','avant','est','sont','ont','plus','son','sa','ses','qui','que','quoi','dont','the','an','of','in','on','for','to','and','with','after','as','at','by','from','is','are','be','will','its','his','her','their','new','say','says','said','about','over','into','than','that','this','top','من','في','على','إلى','عن','مع','هذا','هذه','التي','الذي','أن','إن','بعد','قبل','كان','قد','ما','لا']);
+function titleTokens(title) {
+  const n = normGateText(title).replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ');
+  return new Set(n.split(' ').filter((w) => w.length >= 3 && !DUP_STOP_WORDS.has(w)));
+}
+function titleSimilarity(a, b) {
+  const A = titleTokens(a);
+  const B = titleTokens(b);
+  if (A.size < 3 || B.size < 3) return 0;
+  let inter = 0;
+  for (const w of A) if (B.has(w)) inter++;
+  const union = A.size + B.size - inter;
+  const jaccard = union ? inter / union : 0;
+  const contain = inter / Math.min(A.size, B.size);
+  if (inter >= 3 && contain >= 0.72) return Math.max(jaccard, contain);
+  return jaccard;
+}
+function isSameStory(a, b) { return titleSimilarity(a, b) >= 0.55; }
 
 /* ================= automatisation ================= */
 async function fetchFeeds(env) {
@@ -1083,6 +1381,60 @@ async function generateStories(env, it) {
   return { byLang, model, stories };
 }
 
+/* ================= admin : session par mot de passe ================= */
+const ADMIN_COOKIE = 'scoop_admin';
+const ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+function timingSafeEqual(a, b) {
+  a = String(a || ''); b = String(b || '');
+  let diff = a.length ^ b.length;
+  const n = Math.max(a.length, b.length);
+  for (let i = 0; i < n; i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return diff === 0;
+}
+async function adminHmac(env, msg) {
+  const key = await crypto.subtle.importKey(
+    'raw', new TextEncoder().encode('scoop212-admin-v1:' + String((env && env.ADMIN_PASSWORD) || '')),
+    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(String(msg)));
+  let hex = '';
+  for (const b of new Uint8Array(sig)) hex += b.toString(16).padStart(2, '0');
+  return hex;
+}
+function adminCookieValue(request, name) {
+  const raw = request.headers.get('cookie') || '';
+  for (const part of raw.split(';')) {
+    const i = part.indexOf('=');
+    if (i < 0) continue;
+    if (part.slice(0, i).trim() === name) {
+      try { return decodeURIComponent(part.slice(i + 1).trim()); } catch (e) { return ''; }
+    }
+  }
+  return '';
+}
+async function adminIsAuthed(request, env) {
+  if (!env || !env.ADMIN_PASSWORD) return false;
+  const val = adminCookieValue(request, ADMIN_COOKIE);
+  const m = /^(\d{13})\.([a-f0-9]{64})$/.exec(val || '');
+  if (!m) return false;
+  if (Number(m[1]) < Date.now()) return false;
+  const expected = await adminHmac(env, 'session:' + m[1]);
+  return timingSafeEqual(m[2], expected);
+}
+function adminCookieHeader(request, value, maxAgeSec) {
+  const secure = new URL(request.url).protocol === 'https:' ? '; Secure' : '';
+  return ADMIN_COOKIE + '=' + value + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=' + maxAgeSec + secure;
+}
+function adminJson(data, status, extraHeaders) {
+  return new Response(JSON.stringify(data), {
+    status: status || 200,
+    headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, extraHeaders || {})
+  });
+}
+function adminAllowedPath(p) {
+  return p === 'data/posts.json' || p === 'data/control.json' || /^data\/posts\/[A-Za-z0-9][A-Za-z0-9._-]*\.json$/.test(p);
+}
+
 /* ================= état / contrôle / alertes ================= */
 async function readRepoJson(env, path) {
   // Lecture fraîche via l'API GitHub (raw.githubusercontent.com est mis en cache CDN :
@@ -1108,9 +1460,9 @@ async function getControl(env) {
     paused: !!(c && c.paused),
     runRequest: (c && c.runRequest) || '',
     pausedAt: (c && c.pausedAt) || '',
-    // approbation activée par défaut ; seule la valeur explicite false la désactive
-    requireApproval: !(c && c.requireApproval === false),
-    autoPublish: !!(c && c.autoPublish)
+    // pipeline manuel uniquement : rien n'est publié sans validation explicite (Publier)
+    requireApproval: true,
+    autoPublish: false
   };
 }
 async function tgApi(env, method, payload) {
@@ -1175,9 +1527,6 @@ async function telegramChats(env) {
 let tgWebhookCache = { at: 0, url: '' };
 function botCommands() {
   return [
-    { command: 'autoapprove_on', description: '⚡ Auto-approbation ON — publication directe' },
-    { command: 'autoapprove_off', description: '✅ Auto-approbation OFF — validation Telegram' },
-    { command: 'autoapprove', description: 'État de l’auto-approbation' },
     { command: 'cancel', description: 'Annuler la modification en cours' }
   ];
 }
@@ -1304,6 +1653,61 @@ function bundleTitle(bundle) {
   const ar = approvalPost(bundle);
   return String(ar.title || bundle.id || '').slice(0, 80);
 }
+function extFromMime(mime) {
+  if (mime === 'image/png') return 'png';
+  if (mime === 'image/webp') return 'webp';
+  return 'jpg';
+}
+function sanitizeCredit(s) {
+  return String(s || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+}
+/* Au moment de publier : télécharge l'image choisie et la copie dans le repo (assets/img/articles/<hash>.<ext>)
+   pour ne jamais dépendre d'un hotlink ; si le téléchargement échoue → visuel de marque Scoop212. */
+async function localizeBundleImages(env, bundle, hash, files) {
+  const posts = bundle.posts || [];
+  const meta = bundle.image || {};
+  const fallback = IMG_CARDS_BASE + (PILLAR_CARD[bundle.pillar || pillarOf(posts[0])] || PILLAR_CARD.maroc);
+  const current = String((posts[0] && posts[0].image) || meta.url || '');
+  let localUrl = '';
+  let localMeta = null;
+  if (isCardImage(current)) {
+    localUrl = current;
+    localMeta = { url: current, source: 'card' };
+  } else if (current && /\/assets\/img\/articles\//.test(current)) {
+    localUrl = current;
+    localMeta = Object.assign({}, meta, { url: current, source: meta.source || 'web' });
+  } else if (/^https?:\/\//i.test(current)) {
+    const info = await downloadImage(current);
+    if (info) {
+      const ext = extFromMime(info.mime);
+      const path = 'assets/img/articles/' + hash + '.' + ext;
+      files[path] = { b64: bytesToBase64(info.bytes) };
+      localUrl = SITE_URL + '/' + path;
+      const sha = await sha256Hex(info.bytes);
+      localMeta = { url: current, key: imageKey(current), sha, width: info.width, height: info.height, source: meta.source || 'web', credit: meta.credit || '', sourceUrl: meta.sourceUrl || '', local: localUrl };
+    } else {
+      localUrl = fallback;
+      localMeta = { url: fallback, source: 'card' };
+    }
+  } else {
+    localUrl = fallback;
+    localMeta = { url: fallback, source: 'card' };
+  }
+  for (const post of posts) {
+    if (!post) continue;
+    post.image = localUrl;
+    if (localMeta && localMeta.source !== 'card') {
+      post.imageCredit = localMeta.credit || post.imageCredit || '';
+      post.imageSourceUrl = localMeta.sourceUrl || post.sourceUrl || '';
+      post.imageSource = localMeta.source || 'web';
+    } else {
+      post.imageCredit = '';
+      post.imageSourceUrl = '';
+      post.imageSource = 'card';
+    }
+  }
+  return localMeta;
+}
 async function savePendingBundle(env, path, bundle, message) {
   await commitFiles(env, message, { [path]: JSON.stringify(bundle, null, 2) + '\n' });
 }
@@ -1329,26 +1733,8 @@ async function handleTelegramMessage(env, msg) {
   const cmdNorm = text.replace(/^\//, '').replace(/@[A-Za-z0-9_]+/g, '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/[ -]/g, '_');
   const am = /^(?:auto_?approv(?:al|e)?|approval|approbation)(?:_?(on|off|true|false|1|0))?$/.exec(cmdNorm);
   if (am) {
-    const cur = await getControl(env);
-    const arg = (am[1] || '').toLowerCase();
-    const autoApprove = !cur.requireApproval; // auto-approbation = publication directe
-    if (!arg) {
-      await sendTelegram(env, '⚙️ Auto-approbation : ' + (autoApprove ? 'ON ⚡ (publication directe)' : 'OFF ✅ (validation Telegram obligatoire)') + '\n\nCommandes :\n/autoapprove on — les nouveaux articles sont publiés directement (sans carte Telegram)\n/autoapprove off — chaque nouvel article attend Publier / Corriger / Rejeter');
-      return new Response('ok', { status: 200 });
-    }
-    const on = arg === 'on' || arg === 'true' || arg === '1';
-    const requireApproval = !on; // on = auto-approuvé donc plus de validation
-    const prev = await readRepoJson(env, 'data/control.json') || {};
-    const next = Object.assign({}, prev, { requireApproval, updatedAt: new Date().toISOString() });
-    try {
-      await commitFiles(env, 'telegram: auto-approbation ' + (on ? 'ON (publication directe)' : 'OFF (validation Telegram)'), { 'data/control.json': JSON.stringify(next, null, 2) + '\n' });
-    } catch (e) {
-      await sendTelegram(env, '❌ Échec mise à jour : ' + (e && e.message ? e.message : e));
-      return new Response('ok', { status: 200 });
-    }
-    await sendTelegram(env, on
-      ? '⚡ Auto-approbation ON — les nouveaux articles sont publiés directement, sans carte Telegram.\n(Les articles déjà en attente restent à valider.)'
-      : '✅ Auto-approbation OFF — chaque nouvel article attend ici : Publier / Corriger / Rejeter.');
+    // pipeline manuel uniquement : l'auto-publication a été retirée
+    await sendTelegram(env, '🔒 Publication manuelle uniquement — chaque article attend ta validation (Publier / Rejeter) sur sa carte Telegram. L’auto-publication a été retirée.');
     return new Response('ok', { status: 200 });
   }
   if (!text || text.startsWith('/')) return new Response('ok', { status: 200 });
@@ -1393,6 +1779,7 @@ async function handleTelegramMessage(env, msg) {
       return new Response('ok', { status: 200 });
     }
     for (const post of (bundle.posts || [])) post.image = url;
+    bundle.image = { url, source: 'manual', credit: '' };
     delete bundle.editing;
     await savePendingBundle(env, path, bundle, 'edit: image changée — ' + hash);
     await sendTelegram(env, '🖼️ Image mise à jour pour « ' + bundleTitle(bundle) + ' ».');
@@ -1499,20 +1886,25 @@ async function handleTelegramUpdate(env, update) {
     await answer('Recherche d’une image…');
     const ar = approvalPost(bundle);
     const fr = (bundle.posts || []).find((p) => p.lang === 'fr') || ar;
-    const it = { link: bundle.sourceUrl || '', title: ar.title || fr.title || '', image: '', pageImage: '', raw: { creator: '' }, feed: { name: bundle.feed || '' } };
-    let found = '';
+    const it = { link: bundle.sourceUrl || '', title: ar.title || fr.title || '', image: '', pageImage: '', raw: { creator: '' }, feed: { name: bundle.feed || '' }, pillar: bundle.pillar || '' };
+    let pick = null;
     try {
       if (/^https?:\/\//i.test(it.link)) await enrichItem(it, env);
-      found = await chooseArticleImage(env, it, bundle.posts || [], () => {});
-    } catch (e) { found = ''; }
-    if (!found || found === DEFAULT_IMAGE) {
-      await sendTelegram(env, '😕 Aucune image pertinente trouvée pour « ' + bundleTitle(bundle) + ' ». Essaie « Coller une URL d’image ».');
+      const used = usedImagesFromLog(await loadImageLog(env), hash);
+      const current = String(ar.image || '');
+      if (current) used[imageKey(current)] = true; // force une autre image que l'actuelle
+      pick = await pickBestImage(env, it, bundle.posts || [], used, () => {});
+    } catch (e) { pick = null; }
+    if (!pick || !pick.best) {
+      await sendTelegram(env, '😕 Aucune image pertinente et propre trouvée pour « ' + bundleTitle(bundle) + ' ». Essaie « Coller une URL d’image ».');
       return new Response('ok', { status: 200 });
     }
+    const found = pick.best.url;
     for (const post of (bundle.posts || [])) post.image = found;
+    bundle.image = { url: found, key: pick.best.key, sha: pick.best.sha, width: pick.best.width, height: pick.best.height, source: 'web', credit: sanitizeCredit(bundle.feed || ''), sourceUrl: bundle.sourceUrl || '' };
     delete bundle.editing;
     await savePendingBundle(env, path, bundle, 'edit: image recherchée — ' + hash);
-    await sendTelegram(env, '🖼️ Nouvelle image trouvée pour « ' + bundleTitle(bundle) + ' ».');
+    await sendTelegram(env, '🖼️ Nouvelle image trouvée pour « ' + bundleTitle(bundle) + ' » (pertinence ' + pick.best.subject + '/100).');
     await sendApprovalPrompt(env, bundle, () => {});
     return new Response('ok', { status: 200 });
   }
@@ -1520,11 +1912,20 @@ async function handleTelegramUpdate(env, update) {
   let resultText = '';
   if (action === 'ap') {
     const files = {};
+    // image localisée dans le repo (assets/img/articles/<hash>.<ext>) ou visuel de marque Scoop212
+    let imgMeta = null;
+    try {
+      imgMeta = await localizeBundleImages(env, bundle, hash, files);
+      const imgLog = await loadImageLog(env);
+      if (imgMeta && imgMeta.source !== 'card' && imgMeta.sha) addImageLogEntry(imgLog, hash, { url: imgMeta.url, key: imgMeta.key, sha: imgMeta.sha, width: imgMeta.width, height: imgMeta.height, source: imgMeta.source || 'web', credit: imgMeta.credit || '' });
+      else addImageLogEntry(imgLog, hash, { url: imgMeta ? imgMeta.url : '', key: '', sha: '', source: 'card', credit: '' });
+      files['data/image-log.json'] = JSON.stringify(imgLog, null, 1) + '\n';
+    } catch (e) { /* image non bloquante */ }
     for (const post of bundle.posts) {
       if (!post || !post.slug) continue;
       files['data/posts/' + post.slug + '.json'] = JSON.stringify(post, null, 2) + '\n';
     }
-    if (!Object.keys(files).length) { await answer('Aucun article à publier'); return new Response('empty', { status: 400 }); }
+    if (!Object.values(files).some((v) => v !== null && v && typeof v === 'object' && v.b64 === undefined)) { await answer('Aucun article à publier'); return new Response('empty', { status: 400 }); }
     files[path] = null; // supprime le fichier en attente dans le même commit
     try {
       await commitFiles(env, 'approve: publication (' + new Date().toISOString().slice(0, 16) + 'Z) — ' + hash, files);
@@ -1571,216 +1972,80 @@ async function runAutomation(env, opts = {}) {
   const manualReq = control.runRequest && (!prevLast || prevLast.requestHandled !== control.runRequest) ? control.runRequest : '';
   const forced = !!opts.force || !!manualReq;
   if (manualReq) log('Scoop212 cron: déclenchement manuel demandé (' + manualReq + ')');
-  const prevStreak = Number(prevLast && prevLast.consecutiveFailures) || 0;
-  let recoveryNotified = false;
-  const now = new Date();
-  const feeds = await fetchFeeds(env);
-  if (!feeds.length) { log('Scoop212 cron: feeds.json illisible'); return done('feeds illisible'); }
-  const approvalOn = control.requireApproval && !!(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID);
-  if (control.requireApproval && !approvalOn) log('Scoop212: approbation activée mais Telegram non configuré (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID manquants) → publication directe');
-  log('Scoop212 cron: IA = Gemini' + (approvalOn ? ' · approbation Telegram' : ' · publication directe'));
+  log('Scoop212 cron: pipeline manuel — rien n’est publié sans validation (Publier / Rejeter)');
 
-  // Article choisi depuis la liste fraîche sur Telegram → génération prioritaire (à toute minute)
+  const markRequestHandled = async (extra) => {
+    if (!manualReq) return;
+    const report = Object.assign({}, prevLast || {}, {
+      at: new Date().toISOString(),
+      requestHandled: manualReq
+    }, extra || {});
+    try {
+      await commitFiles(env, 'cron: demande manuelle traitée', { 'data/last-run.json': JSON.stringify(report, null, 2) + '\n' });
+    } catch (e) { log('Scoop212 cron: demande manuelle non marquée — ' + (e && e.message ? e.message : e)); }
+  };
+
+  // 1) article choisi dans la liste fraîche (✅ sur Telegram) → brouillon + image + carte d'approbation
   const queued = await processFreshQueue(env, log, control);
   if (queued) return done(queued.summary);
 
-  // Toutes les 15 min : envoyer la liste des articles frais sur Telegram pour sélection manuelle
-  if (now.getUTCMinutes() % 15 === 0 && env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
-    return sendFreshArticleList(env, log);
+  // 2) réparation d'image demandée depuis l'admin (Review) → un job par minute
+  const job = await processImageJob(env, log);
+  if (job) return done(job.summary);
+
+  // 3) toutes les 15 min (ou demande manuelle) : liste fraîche sur Telegram — sélection manuelle uniquement
+  const now = new Date();
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
+    log('Scoop212 cron: Telegram non configuré — la liste fraîche ne peut pas être envoyée (pipeline manuel)');
+    if (forced) await markRequestHandled({ freshList: { count: 0, at: now.toISOString(), note: 'Telegram non configuré' } });
+    return done('Telegram non configuré');
   }
-
-  // ne garde que les flux activés, triés par priorité (plus haut = sélectionné plus souvent)
-  const enabledFeeds = feeds.filter((f) => f.enabled !== false);
-  enabledFeeds.sort((a, b) => (b.priority || 5) - (a.priority || 5));
-  log('Scoop212 cron: ' + enabledFeeds.length + ' flux activés sur ' + feeds.length + ' total');
-
-  // rotation déterministe des flux (pas d'état à stocker)
-  const batches = Math.ceil(enabledFeeds.length / FEED_BATCH);
-  const batchIdx = Math.floor(now.getTime() / 60000) % batches;
-  const batch = enabledFeeds.slice(batchIdx * FEED_BATCH, batchIdx * FEED_BATCH + FEED_BATCH);
-
-  const feedErrors = [];
-  const results = await Promise.all(batch.map(async (feed) => {
-    try {
-      return { feed, items: await fetchFeed(feed) };
-    } catch (e) {
-      feedErrors.push(feed.name + ' : ' + (e && e.message ? e.message : e));
-      return null;
-    }
-  }));
-
-  const items = [];
-  const seenKeys = new Set();
-  for (const r of results) {
-    if (!r) continue;
-    for (const raw of r.items) {
-      const d = new Date(raw.dateRaw);
-      if (isNaN(d.getTime())) continue;
-      const title = cleanTitle(raw.title);
-      if (!title) continue;
-      const nt = normTitle(title);
-      const key = 't:' + (nt ? nt.slice(0, 90) : raw.link || title);
-      if (seenKeys.has(key)) continue;
-      seenKeys.add(key);
-      const ageH = (now.getTime() - d.getTime()) / 36e5;
-      const fresh = ageH <= MAX_AGE_HOURS && ageH >= -6;
-      items.push({
-        feed: r.feed, raw, title, link: raw.link || '', key, date: d,
-        fresh, bodyText: raw.bodyText || '', categories: raw.categories || [], image: raw.image || '',
-        priority: r.feed.priority || 5
-      });
-    }
+  if (forced || now.getUTCMinutes() % FRESH_SLOT_MIN === 0) {
+    const r = await sendFreshArticleList(env, log);
+    if (forced) await markRequestHandled({ freshList: { count: (r && r.count) || 0, at: new Date().toISOString(), forced: true } });
+    return done('liste fraîche : ' + ((r && r.count) || 0) + ' article(s)');
   }
-  items.sort((a, b) => b.date.getTime() - a.date.getTime());
-  const fresh = items.filter((it) => it.fresh);
-  if (!fresh.length) return done('aucun article frais dans ce lot de flux');
-
-  // n'appelle GitHub/IA que dans les fenêtres de publication (sauf déclenchement manuel forcé)
-  if (!forced && now.getUTCMinutes() % PUBLISH_MINUTE_MOD !== 0) return done('fenêtre de publication fermée');
-
-  const paths = await getTreePaths(env);
-  const selected = [];
-  const scored = fresh.map((it) => {
-    let score = 0;
-    const feedName = String((it.feed && it.feed.name) || '').toLowerCase();
-    const title = String(it.title || '');
-    const text = [title, it.bodyText || ''].join(' ').toLowerCase();
-    const norm = text.normalize ? text.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : text;
-    // Boost Maroc : source marocaine ou contenu maroc
-    const marocFeed = /elbotola|hespress|le360|yabiladi|aujourd. hui le maroc|morocco times|oujdacity|lnt\.ma|akhbarona|lavieeco|agadir24|al maghrib|marrakech 7|zagora|tanja news|le matin|snrt|medias24|telquel|assabah|almassae|mapnews|ledesk/.test(feedName);
-    const marocContent = /\b(maroc|morocco|rabat|casablanca|marrakech|agadir|tanger|tetouan|fes|meknes|oujda|kenitra|laayoune|dakhla|sahara|hespress|aujourdhui|lavieeco|oujdacity|agadir24|marrakech7|tanjanews|zagorapress|medias24|telquel|yabiladi|bladi|h24info|le360|mapexpress|barlamane|botola|atlas lions|lions de l.atlas|equipe nationale|selection nationale)\b/.test(norm) ||
-      /(المغرب|الرباط|الدار البيضاء|مراكش|أكادير|طنجة|فاس|وجدة|تطوان|القنيطرة|العيون|الداخلة|الصحراء|البطولة|المنتخب الوطني|أسود الأطلس)/.test(text);
-    if (marocFeed) score += 40;
-    if (marocContent) score += 30;
-    // Boost sport (El Botola focus)
-    if ((it.feed && it.feed.category) === 'SPORT') score += 20;
-    // Boost priorité du flux (défini dans feeds.json, défaut 5)
-    score += (it.priority || 5) * 3;
-    // Boost recency (newer = higher)
-    const ageH = (now.getTime() - it.date.getTime()) / 36e5;
-    score += Math.max(0, 24 - ageH); // max +24 for very recent
-    return { it, score };
-  });
-  scored.sort((a, b) => b.score - a.score || new Date(b.it.date).getTime() - new Date(a.it.date).getTime());
-  for (const s of scored) {
-    const hash = (await sha1Hex(s.it.link || s.it.title)).slice(0, 6);
-    if ([...paths].some((p) => p.indexOf('-' + hash + '-') !== -1)) continue;
-    s.it.hash = hash;
-    selected.push(s.it);
-    if (selected.length >= MAX_POSTS_PER_RUN) break;
-  }
-  if (!selected.length) return done('aucun nouvel article à publier (tous déjà publiés)');
-
-  const publish = async (it) => {
-    await enrichItem(it, env);
-    const { byLang, model, stories } = await generateStories(env, it);
-    // Image garantie : source → fallback web → image pertinente avec texte/logo → visuel par défaut.
-    it.pageImage = await chooseArticleImage(env, it, stories, log);
-    const files = {};
-    const slugs = [];
-    const builtPosts = [];
-    let pendingId = '';
-    for (const lang of LANGS) {
-      const st = byLang.get(lang);
-      if (!st) continue;
-      const post = buildPost(it, st, it.hash);
-      if (!approvalOn) files['data/posts/' + post.slug + '.json'] = JSON.stringify(post, null, 2) + '\n';
-      slugs.push(lang + ':' + post.slug);
-      builtPosts.push(post);
-    }
-    if (!slugs.length) throw new Error('aucun fichier article généré');
-    const recent = Array.isArray(prevLast && prevLast.recentFailures) ? prevLast.recentFailures.slice(-10) : [];
-    if (approvalOn) {
-      pendingId = String(builtPosts[0].slug || '').replace(/-[a-z]{2}$/, '') || it.hash;
-      // un seul fichier par sujet (FR+EN+AR ensemble) pour approuver/rejeter d'un bloc
-      const bundle = {
-        id: pendingId,
-        hash: it.hash,
-        createdAt: new Date().toISOString(),
-        model,
-        sourceUrl: it.link || '',
-        sourceTitle: it.raw && it.raw.creator ? it.raw.creator : (it.feed && it.feed.name) || '',
-        feed: (it.feed && it.feed.name) || '',
-        posts: builtPosts
-      };
-      files['data/pending/' + pendingId + '.json'] = JSON.stringify(bundle, null, 2) + '\n';
-    }
-    const report = {
-      at: new Date().toISOString(),
-      model,
-      feeds: feeds.length,
-      feedsFailed: feedErrors.slice(0, 20),
-      itemsRead: items.length,
-      candidates: selected.length,
-      publishedFiles: approvalOn ? 0 : slugs.length,
-      pendingFiles: approvalOn ? builtPosts.length : 0,
-      pendingBundles: pendingId ? [pendingId] : [],
-      approval: approvalOn ? 'required' : 'off',
-      failed: 0,
-      failures: [],
-      consecutiveFailures: 0,
-      recentFailures: recent,
-      requestHandled: manualReq || (prevLast && prevLast.requestHandled) || ''
-    };
-    files['data/last-run.json'] = JSON.stringify(report, null, 2) + '\n';
-    const commitMsg = approvalOn
-      ? 'auto: article en attente d’approbation (' + new Date().toISOString().slice(0, 16) + 'Z)'
-      : 'auto: nouveaux articles (' + new Date().toISOString().slice(0, 16) + 'Z)';
-    const sha = await commitFiles(env, commitMsg, files);
-    log(approvalOn
-      ? 'Scoop212 cron: en attente d’approbation ' + pendingId + ' (' + slugs.join(' · ') + ') @ ' + sha
-      : 'Scoop212 cron: publié ' + slugs.join(' · ') + ' @ ' + sha);
-    if (prevStreak >= ALERT_AFTER && !recoveryNotified) {
-      recoveryNotified = true;
-      await sendTelegram(env, '✅ Scoop212 — publication rétablie après ' + prevStreak + ' échec(s). Dernier article : ' + builtPosts[0].title);
-    }
-    if (approvalOn) {
-      // envoie le sujet sur Telegram avec les boutons Publier / Rejeter
-      await sendApprovalPrompt(env, { id: pendingId, hash: it.hash, createdAt: new Date().toISOString(), sourceTitle: it.raw && it.raw.creator ? it.raw.creator : (it.feed && it.feed.name) || '', feed: (it.feed && it.feed.name) || '', posts: builtPosts }, log);
-    } else {
-      try { await runSocial(env, builtPosts, log); } catch (e) { log('Scoop212 social: ' + (e && e.message ? e.message : e)); }
-    }
-  };
-
-  let publishedItems = 0;
-  const errors = [];
-  for (const it of selected) {
-    try {
-      await publish(it);
-      publishedItems++;
-    } catch (e) {
-      const msg = (e && e.message ? e.message : String(e));
-      log('Scoop212 cron: échec ' + it.title + ' — ' + (e && e.stack ? e.stack : msg));
-      errors.push(it.title + ' : ' + msg);
-    }
-  }
-  if (!publishedItems && errors.length) {
-    await recordFailure(env, 'échec auto', new Error(errors.join(' | ')), prevLast);
-  }
-  return done(publishedItems + ' article(s) publié(s)');
+  return done('sélection manuelle uniquement — rien à faire');
 }
 
-/* ================= Liste fraîche envoyée sur Telegram (sélection manuelle, toutes les 15 min) ================= */
 async function sendFreshArticleList(env, log) {
   if (!env || !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
     if (log) log('Scoop212 freshlist: Telegram non configuré');
-    return { ok: false, skipped: 'Telegram non configuré' };
+    return { ok: false, skipped: 'Telegram non configuré', count: 0 };
   }
   const now = new Date();
+  const nowMs = now.getTime();
   const allFeeds = await fetchFeeds(env);
-  if (!allFeeds.length) { if (log) log('Scoop212 freshlist: feeds.json illisible'); return { ok: false, skipped: 'feeds illisible' }; }
+  if (!allFeeds.length) { if (log) log('Scoop212 freshlist: feeds.json illisible'); return { ok: false, skipped: 'feeds illisible', count: 0 }; }
   const enabledFeeds = allFeeds.filter((f) => f.enabled !== false);
   enabledFeeds.sort((a, b) => (b.priority || 5) - (a.priority || 5));
 
-  // Cloudflare plafonne les sous-requêtes par invocation (50 en plan gratuit) : on n'interroge
-  // qu'un quart des flux par créneau de 15 min, réparti par priorité (round-robin sur la liste triée).
-  // Chaque flux est ainsi couvert une fois par heure.
+  // Cloudflare plafonne les sous-requêtes par invocation : un quart des flux par créneau de 15 min
+  // (round-robin sur la liste triée par priorité → chaque flux couvert 1×/heure).
   const groups = [[], [], [], []];
   enabledFeeds.forEach((f, i) => groups[i % groups.length].push(f));
-  const slot = Math.floor(now.getTime() / (15 * 60 * 1000));
+  const slot = Math.floor(nowMs / (FRESH_SLOT_MIN * 60 * 1000));
   const partIdx = slot % groups.length;
   const sliceFeeds = groups[partIdx];
   if (log) log('Scoop212 freshlist: volet ' + (partIdx + 1) + '/' + groups.length + ' — ' + sliceFeeds.length + ' flux');
+
+  // états exclus : déjà publié / en attente / en file / ignoré
+  const [rules, paths, dismissed, prevFresh] = await Promise.all([
+    loadRules(env),
+    getTreePaths(env),
+    readRepoJson(env, 'data/dismissed.json').catch(() => ({})),
+    readRepoJson(env, 'data/freshlist.json').catch(() => ({}))
+  ]);
+  const takenHashes = new Set();
+  for (const p of paths) {
+    let m = /-([a-f0-9]{6})-(?:fr|en|ar)\.json$/.exec(p);
+    if (m && p.indexOf('data/posts/') === 0) takenHashes.add(m[1]);
+    m = /-([a-f0-9]{6})\.json$/.exec(p);
+    if (m && p.indexOf('data/pending/') === 0) takenHashes.add(m[1]);
+    m = /^data\/queue\/([a-f0-9]{6})\.json$/.exec(p);
+    if (m) takenHashes.add(m[1]);
+  }
+  const dismissedMap = (dismissed && typeof dismissed === 'object') ? dismissed : {};
 
   const results = await Promise.all(sliceFeeds.map(async (feed) => {
     try { return { feed, items: await fetchFeed(feed) }; }
@@ -1789,6 +2054,7 @@ async function sendFreshArticleList(env, log) {
 
   const items = [];
   const seenKeys = new Set();
+  let gateRejected = 0;
   for (const r of results) {
     if (!r) continue;
     for (const raw of r.items) {
@@ -1800,98 +2066,85 @@ async function sendFreshArticleList(env, log) {
       const key = 't:' + (nt ? nt.slice(0, 90) : raw.link || title);
       if (seenKeys.has(key)) continue;
       seenKeys.add(key);
-      const ageH = (now.getTime() - d.getTime()) / 36e5;
+      const ageH = (nowMs - d.getTime()) / 36e5;
       if (ageH > MAX_AGE_HOURS || ageH < -6) continue;
-      items.push({
+      const it = {
         feed: r.feed, raw, title, link: raw.link || '', key, date: d,
         fresh: true, bodyText: raw.bodyText || '', categories: raw.categories || [], image: raw.image || '',
-        priority: r.feed.priority || 5
-      });
+        priority: r.feed.priority || 5,
+        pillar: feedPillar(r.feed)
+      };
+      const hash = (await sha1Hex(it.link || it.title)).slice(0, 6);
+      if (takenHashes.has(hash) || dismissedMap[hash]) continue;
+      const g = evaluateItem(it, rules, nowMs);
+      if (!g.accept) { gateRejected++; continue; }
+      it.gate = g;
+      it.score = g.score;
+      it.hash = hash;
+      items.push(it);
     }
   }
+  items.sort((a, b) => b.score - a.score || b.date.getTime() - a.date.getTime());
 
-  // Score et trie par pertinence
-  const scored = items.map((it) => {
-    let score = 0;
-    const feedName = String((it.feed && it.feed.name) || '').toLowerCase();
-    const title = String(it.title || '');
-    const text = [title, it.bodyText || ''].join(' ').toLowerCase();
-    const norm = text.normalize ? text.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : text;
-    const marocFeed = /elbotola|hespress|le360|yabiladi|aujourd. hui le maroc|morocco times|oujdacity|lnt\.ma|akhbarona|lavieeco|agadir24|al maghrib|marrakech 7|zagora|tanja news|le matin|snrt|medias24|telquel|assabah|almassae|mapnews|ledesk/.test(feedName);
-    const marocContent = /\b(maroc|morocco|rabat|casablanca|marrakech|agadir|tanger|tetouan|fes|meknes|oujda|kenitra|laayoune|dakhla|sahara|hespress|aujourdhui|lavieeco|oujdacity|agadir24|marrakech7|tanjanews|zagorapress|medias24|telquel|yabiladi|bladi|h24info|le360|mapexpress|barlamane|botola|atlas lions|lions de l.atlas|equipe nationale|selection nationale)\b/.test(norm) ||
-      /(المغرب|الرباط|الدار البيضاء|مراكش|أكادير|طنجة|فاس|وجدة|تطوان|القنيطرة|العيون|الداخلة|الصحراء|البطولة|المنتخب الوطني|أسود الأطلس)/.test(text);
-    if (marocFeed) score += 40;
-    if (marocContent) score += 30;
-    if ((it.feed && it.feed.category) === 'SPORT') score += 20;
-    score += (it.priority || 5) * 3;
-    const ageH = (now.getTime() - it.date.getTime()) / 36e5;
-    score += Math.max(0, 24 - ageH);
-    return { it, score };
-  });
-  scored.sort((a, b) => b.score - a.score || new Date(b.it.date).getTime() - new Date(a.it.date).getTime());
-
-  const top = scored.slice(0, 15);
-  if (top.length === 0) {
-    if (log) log('Scoop212 freshlist: aucun article frais (volet ' + (partIdx + 1) + '/' + groups.length + ')');
-    return { ok: true, count: 0 };
+  // regroupe les dépêches sur le même événement : on ne garde que la meilleure
+  const kept = [];
+  for (const it of items) {
+    if (kept.some((k) => isSameStory(k.title, it.title))) continue;
+    kept.push(it);
   }
+  const top = kept.slice(0, FRESH_TOP_N);
+  if (log) log('Scoop212 freshlist: ' + items.length + ' retenus par le gate (' + gateRejected + ' écartés), ' + kept.length + ' après regroupement, ' + top.length + ' envoyés');
+  if (!top.length) return { ok: true, count: 0, sent: false };
 
-  // Fusionne avec la liste précédente (2 h max, 30 entrées max) pour que les boutons
-  // des messages Telegram récents restent cliquables.
-  let prevList = {};
-  try { prevList = (await readRepoJson(env, 'data/freshlist.json')) || {}; } catch (e) { prevList = {}; }
-  const nowMs = now.getTime();
-  const kept = Object.entries(prevList)
+  // fusionne avec la liste précédente (2 h max, 30 entrées max) pour que les boutons restent cliquables
+  const freshlist = {};
+  const keptPrev = Object.entries(prevFresh || {})
     .filter(([, v]) => v && v.at && nowMs - Date.parse(v.at) < 2 * 3600 * 1000)
     .sort((a, b) => Date.parse(b[1].at) - Date.parse(a[1].at))
     .slice(0, 30);
-  const freshlist = {};
-  for (const [k, v] of kept) freshlist[k] = v;
+  for (const [k, v] of keptPrev) freshlist[k] = v;
   for (const s of top) {
-    const hash = (await sha1Hex(s.it.link || s.it.title)).slice(0, 6);
-    freshlist[hash] = {
-      feed: s.it.feed ? s.it.feed.name : '',
-      feedUrl: s.it.feed ? s.it.feed.url : '',
-      lang: s.it.feed ? s.it.feed.lang : '',
-      category: s.it.feed ? (s.it.feed.category || '') : '',
-      title: s.it.title,
-      link: s.it.link,
-      date: s.it.date.toISOString(),
-      bodyText: s.it.bodyText || '',
-      categories: s.it.categories || [],
-      image: s.it.image || '',
+    freshlist[s.hash] = {
+      feed: s.feed ? s.feed.name : '',
+      feedUrl: s.feed ? s.feed.url : '',
+      lang: s.feed ? s.feed.lang : '',
+      category: s.feed ? (s.feed.category || '') : '',
+      pillar: s.pillar,
+      title: s.title,
+      link: s.link,
+      date: s.date.toISOString(),
+      bodyText: s.bodyText || '',
+      categories: s.categories || [],
+      image: s.image || '',
       score: s.score,
       at: now.toISOString()
     };
   }
   await commitFiles(env, 'freshlist: mise à jour (' + now.toISOString().slice(0, 16) + 'Z)', { 'data/freshlist.json': JSON.stringify(freshlist, null, 2) + '\n' });
 
-  // Construit le message Telegram (articles numérotés → boutons ✅ 1 … ✅ 15)
-  const lines = ['📰 Nouveaux articles frais — Scoop212 (volet ' + (partIdx + 1) + '/' + groups.length + ')', '', 'Choisis avec ✅ N ci-dessous :', ''];
+  // message Telegram (articles numérotés → boutons ✅ 1 … ✅ 15)
+  const lines = ['📰 Scoop212 — articles frais (volet ' + (partIdx + 1) + '/' + groups.length + ')', '', 'Choisis avec ✅ N ci-dessous :', ''];
   const buttons = [];
   let n = 0;
   for (const s of top) {
-    const hash = (await sha1Hex(s.it.link || s.it.title)).slice(0, 6);
-    const title = String(s.it.title || '').slice(0, 55);
-    const feedName = String(s.it.feed && s.it.feed.name || '').slice(0, 25);
-    const ageH = Math.round(((now.getTime() - s.it.date.getTime()) / 36e5) * 10) / 10;
     n++;
-    lines.push(n + '. ' + scoreEmoji(s.score) + ' ' + title + ' — ' + feedName + ' (' + ageH + 'h)');
-    buttons.push({ text: '✅ ' + n, callback_data: 'pub:' + hash });
+    const title = String(s.title || '').slice(0, 60);
+    const feedName = String((s.feed && s.feed.name) || '').slice(0, 24);
+    const ageH = Math.round(((nowMs - s.date.getTime()) / 36e5) * 10) / 10;
+    lines.push(n + '. ' + (PILLAR_EMOJI[s.pillar] || '•') + ' ' + title + ' — ' + feedName + ' (' + ageH + 'h)');
+    buttons.push({ text: '✅ ' + n, callback_data: 'pub:' + s.hash });
   }
   const keyboard = [];
   for (let i = 0; i < buttons.length; i += 3) keyboard.push(buttons.slice(i, i + 3));
   keyboard.push([{ text: '❌ Tout ignorer', callback_data: 'skip:all' }]);
 
-  const text = lines.join('\n').slice(0, 4000);
   await tgApi(env, 'sendMessage', {
     chat_id: env.TELEGRAM_CHAT_ID,
-    text,
+    text: lines.join('\n').slice(0, 4000),
     reply_markup: { inline_keyboard: keyboard }
   });
-
   if (log) log('Scoop212 freshlist: ' + top.length + ' articles envoyés sur Telegram');
-  return { ok: true, count: top.length };
+  return { ok: true, count: top.length, sent: true };
 }
 
 function scoreEmoji(score) {
@@ -1913,12 +2166,27 @@ async function handleFreshlistPublish(env, chatId, hash, answer, cq) {
     if (cq.message && cq.message.message_id) await tgApi(env, 'editMessageReplyMarkup', { chat_id: chatId, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
     return new Response('not found', { status: 404 });
   }
+  // revérifie le gate éditorial au clic
+  const rules = await loadRules(env);
+  const gateFeed = { name: item.feed || 'Source', url: item.feedUrl || '', lang: item.lang || '', category: item.category || '', pillar: item.pillar || '', priority: 5 };
+  const g = evaluateItem({ title: item.title || '', bodyText: item.bodyText || '', categories: item.categories || [], feed: gateFeed, date: item.date, priority: 5 }, rules, Date.now());
+  if (!g.accept) {
+    delete freshlist[hash];
+    try {
+      await commitFiles(env, 'freshlist: écarté par le filtre (' + hash + ')', { 'data/freshlist.json': JSON.stringify(freshlist, null, 2) + '\n' });
+    } catch (e) { /* non bloquant */ }
+    await answer('Écarté par le filtre éditorial : ' + g.reason);
+    if (cq.message && cq.message.message_id) await tgApi(env, 'editMessageReplyMarkup', { chat_id: chatId, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
+    return new Response('rejected', { status: 200 });
+  }
   const entry = {
     hash: hash,
     feed: item.feed || '',
     feedUrl: item.feedUrl || '',
     lang: item.lang || '',
     category: item.category || '',
+    pillar: item.pillar || g.pillar,
+    score: g.score,
     title: item.title || '',
     link: item.link || '',
     date: item.date || '',
@@ -1934,11 +2202,10 @@ async function handleFreshlistPublish(env, chatId, hash, answer, cq) {
     await answer('Échec GitHub : ' + (e && e.message ? e.message : e));
     return new Response('commit failed', { status: 500 });
   }
-  await answer('✅ En file — génération FR/EN/AR puis carte d’approbation (~1 min)');
+  await answer('✅ En file — brouillon FR/EN/AR + image puis carte d’approbation (~1 min)');
   return new Response('ok', { status: 200 });
 }
 
-/* Génère un article choisi dans la liste fraîche : Firecrawl → Gemini FR/EN/AR → image → carte d'approbation. */
 const FRESH_QUEUE_MAX_ATTEMPTS = 3;
 async function processFreshQueue(env, log, control) {
   const paths = await getTreePaths(env);
@@ -1962,8 +2229,9 @@ async function processFreshQueue(env, log, control) {
 
   const date = new Date(item.date || '');
   if (isNaN(date.getTime())) date.setTime(Date.now());
+  const feed = { name: item.feed || 'Source', url: item.feedUrl || '', lang: item.lang || '', category: item.category || '', pillar: item.pillar || '', priority: 5 };
   const it = {
-    feed: { name: item.feed || 'Source', url: item.feedUrl || '', lang: item.lang || '', category: item.category || '', priority: 5 },
+    feed,
     raw: { creator: '', categories: item.categories || [] },
     title: item.title || '',
     link: item.link || '',
@@ -1974,8 +2242,10 @@ async function processFreshQueue(env, log, control) {
     categories: item.categories || [],
     image: item.image || '',
     priority: 5,
-    hash
+    hash,
+    pillar: item.pillar || ''
   };
+  it.pillar = feedPillar(feed);
 
   // Déjà publié ou déjà en attente d'approbation ? → retire simplement de la file
   const alreadyPost = [...paths].some((p) => p.indexOf('data/posts/') === 0 && p.indexOf('-' + hash + '-') !== -1);
@@ -1987,13 +2257,35 @@ async function processFreshQueue(env, log, control) {
     return { processed: true, summary: 'liste fraîche : déjà traité (' + hash + ')' };
   }
 
-  const tgOn = !!(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID);
   try {
     if (!env.GEMINI_API_KEY || !env.GITHUB_TOKEN) throw new Error('GEMINI_API_KEY ou GITHUB_TOKEN manquant');
     await enrichItem(it, env);
     const { byLang, model, stories } = await generateStories(env, it);
-    // Image garantie : source → fallback web → image pertinente avec texte/logo → visuel par défaut.
-    it.pageImage = await chooseArticleImage(env, it, stories, log);
+    // Image engine v2 : meilleure image notée (pertinente, propre, taille OK, jamais réutilisée)
+    // → sinon visuel de marque Scoop212 (jamais de placeholder gris).
+    let imgMeta;
+    let pick = null;
+    try {
+      const imgLog = await loadImageLog(env);
+      const used = usedImagesFromLog(imgLog, hash);
+      pick = await pickBestImage(env, it, stories, used, log);
+    } catch (e) {
+      if (log) log('Scoop212 image: erreur — ' + (e && e.message ? e.message : e));
+    }
+    if (pick && pick.best) {
+      it.pageImage = pick.best.url;
+      it.imageSource = 'web';
+      it.imageCredit = sanitizeCredit((it.feed && it.feed.name) || '');
+      it.imageSourceUrl = it.link || '';
+      imgMeta = { url: pick.best.url, key: pick.best.key, sha: pick.best.sha, width: pick.best.width, height: pick.best.height, subject: pick.best.subject, source: 'web', credit: it.imageCredit, sourceUrl: it.imageSourceUrl };
+    } else {
+      it.pageImage = cardImageFor(it);
+      it.imageSource = 'card';
+      it.imageCredit = '';
+      it.imageSourceUrl = '';
+      imgMeta = { url: it.pageImage, source: 'card' };
+      if (log) log('Scoop212 image: aucune image valable → visuel de marque ' + it.pageImage);
+    }
     const builtPosts = [];
     for (const lang of LANGS) {
       const st = byLang.get(lang);
@@ -2002,30 +2294,25 @@ async function processFreshQueue(env, log, control) {
     }
     if (!builtPosts.length) throw new Error('aucun article généré');
     const files = await removeQueueAndFresh();
-    if (control && control.requireApproval && tgOn) {
-      const pendingId = String(builtPosts[0].slug || '').replace(/-[a-z]{2}$/, '') || hash;
-      const bundle = {
-        id: pendingId,
-        hash: hash,
-        createdAt: new Date().toISOString(),
-        model,
-        sourceUrl: it.link || '',
-        sourceTitle: it.raw.creator || it.feed.name || '',
-        feed: it.feed.name || '',
-        posts: builtPosts
-      };
-      files['data/pending/' + pendingId + '.json'] = JSON.stringify(bundle, null, 2) + '\n';
-      const sha = await commitFiles(env, 'freshlist: généré → en attente d’approbation (' + hash + ')', files);
-      if (log) log('Scoop212 freshlist: en attente d’approbation ' + pendingId + ' (' + builtPosts.map((p) => p.lang).join(' · ') + ') @ ' + sha);
-      await sendApprovalPrompt(env, bundle, log);
-      return { processed: true, summary: 'liste fraîche : en attente d’approbation ' + pendingId };
-    }
-    for (const post of builtPosts) files['data/posts/' + post.slug + '.json'] = JSON.stringify(post, null, 2) + '\n';
-    const sha = await commitFiles(env, 'freshlist: publié (' + hash + ')', files);
-    if (log) log('Scoop212 freshlist: publié ' + builtPosts.map((p) => p.slug).join(' · ') + ' @ ' + sha);
-    try { await runSocial(env, builtPosts, log); } catch (e) { if (log) log('Scoop212 social: ' + (e && e.message ? e.message : e)); }
-    await sendTelegram(env, '✅ Scoop212 — article publié : ' + String(builtPosts[0].title || hash));
-    return { processed: true, summary: 'liste fraîche : publié (' + hash + ')' };
+    // Toujours en attente d'approbation : le pipeline est manuel uniquement (Publier / Rejeter).
+    const pendingId = String(builtPosts[0].slug || '').replace(/-[a-z]{2}$/, '') || hash;
+    const bundle = {
+      id: pendingId,
+      hash: hash,
+      createdAt: new Date().toISOString(),
+      model,
+      pillar: it.pillar,
+      sourceUrl: it.link || '',
+      sourceTitle: it.raw.creator || it.feed.name || '',
+      feed: it.feed.name || '',
+      image: imgMeta,
+      posts: builtPosts
+    };
+    files['data/pending/' + pendingId + '.json'] = JSON.stringify(bundle, null, 2) + '\n';
+    const sha = await commitFiles(env, 'freshlist: brouillon → en attente d’approbation (' + hash + ')', files);
+    if (log) log('Scoop212 freshlist: en attente d’approbation ' + pendingId + ' (' + builtPosts.map((p) => p.lang).join(' · ') + ') @ ' + sha);
+    await sendApprovalPrompt(env, bundle, log);
+    return { processed: true, summary: 'liste fraîche : en attente d’approbation ' + pendingId };
   } catch (e) {
     const msg = e && e.message ? e.message : String(e);
     const attempts = (Number(item.attempts) || 0) + 1;
@@ -2046,22 +2333,304 @@ async function processFreshQueue(env, log, control) {
   }
 }
 
-/* Ignore un article depuis la liste fraîche (supprime de freshlist.json). */
 async function handleFreshlistSkip(env, chatId, hash, answer, cq) {
   const freshlist = await readRepoJson(env, 'data/freshlist.json') || {};
+  const dismissed = (await readRepoJson(env, 'data/dismissed.json')) || {};
+  const nowIso = new Date().toISOString();
+  const files = {};
   if (hash === 'all') {
-    await commitFiles(env, 'freshlist: tout ignoré', { 'data/freshlist.json': '{}' + '\n' });
-    await answer('Liste fraîche vidée');
+    const entries = Object.entries(freshlist);
+    for (const [h, v] of entries) dismissed[h] = { at: nowIso, title: String((v && v.title) || '').slice(0, 120) };
+    for (const h of Object.keys(freshlist)) delete freshlist[h];
+    await answer(entries.length ? (entries.length + ' article(s) ignoré(s)') : 'Liste déjà vide');
   } else {
+    const title = String((freshlist[hash] && freshlist[hash].title) || '').slice(0, 120);
     delete freshlist[hash];
-    await commitFiles(env, 'freshlist: ignoré (' + hash + ')', { 'data/freshlist.json': JSON.stringify(freshlist, null, 2) + '\n' });
+    dismissed[hash] = { at: nowIso, title };
     await answer('Article ignoré');
   }
+  // purge > 14 jours
+  const cutoff = Date.now() - 14 * 24 * 3600 * 1000;
+  for (const [h, v] of Object.entries(dismissed)) {
+    if (!v || !v.at || Date.parse(v.at) < cutoff) delete dismissed[h];
+  }
+  files['data/freshlist.json'] = JSON.stringify(freshlist, null, 2) + '\n';
+  files['data/dismissed.json'] = JSON.stringify(dismissed, null, 2) + '\n';
+  await commitFiles(env, 'freshlist: ignoré (' + (hash === 'all' ? 'tout' : hash) + ')', files);
   if (cq.message && cq.message.message_id) await tgApi(env, 'editMessageReplyMarkup', { chat_id: chatId, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
   return new Response('ok', { status: 200 });
 }
 
 /* Enregistre l'erreur dans data/last-run.json, compte les échecs consécutifs et alerte sur Telegram. */
+/* ================= admin Review : histoires, badges image, réparation ================= */
+function storyKeyOfPost(p) {
+  const m = /-([a-f0-9]{6})-(fr|en|ar)$/.exec(String((p && p.slug) || ''));
+  if (m) return m[1];
+  return String((p && p.slug) || '').replace(/-(fr|en|ar)$/, '');
+}
+function postHashOfSlug(slug) {
+  const m = /-([a-f0-9]{6})-(fr|en|ar)$/.exec(String(slug || ''));
+  return m ? m[1] : '';
+}
+function sourceDomainOf(u) {
+  try { return new URL(String(u || '')).hostname.replace(/^www\./, ''); } catch (e) { return ''; }
+}
+function imageHostOf(u) {
+  try { return new URL(String(u || '')).hostname.toLowerCase(); } catch (e) { return ''; }
+}
+const REVIEW_SEARCH_THUMB_RE = /(^|\.)bing\.com$|th\.bing\.com|gstatic\.com|encrypted-tbn|duckduckgo|yimg\.com|googleusercontent/i;
+function reviewBadges(images, dupKeys, hash, imageLog) {
+  const badges = [];
+  const list = images || [];
+  const nonEmpty = list.filter(Boolean);
+  if (nonEmpty.length < list.length) badges.push('manquante');
+  if (nonEmpty.some((u) => /placehold\.co|text=SCOOP212/i.test(u))) badges.push('placeholder');
+  const web = nonEmpty.filter((u) => !isCardImage(u));
+  if (web.some((u) => REVIEW_SEARCH_THUMB_RE.test(imageHostOf(u)))) badges.push('miniature-recherche');
+  if (web.some((u) => (dupKeys[imageKey(u)] || 0) > 1)) badges.push('doublon');
+  if (web.some((u) => !imagePrecheck(u, null).ok)) badges.push('peu-probable');
+  const entry = imageLog && imageLog.entries ? imageLog.entries[hash] : null;
+  if (web.length && !entry) badges.push('non-verifiee');
+  return badges;
+}
+/* Construit la liste des histoires (1 entrée = 1 histoire, toutes langues groupées) + badges image. */
+async function reviewStoriesFromIndex(env) {
+  const [idx, imageLog] = await Promise.all([readRepoJson(env, 'data/posts.json'), loadImageLog(env)]);
+  const posts = Array.isArray(idx) ? idx : ((idx && idx.posts) || []);
+  const groups = new Map();
+  for (const p of posts) {
+    if (!p || !p.slug) continue;
+    const key = storyKeyOfPost(p);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(p);
+  }
+  const dupKeys = {};
+  for (const p of posts) {
+    if (p && p.image && !isCardImage(p.image)) {
+      const k = imageKey(p.image);
+      dupKeys[k] = (dupKeys[k] || 0) + 1;
+    }
+  }
+  const stories = [];
+  for (const [key, list] of groups) {
+    const byLang = {};
+    for (const p of list) byLang[p.lang || 'fr'] = p;
+    const main = byLang.fr || byLang.en || byLang.ar || list[0];
+    const images = [];
+    for (const l of LANGS) if (byLang[l]) images.push(byLang[l].image || '');
+    const badges = reviewBadges(images, dupKeys, key, imageLog);
+    const titles = {};
+    const slugs = {};
+    for (const l of LANGS) {
+      if (byLang[l]) {
+        titles[l] = byLang[l].title || '';
+        slugs[l] = byLang[l].slug;
+      }
+    }
+    stories.push({
+      key,
+      hash: postHashOfSlug(main.slug),
+      title: main.title || '',
+      titles,
+      slugs,
+      langs: list.map((p) => p.lang).filter(Boolean),
+      date: main.date || '',
+      category: main.category || '',
+      section: main.section || '',
+      pillar: main.pillar || '',
+      source: sourceDomainOf(main.sourceUrl),
+      sourceUrl: main.sourceUrl || '',
+      sourceTitle: main.sourceTitle || '',
+      image: images.find(Boolean) || '',
+      images,
+      verified: !!(imageLog && imageLog.entries && imageLog.entries[key]),
+      badges
+    });
+  }
+  stories.sort((a, b) => (b.badges.length ? 1 : 0) - (a.badges.length ? 1 : 0) || String(b.date).localeCompare(String(a.date)));
+  return { stories, imageLog, posts };
+}
+function reviewItemFromStory(story, pillar) {
+  const feed = { name: story.sourceTitle || story.source || 'Source', url: story.sourceUrl || '', lang: 'fr', pillar: pillar || 'maroc', priority: 5 };
+  return {
+    feed,
+    raw: { creator: story.sourceTitle || '' },
+    title: story.titles.fr || story.titles.en || story.titles.ar || story.title || '',
+    link: story.sourceUrl || '',
+    date: new Date(story.date || Date.now()),
+    bodyText: '',
+    categories: [],
+    image: '',
+    pageImage: '',
+    pillar: feed.pillar
+  };
+}
+async function adminDeleteStory(env, key) {
+  const paths = await getTreePaths(env);
+  const files = {};
+  for (const p of paths) {
+    if (p.indexOf('data/posts/') === 0 && p.endsWith('.json')) {
+      const slug = p.slice('data/posts/'.length, -'.json'.length);
+      if (storyKeyOfPost({ slug }) === key) files[p] = null;
+    }
+  }
+  if (/^[a-f0-9]{6}$/.test(key)) {
+    for (const p of paths) {
+      if (p.indexOf('data/pending/') === 0 && p.endsWith('-' + key + '.json')) files[p] = null;
+      if (p === 'data/queue/' + key + '.json') files[p] = null;
+    }
+  }
+  const n = Object.values(files).filter((v) => v === null).length;
+  if (!n) throw new Error('aucun fichier trouvé pour ' + key);
+  const sha = await commitFiles(env, 'admin: suppression de l’histoire (' + key + ') — ' + n + ' fichier(s)', files);
+  return { deleted: n, commit: sha };
+}
+async function adminCreateJobs(env, keys) {
+  const files = {};
+  const nowIso = new Date().toISOString();
+  const clean = [];
+  for (const k of keys || []) {
+    const key = String(k || '').trim();
+    if (!/^[A-Za-z0-9._-]{1,90}$/.test(key)) continue;
+    if (clean.includes(key)) continue;
+    clean.push(key);
+    files['data/jobs/' + key + '.json'] = JSON.stringify({ key, requestedAt: nowIso, attempts: 0 }, null, 2) + '\n';
+    if (clean.length >= 200) break;
+  }
+  if (!clean.length) throw new Error('aucune histoire valide');
+  const sha = await commitFiles(env, 'admin: réparation images demandée (' + clean.length + ' histoire(s))', files);
+  return { queued: clean.length, commit: sha };
+}
+/* Cherche des images candidates (moteur v2) pour une histoire publiée — la meilleure est en tête. */
+async function adminImageCandidates(env, key) {
+  const data = await reviewStoriesFromIndex(env);
+  const story = data.stories.find((s) => s.key === key);
+  if (!story) throw new Error('histoire introuvable');
+  const it = reviewItemFromStory(story, story.pillar || 'maroc');
+  if (/^https?:\/\//i.test(it.link)) await enrichItem(it, env);
+  const used = usedImagesFromLog(data.imageLog, story.hash || key);
+  if (story.image) used[imageKey(story.image)] = true; // on cherche autre chose que l'image actuelle
+  const storyTitles = LANGS.map((l) => ({ lang: l, title: story.titles[l] })).filter((x) => x.title);
+  const pick = await pickBestImage(env, it, storyTitles, used, () => {});
+  return {
+    key,
+    candidates: (pick.candidates || []).slice(0, 4).map((c) => ({ url: c.url, width: c.width, height: c.height, subject: c.subject })),
+    card: IMG_CARDS_BASE + (PILLAR_CARD[story.pillar || 'maroc'] || PILLAR_CARD.maroc)
+  };
+}
+/* Applique une image (ou le visuel de marque) à toutes les langues d'une histoire, copie l'image dans le repo. */
+async function adminApplyStoryImage(env, key, url, credit) {
+  const data = await reviewStoriesFromIndex(env);
+  const story = data.stories.find((s) => s.key === key);
+  if (!story) throw new Error('histoire introuvable');
+  const storyPosts = data.posts.filter((p) => p && p.slug && storyKeyOfPost(p) === key);
+  if (!storyPosts.length) throw new Error('articles introuvables');
+  const files = {};
+  const hash = story.hash || key;
+  let finalUrl = url;
+  let logMeta = null;
+  if (!isCardImage(url)) {
+    const info = await downloadImage(url);
+    if (!info || !imageTechOk(info)) throw new Error('image refusée (téléchargement/dimensions)');
+    const ext = extFromMime(info.mime);
+    const path = 'assets/img/articles/' + hash + '.' + ext;
+    files[path] = { b64: bytesToBase64(info.bytes) };
+    finalUrl = SITE_URL + '/' + path;
+    logMeta = { url, key: imageKey(url), sha: await sha256Hex(info.bytes), width: info.width, height: info.height, source: 'review', credit: sanitizeCredit(credit || story.sourceTitle || story.source || '') };
+  }
+  for (const p of storyPosts) {
+    const full = Object.assign({}, p);
+    full.image = finalUrl;
+    if (logMeta) {
+      full.imageCredit = logMeta.credit;
+      full.imageSourceUrl = full.sourceUrl || '';
+      full.imageSource = 'review';
+    } else {
+      full.imageCredit = '';
+      full.imageSourceUrl = '';
+      full.imageSource = 'card';
+    }
+    files['data/posts/' + full.slug + '.json'] = JSON.stringify(full, null, 2) + '\n';
+  }
+  addImageLogEntry(data.imageLog, hash, logMeta || { url: finalUrl, key: '', sha: '', source: 'card', credit: '' });
+  files['data/image-log.json'] = JSON.stringify(data.imageLog, null, 1) + '\n';
+  const sha = await commitFiles(env, 'admin: image réparée (' + key + ')', files);
+  return { key, image: finalUrl, posts: storyPosts.length, commit: sha };
+}
+/* Job de réparation d'image (data/jobs/<key>.json) : traité un par minute par le cron. */
+async function processImageJob(env, log) {
+  const paths = await getTreePaths(env);
+  const jobs = [...paths].filter((p) => p.indexOf('data/jobs/') === 0 && p.endsWith('.json')).sort();
+  if (!jobs.length) return null;
+  const jobPath = jobs[0];
+  const job = await readRepoJson(env, jobPath);
+  if (!job || !job.key) {
+    try { await commitFiles(env, 'jobs: entrée invalide retirée', { [jobPath]: null }); } catch (e) {}
+    return { processed: true, summary: 'job image invalide' };
+  }
+  const key = String(job.key);
+  try {
+    const data = await reviewStoriesFromIndex(env);
+    const story = data.stories.find((s) => s.key === key);
+    if (!story) throw new Error('histoire introuvable');
+    const storyPosts = data.posts.filter((p) => p && p.slug && storyKeyOfPost(p) === key);
+    if (!storyPosts.length) throw new Error('articles introuvables');
+    const hash = story.hash || key;
+    const it = reviewItemFromStory(story, story.pillar || 'maroc');
+    if (/^https?:\/\//i.test(it.link)) await enrichItem(it, env);
+    const used = usedImagesFromLog(data.imageLog, hash);
+    if (story.image) used[imageKey(story.image)] = true;
+    const storyTitles = LANGS.map((l) => ({ lang: l, title: story.titles[l] })).filter((x) => x.title);
+    let pick = null;
+    try { pick = await pickBestImage(env, it, storyTitles, used, log); } catch (e) { if (log) log('Scoop212 job image: ' + (e && e.message ? e.message : e)); }
+    const files = {};
+    let finalUrl = '';
+    let logEntry = null;
+    if (pick && pick.best) {
+      const ext = extFromMime(pick.best.mime || 'image/jpeg');
+      const path = 'assets/img/articles/' + hash + '.' + ext;
+      files[path] = { b64: bytesToBase64(pick.best.bytes) };
+      finalUrl = SITE_URL + '/' + path;
+      logEntry = { url: pick.best.url, key: pick.best.key, sha: pick.best.sha, width: pick.best.width, height: pick.best.height, source: 'job', credit: sanitizeCredit(story.sourceTitle || story.source || '') };
+    } else {
+      finalUrl = IMG_CARDS_BASE + (PILLAR_CARD[story.pillar || 'maroc'] || PILLAR_CARD.maroc);
+      logEntry = { url: finalUrl, key: '', sha: '', source: 'card', credit: '' };
+    }
+    for (const p of storyPosts) {
+      const full = Object.assign({}, p);
+      full.image = finalUrl;
+      if (pick && pick.best) {
+        full.imageCredit = logEntry.credit;
+        full.imageSourceUrl = full.sourceUrl || '';
+        full.imageSource = 'job';
+      } else {
+        full.imageCredit = '';
+        full.imageSourceUrl = '';
+        full.imageSource = 'card';
+      }
+      files['data/posts/' + full.slug + '.json'] = JSON.stringify(full, null, 2) + '\n';
+    }
+    addImageLogEntry(data.imageLog, hash, logEntry);
+    files['data/image-log.json'] = JSON.stringify(data.imageLog, null, 1) + '\n';
+    files[jobPath] = null;
+    const sha = await commitFiles(env, 'jobs: image réparée (' + key + ') ' + (pick && pick.best ? 'photo' : 'visuel Scoop212'), files);
+    if (log) log('Scoop212 job image: ' + key + ' → ' + (pick && pick.best ? 'photo ' + pick.best.width + '×' + pick.best.height + ' sujet=' + pick.best.subject : 'visuel de marque') + ' @ ' + sha);
+    return { processed: true, summary: 'job image réparé (' + key + ')' };
+  } catch (e) {
+    const msg = e && e.message ? e.message : String(e);
+    const attempts = (Number(job.attempts) || 0) + 1;
+    if (log) log('Scoop212 job image ' + key + ' échec (' + attempts + '/2) — ' + msg);
+    try {
+      if (attempts < 2) {
+        await commitFiles(env, 'jobs: nouvel essai image (' + key + ') ' + attempts + '/2', { [jobPath]: JSON.stringify(Object.assign({}, job, { attempts, lastError: msg.slice(0, 300) }), null, 2) + '\n' });
+      } else {
+        await commitFiles(env, 'jobs: échec définitif image (' + key + ')', { [jobPath]: null });
+      }
+    } catch (e2) { /* rien */ }
+    return { processed: true, summary: 'job image: échec (' + attempts + '/2)' };
+  }
+}
+
 async function recordFailure(env, label, e, prevReport) {
   const prev = prevReport !== undefined ? prevReport : await readRepoJson(env, 'data/last-run.json');
   const streak = (Number(prev && prev.consecutiveFailures) || 0) + 1;
@@ -2811,14 +3380,15 @@ export default {
         at: new Date().toISOString(),
         hasGeminiKey: !!(env && env.GEMINI_API_KEY),
         hasGithubToken: !!(env && env.GITHUB_TOKEN),
+        hasAdminPassword: !!(env && env.ADMIN_PASSWORD),
         hasCronKey: !!(env && env.CRON_KEY),
         hasTelegram: !!(env && env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID),
         hasTelegramWebhookSecret: !!(await tgWebhookSecret(env || {})),
         hasX: !!(env && env.X_ACCESS_TOKEN),
         hasFacebook: !!(env && env.FB_PAGE_TOKEN && env.FB_PAGE_ID),
         hasInstagram: !!(env && env.FB_PAGE_TOKEN && env.IG_BUSINESS_ID),
-        publishMinuteMod: PUBLISH_MINUTE_MOD,
-        imageFallback: 'bing+wikipedia+vision'
+        freshSlotMin: FRESH_SLOT_MIN,
+        imageEngine: 'v2 (gate + vision notée + visuels de marque)'
       };
       return new Response(JSON.stringify(info, null, 2), {
         headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
@@ -2912,23 +3482,175 @@ export default {
         return new Response('error', { status: 500 });
       }
     }
-    if (url.pathname === '/api/telegram/chats') {
-      // protégé par le token GitHub de l'admin (permission push sur le repo)
-      const ghTok = String(request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
-      if (!ghTok) return new Response(JSON.stringify({ ok: false, error: 'Token GitHub requis' }), { status: 401, headers: { 'content-type': 'application/json; charset=utf-8' } });
+    if (url.pathname === '/api/admin/login') {
+      if (request.method !== 'POST') return adminJson({ ok: false, error: 'Method Not Allowed' }, 405);
+      if (!env || !env.ADMIN_PASSWORD) {
+        return adminJson({ ok: false, error: 'ADMIN_PASSWORD manquant dans les secrets du Worker.' }, 503);
+      }
+      let body = null;
+      try { body = await request.json(); } catch (e) { return adminJson({ ok: false, error: 'JSON invalide' }, 400); }
+      const pwd = String((body && body.password) || '');
+      if (!pwd || !timingSafeEqual(pwd, env.ADMIN_PASSWORD)) {
+        return adminJson({ ok: false, error: 'Mot de passe incorrect' }, 401);
+      }
+      const exp = Date.now() + ADMIN_SESSION_TTL_MS;
+      const sig = await adminHmac(env, 'session:' + exp);
+      return adminJson({ ok: true, expiresAt: exp }, 200, {
+        'Set-Cookie': adminCookieHeader(request, exp + '.' + sig, Math.floor(ADMIN_SESSION_TTL_MS / 1000))
+      });
+    }
+    if (url.pathname === '/api/admin/logout') {
+      if (request.method !== 'POST') return adminJson({ ok: false, error: 'Method Not Allowed' }, 405);
+      return adminJson({ ok: true }, 200, {
+        'Set-Cookie': adminCookieHeader(request, '', 0)
+      });
+    }
+    if (url.pathname === '/api/admin/session') {
+      return adminJson({ ok: true, authenticated: await adminIsAuthed(request, env), configured: !!(env && env.ADMIN_PASSWORD) });
+    }
+    if (url.pathname.startsWith('/api/admin/contents/')) {
+      if (!(await adminIsAuthed(request, env))) return adminJson({ ok: false, error: 'Mot de passe admin requis' }, 401);
+      if (!env || !env.GITHUB_TOKEN) return adminJson({ ok: false, error: 'GITHUB_TOKEN manquant dans les secrets du Worker.' }, 503);
+      if (request.method !== 'GET' && request.method !== 'PUT' && request.method !== 'DELETE') {
+        return adminJson({ ok: false, error: 'Method Not Allowed' }, 405);
+      }
+      let path = '';
+      try { path = decodeURIComponent(url.pathname.slice('/api/admin/contents/'.length)); } catch (e) { return adminJson({ ok: false, error: 'Chemin invalide' }, 400); }
+      if (!adminAllowedPath(path)) return adminJson({ ok: false, error: 'Chemin non autorisé' }, 403);
       try {
-        const vr = await fetch('https://api.github.com/repos/' + repoOf(env), {
-          headers: { 'Authorization': 'Bearer ' + ghTok, 'Accept': 'application/vnd.github+json', 'User-Agent': UA }
-        });
-        if (!vr.ok) return new Response(JSON.stringify({ ok: false, error: 'Token GitHub invalide ou expiré' }), { status: 401, headers: { 'content-type': 'application/json; charset=utf-8' } });
-        const repo = await vr.json();
-        if (!(repo && repo.permissions && repo.permissions.push)) {
-          return new Response(JSON.stringify({ ok: false, error: 'Le token GitHub n’a pas la permission d’écriture sur le repo' }), { status: 403, headers: { 'content-type': 'application/json; charset=utf-8' } });
+        if (request.method === 'GET') {
+          const r = await gh(env, 'GET', '/contents/' + path + '?ref=' + encodeURIComponent(GITHUB_BRANCH));
+          return adminJson(r);
         }
-        const out = await telegramChats(env);
-        return new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+        let body = null;
+        try { body = await request.json(); } catch (e) { return adminJson({ ok: false, error: 'JSON invalide' }, 400); }
+        if (request.method === 'PUT') {
+          const payload = {
+            message: String((body && body.message) || 'admin: mise à jour'),
+            content: String((body && body.content) || '')
+          };
+          if (body && body.sha) payload.sha = String(body.sha);
+          const r = await gh(env, 'PUT', '/contents/' + path, payload);
+          return adminJson(r);
+        }
+        if (!body || !body.sha) return adminJson({ ok: false, error: 'sha requis' }, 400);
+        const r = await gh(env, 'DELETE', '/contents/' + path, {
+          message: String(body.message || 'admin: suppression'),
+          sha: String(body.sha)
+        });
+        return adminJson(r);
       } catch (e) {
-        return new Response(JSON.stringify({ ok: false, error: String(e && e.message ? e.message : e) }), { status: 500, headers: { 'content-type': 'application/json; charset=utf-8' } });
+        const st = Number(e && e.status);
+        return adminJson({ ok: false, error: String(e && e.message ? e.message : e) }, st >= 400 && st < 600 ? st : 502);
+      }
+    }
+        if (url.pathname === '/api/admin/sources') {
+      if (!(await adminIsAuthed(request, env))) return adminJson({ ok: false, error: 'Mot de passe admin requis' }, 401);
+      if (!env || !env.GITHUB_TOKEN) return adminJson({ ok: false, error: 'GITHUB_TOKEN manquant dans les secrets du Worker.' }, 503);
+      try {
+        if (request.method === 'GET') {
+          const [feedsRaw, rulesRaw] = await Promise.all([readRepoJson(env, 'feeds.json'), readRepoJson(env, 'data/rules.json')]);
+          const feeds = (feedsRaw && Array.isArray(feedsRaw.feeds)) ? feedsRaw.feeds : [];
+          return adminJson({ ok: true, feeds, rules: normalizeRules(rulesRaw) });
+        }
+        if (request.method !== 'POST') return adminJson({ ok: false, error: 'Method Not Allowed' }, 405);
+        let body = null;
+        try { body = await request.json(); } catch (e) { return adminJson({ ok: false, error: 'JSON invalide' }, 400); }
+        const files = {};
+        if (Array.isArray(body.feeds)) {
+          const feeds = [];
+          for (const f of body.feeds) {
+            if (!f || typeof f !== 'object') continue;
+            const name = String(f.name || '').trim().slice(0, 80);
+            const fu = String(f.url || '').trim();
+            if (!name || !/^https?:\/\//i.test(fu)) continue;
+            const lang = String(f.lang || '').toLowerCase();
+            const pillar = String(f.pillar || '').toLowerCase();
+            const item = {
+              name,
+              url: fu.slice(0, 400),
+              lang: ['fr', 'en', 'ar'].includes(lang) ? lang : 'fr',
+              pillar: PILLARS.includes(pillar) ? pillar : 'intl',
+              priority: Math.max(1, Math.min(10, Number(f.priority) || 5)),
+              enabled: f.enabled !== false
+            };
+            const cat = normalizeFeedCategory(f.category);
+            if (cat) item.category = cat;
+            if (f.type === 'elbotola') item.type = 'elbotola';
+            feeds.push(item);
+            if (feeds.length >= 150) break;
+          }
+          if (!feeds.length) return adminJson({ ok: false, error: 'Aucun flux valide' }, 400);
+          files['feeds.json'] = JSON.stringify({ feeds }, null, 2) + '\n';
+        }
+        if (body.rules && typeof body.rules === 'object') {
+          const rules = normalizeRules(body.rules);
+          files['data/rules.json'] = JSON.stringify(rules, null, 2) + '\n';
+        }
+        if (!Object.keys(files).length) return adminJson({ ok: false, error: 'Rien à enregistrer' }, 400);
+        const sha = await commitFiles(env, 'admin: sources & règles mises à jour', files);
+        return adminJson({ ok: true, commit: sha });
+      } catch (e) {
+        const st = Number(e && e.status);
+        return adminJson({ ok: false, error: String(e && e.message ? e.message : e) }, st >= 400 && st < 600 ? st : 502);
+      }
+    }
+    if (url.pathname === '/api/admin/review') {
+      if (!(await adminIsAuthed(request, env))) return adminJson({ ok: false, error: 'Mot de passe admin requis' }, 401);
+      if (!env || !env.GITHUB_TOKEN) return adminJson({ ok: false, error: 'GITHUB_TOKEN manquant dans les secrets du Worker.' }, 503);
+      try {
+        const data = await reviewStoriesFromIndex(env);
+        const stories = data.stories;
+        const summary = { stories: stories.length, flagged: stories.filter((s) => s.badges.length).length };
+        for (const b of ['manquante', 'placeholder', 'miniature-recherche', 'doublon', 'non-verifiee', 'peu-probable']) {
+          summary[b] = stories.filter((s) => s.badges.includes(b)).length;
+        }
+        return adminJson({ ok: true, stories, summary });
+      } catch (e) {
+        return adminJson({ ok: false, error: String(e && e.message ? e.message : e) }, 502);
+      }
+    }
+    if (url.pathname === '/api/admin/review/delete' || url.pathname === '/api/admin/review/candidates' || url.pathname === '/api/admin/review/apply' || url.pathname === '/api/admin/review/repair-all') {
+      if (!(await adminIsAuthed(request, env))) return adminJson({ ok: false, error: 'Mot de passe admin requis' }, 401);
+      if (!env || !env.GITHUB_TOKEN) return adminJson({ ok: false, error: 'GITHUB_TOKEN manquant dans les secrets du Worker.' }, 503);
+      if (request.method !== 'POST') return adminJson({ ok: false, error: 'Method Not Allowed' }, 405);
+      let body = null;
+      try { body = await request.json(); } catch (e) { return adminJson({ ok: false, error: 'JSON invalide' }, 400); }
+      try {
+        const action = url.pathname.slice('/api/admin/review/'.length);
+        const key = String((body && body.key) || '').trim();
+        if (action === 'delete') {
+          if (!key) return adminJson({ ok: false, error: 'key requis' }, 400);
+          return adminJson(Object.assign({ ok: true }, await adminDeleteStory(env, key)));
+        }
+        if (action === 'repair-all') {
+          const keys = Array.isArray(body && body.keys) ? body.keys : [];
+          return adminJson(Object.assign({ ok: true }, await adminCreateJobs(env, keys)));
+        }
+        if (action === 'candidates') {
+          if (!key) return adminJson({ ok: false, error: 'key requis' }, 400);
+          return adminJson(Object.assign({ ok: true }, await adminImageCandidates(env, key)));
+        }
+        if (action === 'apply') {
+          if (!key) return adminJson({ ok: false, error: 'key requis' }, 400);
+          const imgUrl = String((body && body.url) || '').trim();
+          if (!/^https?:\/\//i.test(imgUrl) && !isCardImage(imgUrl)) return adminJson({ ok: false, error: 'URL image invalide' }, 400);
+          return adminJson(Object.assign({ ok: true }, await adminApplyStoryImage(env, key, imgUrl, body && body.credit)));
+        }
+        return adminJson({ ok: false, error: 'Action inconnue' }, 404);
+      } catch (e) {
+        const st = Number(e && e.status);
+        return adminJson({ ok: false, error: String(e && e.message ? e.message : e) }, st >= 400 && st < 600 ? st : 502);
+      }
+    }
+if (url.pathname === '/api/telegram/chats') {
+      // protégé par le mot de passe admin (cookie de session signé)
+      if (!(await adminIsAuthed(request, env))) return adminJson({ ok: false, error: 'Mot de passe admin requis' }, 401);
+      try {
+        const out = await telegramChats(env);
+        return adminJson(out);
+      } catch (e) {
+        return adminJson({ ok: false, error: String(e && e.message ? e.message : e) }, 500);
       }
     }
     if (url.pathname === '/__telegram') {
@@ -3000,4 +3722,4 @@ export default {
 };
 
 /* exports pour tests locaux */
-export { parseRssItems, parseRssItem, parseStories, cleanStory, classifyCategory, classifySection, sanitizeHtml, slugify, decodeEntities, stripHtml, wordCount, buildPost, extractPageImage, extractArticleText, bingNewsCandidates, wikipediaImage, downloadImage, resolveImageUrl, decodeBingLink, parseWikiTables, parseEspnStandings, normEspnEvent, getFootball, getSport };
+export { parseRssItems, parseRssItem, parseStories, cleanStory, classifyCategory, classifySection, sanitizeHtml, slugify, decodeEntities, stripHtml, wordCount, buildPost, extractPageImage, extractArticleText, bingNewsCandidates, wikipediaImage, downloadImage, resolveImageUrl, decodeBingLink, parseWikiTables, parseEspnStandings, normEspnEvent, getFootball, getSport, evaluateItem, normalizeRules, DEFAULT_RULES, titleSimilarity, isSameStory, feedPillar, isIntlAllowed, imageDims, imagePrecheck, imageTechOk, imageKey, cardImageFor, reviewBadges, storyKeyOfPost, sha256Hex };

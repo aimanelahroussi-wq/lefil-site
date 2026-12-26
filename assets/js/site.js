@@ -98,7 +98,7 @@
   }
   function injectArticleSeo(post, lang, posts) {
     var url = SITE_ORIGIN + '/article?slug=' + encodeURIComponent(post.slug) + '&lang=' + encodeURIComponent(lang);
-    var img = post.image || '';
+    var img = post.image || (SITE_ORIGIN + '/' + cardFor(post));
     setLinkRel('canonical', url);
     setMeta('name', 'description', post.excerpt || post.title || '');
     setMeta('property', 'og:title', post.title || '');
@@ -364,17 +364,35 @@
       : 'Scoop212 — L’INFO BRUTE, SANS FILTRE';
   }
 
+  /* Visuels de marque Scoop212 : image de secours si l'image casse, et visuel par défaut des articles sans image. */
+  var CARD_BY_PILLAR = {
+    maroc: 'assets/img/cards/card-maroc.jpg',
+    football: 'assets/img/cards/card-football.jpg',
+    economie: 'assets/img/cards/card-economie.jpg',
+    afrique: 'assets/img/cards/card-afrique.jpg',
+    intl: 'assets/img/cards/card-intl.jpg'
+  };
+  function cardFor(p) {
+    var pl = String((p && p.pillar) || '').toLowerCase();
+    if (CARD_BY_PILLAR[pl]) return CARD_BY_PILLAR[pl];
+    var cat = String((p && p.category) || '').toUpperCase();
+    if (cat === 'SPORT') return CARD_BY_PILLAR.football;
+    if (cat === 'ÉCONOMIE' || cat === 'ECONOMIE') return CARD_BY_PILLAR.economie;
+    return CARD_BY_PILLAR.maroc;
+  }
+  function imgTag(p, attrs) {
+    var card = cardFor(p);
+    var src = (p && p.image) ? p.image : card;
+    return '<img src="' + esc(src) + '"' + (attrs || '') + ' onerror="this.onerror=null;this.src=\'' + card + '\'">';
+  }
   function imageHTML(p, cls) {
-    if (p.image) {
-      return '<img src="' + esc(p.image) + '" alt="' + esc(p.title) + '" loading="lazy">';
-    }
-    return '';
+    return imgTag(p, ' alt="' + esc(p && p.title || '') + '" loading="lazy"');
   }
 
   function cardHTML(p, lang) {
     lang = lang || 'fr';
     var plang = (p.lang || 'fr').toLowerCase();
-    var noImg = !p.image ? ' card--noimage' : '';
+    var noImg = '';
     return '' +
       '<article class="card' + noImg + '">' +
         '<div class="card-image">' + imageHTML(p, 'card') + '</div>' +
@@ -394,12 +412,9 @@
   function sliderHTML(p, idx, total) {
     var lang = (p.lang || 'fr').toLowerCase();
     var active = idx === 0 ? ' slider-slide--active' : '';
-    var hasImg = !!p.image;
     return '' +
       '<article class="slider-slide' + active + '" data-slug="' + esc(p.slug) + '">' +
-        (hasImg
-          ? '<div class="slider-image"><img src="' + esc(p.image) + '" alt="' + esc(p.title) + '" loading="lazy"></div>'
-          : '<div class="slider-image slider-image--noimage"><div class="ph">[IMAGE]</div></div>') +
+        '<div class="slider-image">' + imgTag(p, ' alt="' + esc(p.title) + '" loading="lazy"') + '</div>' +
         '<div class="slider-body">' +
           '<div class="slider-meta" dir="ltr">' +
             '<span class="tag accent">' + esc(p.category || '') + '</span>' +
@@ -585,7 +600,6 @@
     });
     var now = Math.max(Date.now(), newest);
     var rows = posts.filter(function (p) {
-      if (!p.image) return false;
       var t = new Date(p.date).getTime();
       return !isNaN(t) && (now - t) <= CAROUSEL_WINDOW_MS;
     }).map(function (p) {
@@ -614,7 +628,7 @@
     return '' +
       '<article class="carousel-slide' + (idx === 0 ? ' active' : '') + '" data-slug="' + esc(p.slug) + '">' +
         '<a class="carousel-media" href="' + postUrl(p) + '" tabindex="-1" aria-hidden="true">' +
-          '<img src="' + esc(p.image) + '" alt="" loading="eager">' +
+          imgTag(p, ' alt="" loading="eager"') +
         '</a>' +
         '<div class="carousel-body">' +
           '<div class="carousel-meta">' +
@@ -879,17 +893,11 @@
         (page > 1 ? ' — ' + plabels.page + ' ' + page : '') + ' — Scoop212';
 
       var pagePosts = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-      var imagePosts = pagePosts.filter(function (p) { return !!p.image; });
       var grid = document.getElementById('postGrid');
-      if (imagePosts.length) {
-        if (grid) renderCards(grid, imagePosts, section ? labels.empty : '', lang);
-        renderTextSidebar(pagePosts, lang);
-      } else {
-        // A page with only text articles: show them in the grid instead of an empty message
-        if (grid) renderCards(grid, pagePosts, section ? labels.empty : '', lang);
-        var sidebar = document.getElementById('textSidebar');
-        if (sidebar) sidebar.hidden = true;
-      }
+      // Tous les articles ont une image (photo ou visuel de marque Scoop212) : on affiche tout dans la grille.
+      if (grid) renderCards(grid, pagePosts, section ? labels.empty : '', lang);
+      var sidebar = document.getElementById('textSidebar');
+      if (sidebar) sidebar.hidden = true;
       renderPagination(page);
     }
 
@@ -997,9 +1005,7 @@
         '<span dir="ltr">' + esc(post.readingTime || '') + '</span>' +
         (post.sourceUrl ? '<span dir="ltr">' + esc(labels.source) + ' <a href="' + esc(post.sourceUrl) + '" target="_blank" rel="noopener nofollow">' + esc(post.sourceTitle || labels.sourceOriginal) + ' ↗</a></span>' : '') +
       '</div>' +
-      (post.image
-        ? '<figure class="article-image"><img src="' + esc(post.image) + '" alt="' + esc(post.title) + '">' + (post.imageCaption ? '<figcaption>' + esc(post.imageCaption) + '</figcaption>' : '') + '</figure>'
-        : '') +
+      '<figure class="article-image">' + imgTag(post, ' alt="' + esc(post.title) + '"') + (post.imageCaption ? '<figcaption>' + esc(post.imageCaption) + '</figcaption>' : '') + '</figure>' +
       '<div class="article-body" dir="auto">' + (post.content || '') + '</div>' +
       '<div class="article-footer">' +
         '<div class="share-label">' + esc(labels.share) + '</div>' +

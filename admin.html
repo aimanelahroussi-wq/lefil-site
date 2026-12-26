@@ -23,12 +23,20 @@
 
     <section class="admin-login" id="adminLogin">
       <h1>Connexion admin</h1>
-      <p class="admin-hint">Entrez votre token GitHub (fine-grained, repo:write sur lefil-site). Il n'est pas stocké côté serveur.</p>
-      <input type="password" id="adminToken" placeholder="github_pat_...">
+      <p class="admin-hint">Entre le mot de passe administrateur (secret Cloudflare <code>ADMIN_PASSWORD</code>). Aucun token GitHub n'est demandé.</p>
+      <input type="password" id="adminPassword" placeholder="Mot de passe" autocomplete="current-password">
+      <p class="admin-login-error" id="adminLoginError" hidden></p>
       <button class="btn btn-primary" id="adminLoginBtn">Se connecter</button>
     </section>
 
     <section class="admin-app" id="adminApp" hidden>
+      <nav class="admin-tabs" id="adminTabs">
+        <button class="admin-tab is-active" data-tab="articles" type="button">Articles</button>
+        <button class="admin-tab" data-tab="review" type="button">Review</button>
+        <button class="admin-tab" data-tab="sources" type="button">Sources</button>
+      </nav>
+
+      <div class="admin-tabpane" id="tabArticles">
       <div class="admin-panel" id="adminPanel">
         <div class="panel-head">
           <h2>Automatisation</h2>
@@ -129,6 +137,95 @@
           </div>
           <input type="hidden" id="editorOriginalSlug">
         </form>
+      </div>
+      </div>
+
+      <div class="admin-tabpane" id="tabReview" hidden>
+        <div class="admin-toolbar">
+          <h2>Review — histoires &amp; images</h2>
+          <div>
+            <button class="btn btn-secondary" id="reviewRefresh" type="button">Rafraîchir</button>
+            <button class="btn btn-primary" id="reviewRepairAll" type="button">Réparer tout (filtré)</button>
+          </div>
+        </div>
+        <div class="review-summary" id="reviewSummary"></div>
+        <div class="review-filters">
+          <input type="search" id="reviewSearch" placeholder="Rechercher un titre…">
+          <select id="reviewSource"><option value="">Toutes les sources</option></select>
+          <select id="reviewCategory"><option value="">Toutes catégories</option></select>
+          <select id="reviewBadge">
+            <option value="">Tous les badges</option>
+            <option value="bad">Avec problème</option>
+            <option value="manquante">Image manquante</option>
+            <option value="placeholder">Placeholder</option>
+            <option value="miniature-recherche">Miniature recherche</option>
+            <option value="doublon">Doublon</option>
+            <option value="non-verifiee">Non vérifiée</option>
+            <option value="peu-probable">Peu probable</option>
+            <option value="ok">Sans badge</option>
+          </select>
+          <select id="reviewLang">
+            <option value="">Toutes langues</option>
+            <option value="fr">FR</option>
+            <option value="en">EN</option>
+            <option value="ar">AR</option>
+          </select>
+          <select id="reviewDate">
+            <option value="">Toutes dates</option>
+            <option value="1">24 h</option>
+            <option value="7">7 jours</option>
+            <option value="30">30 jours</option>
+          </select>
+        </div>
+        <div id="reviewStatus"></div>
+        <div id="reviewCandidates" class="review-candidates" hidden></div>
+        <div id="reviewList" class="review-list"></div>
+      </div>
+
+      <div class="admin-tabpane" id="tabSources" hidden>
+        <div class="admin-toolbar">
+          <h2>Sources &amp; règles</h2>
+          <div>
+            <button class="btn btn-secondary" id="sourcesRefresh" type="button">Rafraîchir</button>
+            <button class="btn btn-primary" id="sourcesSave" type="button">Enregistrer</button>
+          </div>
+        </div>
+        <div id="sourcesStatus"></div>
+        <div class="sources-block">
+          <h3>Flux</h3>
+          <p class="admin-hint">Piliers : 🇲🇦 maroc · ⚽ football · 💰 economie · 🌍 afrique · 🌐 intl (un flux intl n'entre que si le texte cite le Maroc ou l'Afrique).</p>
+          <div class="sources-add">
+            <input id="srcNewName" placeholder="Nom du flux">
+            <input id="srcNewUrl" placeholder="https://…/rss.xml">
+            <select id="srcNewLang"><option value="fr">FR</option><option value="ar">AR</option><option value="en">EN</option></select>
+            <select id="srcNewPillar">
+              <option value="maroc">🇲🇦 maroc</option>
+              <option value="football">⚽ football</option>
+              <option value="economie">💰 economie</option>
+              <option value="afrique">🌍 afrique</option>
+              <option value="intl">🌐 intl</option>
+            </select>
+            <button class="btn btn-secondary" id="srcAdd" type="button">+ Ajouter</button>
+          </div>
+          <div class="sources-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr><th>Actif</th><th>Nom</th><th>URL</th><th>Langue</th><th>Pilier</th><th>Priorité</th><th></th></tr>
+              </thead>
+              <tbody id="sourcesFeedsBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="sources-block">
+          <h3>Blocage — mots-clés interdits</h3>
+          <p class="admin-hint">Un mot ou une expression par ligne (minuscules, sans accents).</p>
+          <textarea id="sourcesBlock" rows="8" class="sources-textarea"></textarea>
+        </div>
+        <div class="sources-block">
+          <h3>Périmètre international — mots qui autorisent un flux intl</h3>
+          <p class="admin-hint">Un mot ou une expression par ligne (Maroc, villes, Atlas Lions, Afrique…).</p>
+          <textarea id="sourcesIntl" rows="8" class="sources-textarea"></textarea>
+        </div>
       </div>
     </section>
   </div>

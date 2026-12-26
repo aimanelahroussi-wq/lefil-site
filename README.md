@@ -22,20 +22,30 @@ article.html                # Article — ?slug=...&lang=...
 football.html               # Classements + scores football (Botola, Ligue 1, Premier League, Liga, Serie A, LDC)
 sport.html                  # Basketball (NBA) / Tennis (ATP, WTA)
 legal.html                  # Mentions légales, confidentialité, contact (FR/EN/AR)
-admin.html                  # Admin (token GitHub en session) : articles + panneau automatisation
+admin.html                  # Admin (mot de passe) : onglets Articles / Review / Sources
 assets/css/screen.css       # Styles du site
 assets/css/admin.css
-assets/js/site.js           # Rendu, carrousel, i18n, SEO (canonical/OG/JSON-LD), sport
-assets/js/admin.js          # Admin : CRUD articles + pause/reprendre/run now/état
-worker/index.js             # Worker : assets, cron RSS→Gemini→GitHub, API sport, SEO, réseaux sociaux
+assets/js/site.js           # Rendu, carrousel, i18n, SEO (canonical/OG/JSON-LD), sport, visuels de marque
+assets/js/admin.js          # Admin : articles, review (images/histoires), sources & règles, automatisation
+worker/index.js             # Worker : assets, gate éditorial, cron RSS→Gemini→GitHub, images v2, API, SEO
 worker/team-names-ar.js     # Noms d'équipes arabes (football)
+assets/img/articles/        # Photos d'articles copiées dans le repo à la publication
+assets/img/cards/           # Visuels de marque Scoop212 1200×630 (1 par pilier)
 data/posts/<slug>.json      # 1 fichier par article et par langue
 data/posts.json             # Index de tous les articles (reconstruit par le cron)
+data/pending/<id>.json      # Brouillons FR+EN+AR en attente de validation Telegram
+data/queue/<hash>.json      # Articles choisis (✅) en file de génération (1 par minute)
+data/jobs/<key>.json        # Histoires dont l'image doit être réparée (Review → Réparer, 1 par minute)
 data/last-run.json          # Rapport du dernier run (statut, erreurs, échecs récents)
-data/control.json           # { paused, runRequest } — piloté par admin.html
+data/control.json           # { paused, runRequest, requireApproval: true } — piloté par admin.html
+data/rules.json             # Règles du gate : blockKeywords + intlAllow (éditable dans Sources)
+data/dismissed.json         # Hashes ignorés depuis la liste fraîche (14 jours)
+data/image-log.json         # Images utilisées (anti-doublon url + SHA-256)
 data/social.json            # État des posts réseaux sociaux (créé au premier post)
-feeds.json                  # Flux RSS surveillés
+feeds.json                  # Flux RSS par pilier (maroc, football, economie, afrique, intl)
 scripts/build-index.mjs     # data/posts/*.json → data/posts.json
+scripts/test-gate.mjs       # Tests du gate éditorial et de la similarité de titres
+scripts/test-image.mjs      # Tests du moteur d'images (dimensions, pré-filtres, badges Review)
 wrangler.jsonc              # Config Worker (cron + assets)
 ```
 
@@ -47,6 +57,7 @@ wrangler.jsonc              # Config Worker (cron + assets)
 |---|---|
 | `GEMINI_API_KEY` | **obligatoire** — seul fournisseur IA |
 | `GITHUB_TOKEN` | **obligatoire** — PAT fine-grained sur `lefil-site`, Contents: Read and write |
+| `ADMIN_PASSWORD` | **obligatoire pour l'admin** — mot de passe de `admin.html` (session cookie signé 12 h, jamais de token dans le navigateur) |
 | `GEMINI_MODEL` | optionnel — défaut `gemini-3.5-flash-lite` |
 | `CRON_KEY` | optionnel — `/__cron?key=...` pour lancer à la main |
 | `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` | optionnel — alerte après 3 échecs consécutifs, message de rétablissement, et approbation des articles (boutons Publier / Rejeter) |
@@ -59,27 +70,32 @@ Sans secrets sociaux, le code de publication ne fait rien (aucune erreur). `GET 
 
 ## Automatisation
 
-- Cron toutes les minutes ; publication uniquement quand `minute UTC % 5 === 0` (`PUBLISH_MINUTE_MOD`), 1 article source par run (`MAX_POSTS_PER_RUN`).
-- 4 flux par run en rotation (`FEED_BATCH`), déduplication par hash du lien source.
-- **Toutes les 15 min** (`minute UTC % 15 === 0`) : le Worker interroge un quart des flux (volet rotatif 1/4 → 2/4 → 3/4 → 4/4, réparti par priorité : chaque flux est couvert une fois par heure, pour rester sous la limite Cloudflare de sous-requêtes par invocation), sélectionne les 15 articles les plus frais/pertinents et les envoie sur Telegram (liste numérotée + boutons ✅ 1…15 / ❌ Tout ignorer). Un clic ✅ met l’article en file (`data/queue/<hash>.json`, un fichier par article : plusieurs sélections simultanées ne s’écrasent pas) : le cron suivant (un article par minute) le rédige en FR/EN/AR (Gemini + image garantie) et envoie la carte d’approbation habituelle (Publier / Rejeter / Corriger / Changer l’image), ou le publie directement si l’auto-approbation est ON. Nouvelle tentative automatique jusqu’à 3 fois en cas d’échec.
+- **Pipeline manuel uniquement** : rien n'est publié sans validation explicite (**Publier**). L'auto-publication et `/autoapprove` ont été retirées (`requireApproval` est forcé à `true` côté Worker).
+- **Gate éditorial** (`evaluateItem` dans `worker/index.js`, règles dans `data/rules.json`) : 5 piliers — 🇲🇦 `maroc`, ⚽ `football`, 💰 `economie`, 🌍 `afrique`, 🌐 `intl`. Un flux `intl` n'entre que si le titre ou le début du texte (~600 caractères) cite le Maroc, une ville marocaine, les Atlas Lions, la Botola ou l'Afrique (`intlAllow`). Les mots-clés de `blockKeywords` (horoscope, promo, Harry Potter, politique française…) sont bloqués. Les dépêches sur le même événement sont regroupées (similarité de titres).
+- Cron toutes les minutes :
+  1. Traite d'abord un article de la file `data/queue/` (sélection ✅) → brouillon FR/EN/AR + image → `data/pending/<id>.json` + carte Telegram (Publier / Rejeter / Corriger / Changer l'image). 3 essais max.
+  2. Puis un job de réparation d'image `data/jobs/` (demandé depuis Review → Réparer) : photo notée ou visuel de marque Scoop212.
+  3. Toutes les 15 min (ou demande manuelle) : liste fraîche sur Telegram.
+- **Liste fraîche** (toutes les 15 min, `FRESH_SLOT_MIN`) : un quart des flux en rotation (chaque flux couvert 1×/heure, limite Cloudflare de sous-requêtes), filtre du gate, exclusion des articles publiés / en attente / en file / ignorés, regroupement des doublons, top 15 avec emoji du pilier et boutons `✅ N` / `❌ Tout ignorer`. Un clic ✅ revérifie le gate et met l'article en file (`data/queue/<hash>.json`). Un clic ❌ enregistre le hash dans `data/dismissed.json` (14 jours).
 - Longueur cible 450–600 mots ; relance si trop court.
-- **Fiabilité** : liste de modèles Gemini filtrée sur `ListModels` (jamais de modèle retiré en secours). En cas d'échec : `data/last-run.json` est mis à jour avec `consecutiveFailures`, `recentFailures` (10 derniers), et alerte Telegram aux 3ᵉ, 10ᵉ, 20ᵉ… échecs consécutifs. Le sujet non publié sera retenté au run suivant. Message Telegram de rétablissement après une série d'échecs.
-- **Approbation via Telegram** (activée par défaut : `data/control.json` → `requireApproval`, ou bouton dans `admin.html`) : chaque sujet généré est écrit dans `data/pending/<id>.json` (FR+EN+AR groupés) et envoyé sur Telegram avec deux boutons. **Publier** déplace les 3 langues vers `data/posts/` (l'index se reconstruit), lance les réseaux sociaux et supprime le fichier en attente ; **Rejeter** le supprime. Sans `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID`, les sujets restent en attente dans `data/pending/`.
-  - **Trouver `TELEGRAM_CHAT_ID`** : bouton « Chat ID Telegram » dans `admin.html` (route `GET /api/telegram/chats`, protégée par le token GitHub admin), ou `GET /__telegram?key=CRON_KEY&chats=1`. Écrire d'abord un message au bot (ou dans le groupe où il est ajouté), puis relancer.
-  - Le webhook Telegram est **enregistré automatiquement** par le cron (via `SITE_URL`), rien à faire à la main. Manuel : `GET /__telegram?key=CRON_KEY&set=1` ; état : `GET /__telegram?key=CRON_KEY` (`getWebhookInfo`). Secret du webhook : `TELEGRAM_WEBHOOK_SECRET` ou dérivé SHA-256 de `CRON_KEY` (donc `CRON_KEY` doit être défini).
-  - `requireApproval: false` → publication directe comme avant (pas de message Telegram).
-  - `FIRECRAWL_API_KEY` (optionnel) : clé firecrawl.dev — le Worker scrappe la page source complète avant de la passer à Gemini, pour des articles plus complets et plus fidèles. À définir dans Cloudflare → lefil-site → Settings → Variables and Secrets.
-  - Image garantie : chaque article a obligatoirement une image. Priorité au `og:image` de la page source (jamais écrasé par une `<img>` du gabarit ; les `.svg/.gif/.ico` et visuels de site type `logo`, `default_img`, `placeholder` sont ignorés), puis recherche de secours Bing News + Wikipédia + DuckDuckGo Images + Bing Images + Google Images. Chaque image est contrôlée par vision Gemini : propre (aucun texte/logo/filigrane) ET **pertinente par rapport au sujet** (réponse `OK` / `TEXTE` / `HORS_SUJET`) — une image hors sujet (animal, paysage, photo générique) est refusée ; une image pertinente mais portant un texte/logo n'est acceptée qu'en dernier repli ; sinon visuel par défaut SCOOP212. Le bouton « 🔍 Chercher une image » réapplique ce contrôle (et repart du `og:image` de la source). Aucun article n'est publié sans image.
-  - Commandes Telegram : `/autoapprove on` = auto-approbation, les nouveaux articles sont publiés directement (sans carte Telegram) ; `/autoapprove off` = validation Telegram obligatoire (chaque nouvel article attend). Alias `/approval`, `/approbation` ; `/autoapprove` seul affiche l'état ; `cancel` annule une correction en cours. Menu « / » du bot : `/autoapprove_on`, `/autoapprove_off`, `/autoapprove`, `/cancel` (les formes `/autoapprove on|off` et `/approval` restent acceptées).
+- **Fiabilité** : liste de modèles Gemini filtrée sur `ListModels` (jamais de modèle retiré en secours). En cas d'échec : `data/last-run.json` est mis à jour avec `consecutiveFailures`, `recentFailures` (10 derniers), et alerte Telegram aux 3ᵉ, 10ᵉ, 20ᵉ… échecs consécutifs. Message Telegram de rétablissement après une série d'échecs.
+- **Approbation via Telegram** : chaque brouillon est écrit dans `data/pending/<id>.json` (FR+EN+AR groupés) et envoyé sur Telegram avec photo + boutons. **Publier** copie l'image dans `assets/img/articles/<hash>.<ext>` (ou visuel de marque), déplace les 3 langues vers `data/posts/` (l'index se reconstruit), lance les réseaux sociaux et supprime le fichier en attente ; **Rejeter** le supprime. Sans `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID`, les brouillons restent dans `data/pending/`.
+  - **Trouver `TELEGRAM_CHAT_ID`** : bouton « Chat ID Telegram » dans `admin.html` (route `GET /api/telegram/chats`, protégée par le mot de passe admin), ou `GET /__telegram?key=CRON_KEY&chats=1`.
+  - Le webhook Telegram est **enregistré automatiquement** par le cron (via `SITE_URL`). Manuel : `GET /__telegram?key=CRON_KEY&set=1` ; état : `GET /__telegram?key=CRON_KEY`. Secret : `TELEGRAM_WEBHOOK_SECRET` ou dérivé SHA-256 de `CRON_KEY`.
+  - `FIRECRAWL_API_KEY` (optionnel) : scrappe la page source complète avant Gemini.
+  - **Images v2** : candidats = `og:image` / JSON-LD de la page source → couverture du même sujet (Bing News → `og:image` d'autres médias) → Wikipédia (entités nommées seulement) → DDG / Bing / Google Images. Pré-filtres (stock, réseaux sociaux, logos, `placeholder`/`placehold.co`, `.svg/.gif`, URL < 600 px, déjà utilisée), téléchargement borné (15 Ko–1,25 Mo), dimensions lues dans l'en-tête (≥ 800×400, ratio 1,25–2,1), doublon SHA-256, puis notation vision JSON `{subject 0-100, text, screenshot, collage}` : acceptée si `subject ≥ 75`, sans texte/logo/capture/collage. On note jusqu'à 6 candidats, on garde le meilleur (arrêt si ≥ 90). Si rien ne convient → **visuel de marque Scoop212** (`assets/img/cards/card-<pilier>.jpg`), jamais de placeholder gris. Journal anti-doublon : `data/image-log.json`.
+  - Commandes Telegram : `cancel` annule une correction en cours. `/autoapprove` répond que la publication est manuelle uniquement.
 - **Pause / reprise / exécution immédiate** : via `admin.html` (écrit `data/control.json`) ou à la main. Le cron ignore `paused: true` (sauf `/__cron` manuel).
 - **Réseaux sociaux** : après chaque publication, post max 1×/heure/plateforme (X, Facebook, Instagram), alternance FR/AR, légendes par gabarit (titre + extrait + lien + hashtags). État dans `data/social.json`.
 
 ## Admin (`admin.html`)
 
-Connexion avec un token GitHub fine-grained (stocké en `sessionStorage`, jamais côté serveur).
+Connexion avec le mot de passe admin (secret Cloudflare `ADMIN_PASSWORD`). Le Worker vérifie le mot de passe, pose un cookie de session signé (`HttpOnly`, `SameSite=Strict`, 12 h) et fait les lectures/écritures GitHub côté serveur avec `GITHUB_TOKEN` — aucun token GitHub n'est saisi ni stocké dans le navigateur.
 
-- Panneau **Automatisation** : dernier run (OK/échec, modèle, fichiers publiés), nombre d'échecs consécutifs, 10 derniers échecs, bouton **Pause / Reprendre**, bouton **Exécuter maintenant** (`runRequest`, traité au passage du cron suivant).
-- Articles : liste, nouveau, modifier, supprimer (commit direct sur `main`).
+- Onglet **Articles** : panneau **Automatisation** (dernier run, échecs récents, Pause / Reprendre, Exécuter maintenant, Chat ID Telegram), liste, nouveau, modifier, supprimer.
+- Onglet **Review** : histoires regroupées (FR+EN+AR = 1 ligne), vignette, badges image (`manquante`, `placeholder`, `miniature-recherche`, `doublon`, `non-verifiee`, `peu-probable`), filtres source / catégorie / badge / langue / date / recherche. Actions : **Supprimer** (toutes les langues en un commit) et **Réparer l'image** (jusqu'à 4 candidats notés par le moteur v2 + visuel de marque Scoop212). **Réparer tout (filtré)** met en file `data/jobs/` (1 histoire par minute).
+- Onglet **Sources** : activer/désactiver, priorité, pilier, ajouter/retirer un flux RSS ; éditer `blockKeywords` et `intlAllow` (`data/rules.json`). Routes : `GET/POST /api/admin/sources`, `GET /api/admin/review`, `POST /api/admin/review/{delete,candidates,apply,repair-all}` — toutes protégées par la session admin.
+- Site : toute image cassée retombe sur le visuel de marque du pilier (`onerror`), et un article sans image affiche aussi ce visuel.
 
 ## SEO
 
@@ -104,6 +120,8 @@ node --check worker/index.js
 node --check assets/js/site.js
 node --check assets/js/admin.js
 node scripts/build-index.mjs   # reconstruit data/posts.json
+node scripts/test-gate.mjs     # gate éditorial + similarité de titres
+node scripts/test-image.mjs    # moteur d'images (dimensions, pré-filtres, badges)
 ```
 
 ## Dépannage
