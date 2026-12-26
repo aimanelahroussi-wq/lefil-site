@@ -3520,6 +3520,16 @@ export default {
       try {
         if (request.method === 'GET') {
           const r = await gh(env, 'GET', '/contents/' + path + '?ref=' + encodeURIComponent(GITHUB_BRANCH));
+          // Fichiers > 1 Mo (ex. data/posts.json) : l'API Contents omet le contenu → on lit le blob Git.
+          if (r && r.type === 'file' && r.sha && typeof r.content !== 'string' && Number(r.size) > 0) {
+            try {
+              const blob = await gh(env, 'GET', '/git/blobs/' + r.sha);
+              if (blob && typeof blob.content === 'string') {
+                r.content = blob.content.replace(/\s+/g, '');
+                r.encoding = blob.encoding || 'base64';
+              }
+            } catch (e) { /* contenu illisible */ }
+          }
           return adminJson(r);
         }
         let body = null;

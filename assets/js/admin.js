@@ -329,9 +329,17 @@
     status('Chargement…', '');
     loadPanel();
     try {
-      const index = await ghGet(INDEX_PATH);
-      const raw = b64dec(index.content);
-      const data = JSON.parse(raw);
+      // data/posts.json dépasse 1 Mo : lecture directe du fichier servi par le site (l'API GitHub Contents l'omettrait).
+      let data = null;
+      try {
+        const ir = await fetch('data/posts.json?t=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' });
+        if (ir.ok) data = await ir.json();
+      } catch (e) { data = null; }
+      if (!data) {
+        const index = await ghGet(INDEX_PATH);
+        if (!index.content) throw new Error('Index illisible (' + (Number(index.size) || 0) + ' octets)');
+        data = JSON.parse(b64dec(index.content));
+      }
       const list = Array.isArray(data) ? data : (data.posts || []);
       posts = list.map(function (p) {
         return { path: POSTS_DIR + '/' + p.slug + '.json', sha: null, data: p };
