@@ -10,7 +10,6 @@
   /* ---------- state ---------- */
   let authed = false;
   let posts = []; // array of { path, sha, ...parsed }
-  try { sessionStorage.removeItem('lefil-admin-token'); } catch (e) {}
 
   /* ---------- DOM ---------- */
   const elLogin = document.getElementById('adminLogin');

@@ -23,7 +23,7 @@
 
     <section class="admin-login" id="adminLogin">
       <h1>Connexion admin</h1>
-      <p class="admin-hint">Entre le mot de passe administrateur (secret Cloudflare <code>ADMIN_PASSWORD</code>). Aucun token GitHub n'est demandé.</p>
+      <p class="admin-hint">Connecte-toi uniquement avec ton mot de passe admin (secret Cloudflare <code>ADMIN_PASSWORD</code>). Le token GitHub reste côté serveur et n'est jamais demandé dans le navigateur.</p>
       <input type="password" id="adminPassword" placeholder="Mot de passe" autocomplete="current-password">
       <p class="admin-login-error" id="adminLoginError" hidden></p>
       <button class="btn btn-primary" id="adminLoginBtn">Se connecter</button>
