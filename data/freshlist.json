@@ -1,28 +1,4 @@
 {
-  "740262": {
-    "feed": "Telquel",
-    "feedUrl": "https://www.telquel.ma/rss",
-    "lang": "fr",
-    "category": "",
-    "pillar": "maroc",
-    "title": "Élections de 2027 : la commission de l’Intérieur adopte cinq projets de loi",
-    "link": "https://telquel.ma/instant-t/2026/12/29/elections-de-2027-la-commission-de-linterieur-adopte-cinq-projets-de-loi_2025219/",
-    "date": "2026-12-29T13:28:44.000Z",
-    "bodyText": "Les cinq textes législatifs encadrant les échéances électorales de 2027 ont été adoptés à la majorité en commission à la Chambre des représentants. Sur les 193 amendements déposés, plusieurs portent sur la surveillance des opérations de vote, les condamnations judiciaires des élus et la vacance des sièges parlementaires. La commission de l’Intérieur à la Chambre...",
-    "categories": [
-      "Instant T",
-      "Maroc",
-      "Politique",
-      "commission",
-      "Elections",
-      "intérieur",
-      "Loi",
-      "projets"
-    ],
-    "image": "https://static.telquel.ma/content/uploads/2022/11/95eb03dd0674f908a75c66e152ea2ea3.jpg",
-    "score": 74,
-    "at": "2026-12-30T06:45:27.481Z"
-  },
   "748836": {
     "feed": "Agadir 24",
     "feedUrl": "https://agadir24.info/feed",
@@ -55,6 +31,227 @@
     ],
     "image": "https://tanjanews.com/wp-content/uploads/2026/12/1929b2ff-3a8c-49a8-81f6-c0ccc1c2c01a_16-9-aspect-ratio_1600w_0-1024x576.webp",
     "score": 112,
+    "at": "2026-12-30T07:15:29.141Z"
+  },
+  "ae0984": {
+    "feed": "Tanja News",
+    "feedUrl": "https://tanjanews.com/feed",
+    "lang": "fr",
+    "category": "",
+    "pillar": "maroc",
+    "title": "صحيفة إفريقية تبرز أهمية طنجة المتوسط في التجارة بين الصين والأسواق الإفريقية",
+    "link": "https://tanjanews.com/194992.html",
+    "date": "2026-12-30T01:49:14.000Z",
+    "bodyText": "سلطت منصة «Financial Afrik»، المتخصصة في الشؤون الاقتصادية والمالية الإفريقية، الضوء على دور الموانئ الكبرى، وفي مقدمتها طنجة المتوسط وأبيدجان، في عمليات استيراد المنتجات الصينية وتوزيعها بالأسواق الإفريقية، مبرزة تأثير التكاليف اللوجستية والجمركية على ربحية الشركات المستوردة. ظهرت المقالة صحيفة إفريقية تبرز أهمية طنجة المتوسط في التجارة بين الصين والأسواق الإفريقية أولاً على مجلة طنجة نيوز .",
+    "categories": [
+      "أخبار طنجة"
+    ],
+    "image": "https://tanjanews.com/wp-content/uploads/2026/10/Tanger-Med-1024x576.jpg",
+    "score": 113,
+    "at": "2026-12-30T07:15:29.141Z"
+  },
+  "c0eade": {
+    "feed": "Tanja News",
+    "feedUrl": "https://tanjanews.com/feed",
+    "lang": "fr",
+    "category": "",
+    "pillar": "maroc",
+    "title": "وزير العدل الإسباني ينفي وصوله إلى طنجة على متن طائرة خاصة",
+    "link": "https://tanjanews.com/194989.html",
+    "date": "2026-12-30T01:46:06.000Z",
+    "bodyText": "نفى وزير العدل الإسباني في حكومة تصريف الأعمال، فيليكس بولانيوس، صحة الأخبار التي تحدثت عن وصوله إلى مدينة طنجة على متن طائرة خاصة، مؤكدا أنه سافر على متن رحلة تجارية تابعة لشركة الخطوط الجوية الإسبانية «إيبيريا». ظهرت المقالة وزير العدل الإسباني ينفي وصوله إلى طنجة على متن طائرة خاصة أولاً على مجلة طنجة نيوز .",
+    "categories": [
+      "أخبار طنجة"
+    ],
+    "image": "https://tanjanews.com/wp-content/uploads/2026/12/imagenes-ministro-bolanos-marruecos-tetuan-1024x683.jpg",
+    "score": 113,
+    "at": "2026-12-30T07:15:29.141Z"
+  },
+  "0061f1": {
+    "feed": "Tanja News",
+    "feedUrl": "https://tanjanews.com/feed",
+    "lang": "fr",
+    "category": "",
+    "pillar": "maroc",
+    "title": "إسبانيا تُبقي على مخيمات إيواء المهاجرين بسبتة المحتلة إلى نهاية فبراير المقبل",
+    "link": "https://tanjanews.com/194982.html",
+    "date": "2026-12-30T01:32:05.000Z",
+    "bodyText": "أعلنت السلطات الإسبانية استمرار العمل بمخيمات الإيواء المؤقتة للمهاجرين بمدينة سبتة المحتلة إلى غاية 28 فبراير 2027 على الأقل، رغم انتهاء العمل بآلية القيادة الموحدة التي جرى اعتمادها لمواجهة أزمة الهجرة التي شهدتها المدينة الصيف الماضي. ظهرت المقالة إسبانيا تُبقي على مخيمات إيواء المهاجرين بسبتة المحتلة إلى نهاية فبراير المقبل أولاً على مجلة طنجة نيوز .",
+    "categories": [
+      "أخبار جهوية"
+    ],
+    "image": "https://tanjanews.com/wp-content/uploads/2026/12/policia-asentamiento-inmigrantes-loma-colmenar-5-00022-1024x576.jpg",
+    "score": 112,
+    "at": "2026-12-30T07:15:29.141Z"
+  },
+  "531a46": {
+    "feed": "Agadir 24",
+    "feedUrl": "https://agadir24.info/feed",
+    "lang": "fr",
+    "category": "",
+    "pillar": "maroc",
+    "title": "قرار بإغلاق مقاهي الشيشة في أكادير مؤقتا يثير جدل استمرار فندق معروف في تقديم الخدمة لزبائنه",
+    "link": "https://agadir24.info/%d9%82%d8%b1%d8%a7%d8%b1-%d8%a8%d8%a5%d8%ba%d9%84%d8%a7%d9%82-%d9%85%d9%82%d8%a7%d9%87%d9%8a-%d8%a7%d9%84%d8%b4%d9%8a%d8%b4%d8%a9-%d9%81%d9%8a-%d8%a3%d9%83%d8%a7%d8%af%d9%8a%d8%b1-%d9%85%d8%a4%d9%82.html",
+    "date": "2026-12-30T00:18:35.000Z",
+    "bodyText": "أثارت حملة الإغلاق التي أطلقتها السلطات المحلية في أكادير بحق مقاهي الشيشة موجة نقاش واسعة في الشارع المحلي، بعدما تقرر تعليق نشاط هذه الفضاءات لمدة شهر كامل في خطوة قُدّمت باعتبارها حازمة ومشددة. غير أن المشهد لم يخلُ من مفارقات لافتة، إذ تتداول أوساط محلية أن فندقا معروفا يواصل تقديم الشيشة لرواده كالمعتاد، وكأن الإجراء [...]",
+    "categories": [
+      "مجتمع"
+    ],
+    "image": "",
+    "score": 111,
+    "at": "2026-12-30T07:15:29.141Z"
+  },
+  "fc6a49": {
+    "feed": "Agadir 24",
+    "feedUrl": "https://agadir24.info/feed",
+    "lang": "fr",
+    "category": "",
+    "pillar": "maroc",
+    "title": "إلى الانفصالي: لا تنتظر الإنصاف من وطن ترفض الانتماء إليه",
+    "link": "https://agadir24.info/%d8%a5%d9%84%d9%89-%d8%a7%d9%84%d8%a7%d9%86%d9%81%d8%b5%d8%a7%d9%84%d9%8a-%d9%84%d8%a7-%d8%aa%d9%86%d8%aa%d8%b8%d8%b1-%d8%a7%d9%84%d8%a5%d9%86%d8%b5%d8%a7%d9%81-%d9%85%d9%86-%d9%88%d8%b7%d9%86-%d8%aa.html",
+    "date": "2026-12-29T23:59:00.000Z",
+    "bodyText": "بقلم:أحمد بومهرود باحث في الإعلام والصناعة الثقافية المغرب وطن الإنجازات… والانفصال مشروع خارج منطق المستقبل ليست كل المشاريع السياسية قادرة على الصمود أمام حقائق التاريخ، وليست كل الشعارات التي ترفعها الحركات الانفصالية قادرة على تغيير واقع الدول أو إعادة رسم مصائر الشعوب. فهناك فرق كبير بين خطاب يعيش على استدامة الخصومة، ودولة تبني مستقبلها عبر [...]",
+    "categories": [
+      "كُتّاب وآراء"
+    ],
+    "image": "",
+    "score": 111,
+    "at": "2026-12-30T07:15:29.141Z"
+  },
+  "23c0fa": {
+    "feed": "Agadir 24",
+    "feedUrl": "https://agadir24.info/feed",
+    "lang": "fr",
+    "category": "",
+    "pillar": "maroc",
+    "title": "انقطاع الكهرباء بحي الفرح في أكادير بسبب أشغال الصيانة",
+    "link": "https://agadir24.info/%d8%a7%d9%86%d9%82%d8%b7%d8%a7%d8%b9-%d8%a7%d9%84%d9%83%d9%87%d8%b1%d8%a8%d8%a7%d8%a1-%d8%a8%d8%ad%d9%8a-%d8%a7%d9%84%d9%81%d8%b1%d8%ad-%d9%81%d9%8a-%d8%a3%d9%83%d8%a7%d8%af%d9%8a%d8%b1-%d8%a8%d8%b3.html",
+    "date": "2026-12-29T23:38:09.000Z",
+    "bodyText": "أفادت الشركة الجهوية متعددة الخدمات سوس ماسة بأن ساكنة جماعة أكادير، وتحديداً قاطني حي الفرح المرتبطين بالمركز التحويلي رقم 8 الفرح، ستكون على موعد مع انقطاع مؤقت للتيار الكهربائي يوم الأربعاء 30 دجنبر 2026، وذلك بسبب أشغال الصيانة المبرمجة على مستوى عمالة أكادير إداوتنان. وبحسب المعطيات الواردة في الإعلان، تبدأ هذه العملية من الثامنة صباحاً [...]",
+    "categories": [
+      "أكادير والجهات"
+    ],
+    "image": "",
+    "score": 110,
+    "at": "2026-12-30T07:15:29.141Z"
+  },
+  "ff61a7": {
+    "feed": "Agadir 24",
+    "feedUrl": "https://agadir24.info/feed",
+    "lang": "fr",
+    "category": "",
+    "pillar": "maroc",
+    "title": "من جنوب المغرب نحو القارتين.. تحالف أكاديمي واقتصادي يراهن على الذكاء الاصطناعي وريادة الأعمال",
+    "link": "https://agadir24.info/%d9%85%d9%86-%d8%ac%d9%86%d9%88%d8%a8-%d8%a7%d9%84%d9%85%d8%ba%d8%b1%d8%a8-%d9%86%d8%ad%d9%88-%d8%a7%d9%84%d9%82%d8%a7%d8%b1%d8%aa%d9%8a%d9%86-%d8%aa%d8%ad%d8%a7%d9%84%d9%81-%d8%a3%d9%83%d8%a7%d8%af.html",
+    "date": "2026-12-29T23:08:09.000Z",
+    "bodyText": "في مسعى لخلق دينامية جديدة تربط بين البحث العلمي والمبادرة الاقتصادية على الصعيد الدولي، تتجه أنظار الأوساط الأكاديمية والاستثمارية نحو الشراكة الاستراتيجية التي تجمع كلاً من جامعة ابن زهر، و”ديجيتال ماروك سكول” (Digital Maroc School)، و”ديجيتال فرانس سكول” (Digital France School). هذا التحالف الثلاثي، المتوج بمذكرة تفاهم تمتد لثلاث سنوات قابلة للتجديد، يضع جنوب المملكة [...]",
+    "categories": [
+      "أكادير والجهات"
+    ],
+    "image": "",
+    "score": 110,
+    "at": "2026-12-30T07:15:29.141Z"
+  },
+  "c8773b": {
+    "feed": "Agadir 24",
+    "feedUrl": "https://agadir24.info/feed",
+    "lang": "fr",
+    "category": "",
+    "pillar": "maroc",
+    "title": "تغييرات كبرى قبل انتخابات 2027.. إلحاق أكادير و5 مدن أخرى بنظام المقاطعات بناءً على إحصاء 2024",
+    "link": "https://agadir24.info/%d8%aa%d8%ba%d9%8a%d9%8a%d8%b1%d8%a7%d8%aa-%d9%83%d8%a8%d8%b1%d9%89-%d9%82%d8%a8%d9%84-%d8%a7%d9%86%d8%aa%d8%ae%d8%a7%d8%a8%d8%a7%d8%aa-2027-%d8%a5%d9%84%d8%ad%d8%a7%d9%82-%d8%a3%d9%83%d8%a7%d8%af.html",
+    "date": "2026-12-29T21:40:05.000Z",
+    "bodyText": "أعلن وزير الداخلية، عبد الوافي لفتيت، اليوم الثلاثاء تحت قبة البرلمان، عن توسيع دائرة الجماعات الترابية الخاضعة لنظام المقاطعات، لتلتحق ست مدن كبرى جديدة بهذا النمط الإداري، وفي مقدمتها مدينة تطوان. وجاء هذا الكشف خلال تقديم الوزير لمشاريع القوانين الانتخابية المرتقبة برسم استحقاقات 2027، حيث أوضح أن القرار شمل جماعات كل من تطوان، ومكناس، والقنيطرة، [...]",
+    "categories": [
+      "أخبار وطنية"
+    ],
+    "image": "",
+    "score": 108,
+    "at": "2026-12-30T07:15:29.141Z"
+  },
+  "159f5a": {
+    "feed": "Agadir 24",
+    "feedUrl": "https://agadir24.info/feed",
+    "lang": "fr",
+    "category": "",
+    "pillar": "maroc",
+    "title": "لقجع يخلف فتاح في اتصالات المغرب.. تغيير يفرضه المنصب",
+    "link": "https://agadir24.info/%d9%84%d9%82%d8%ac%d8%b9-%d9%8a%d8%ae%d9%84%d9%81-%d9%81%d8%aa%d8%a7%d8%ad-%d9%81%d9%8a-%d8%a7%d8%aa%d8%b5%d8%a7%d9%84%d8%a7%d8%aa-%d8%a7%d9%84%d9%85%d8%ba%d8%b1%d8%a8-%d8%aa%d8%ba%d9%8a%d9%8a%d8%b1.html",
+    "date": "2026-12-29T20:02:01.000Z",
+    "bodyText": "أصبح فوزي لقجع، وزير الاقتصاد والمالية والنجاعة العمومية، رئيسا لمجلس إدارة مجموعة اتصالات المغرب، خلفا لنادية فتاح العلوي، وفق التشكيلة المحينة لأجهزة حكامة المجموعة المنشورة على موقعها الرسميولا يتعلق الأمر بتعيين استثنائي بقدر ما هو نتيجة مباشرة لتولي لقجع حقيبة الاقتصاد والمالية في أكتوبر الماضي خلفا لفتاح نفسها، إذ جرت العادة أن تؤول رئاسة مجلس [...]",
+    "categories": [
+      "أخبار وطنية"
+    ],
+    "image": "",
+    "score": 107,
+    "at": "2026-12-30T07:15:29.141Z"
+  },
+  "41ad54": {
+    "feed": "Tanja News",
+    "feedUrl": "https://tanjanews.com/feed",
+    "lang": "fr",
+    "category": "",
+    "pillar": "maroc",
+    "title": "شبهات تناوب «غير قانوني» بين أطر طبية بمستشفى الحسيمة تصل إلى البرلمان",
+    "link": "https://tanjanews.com/194979.html",
+    "date": "2026-12-29T17:56:57.000Z",
+    "bodyText": "وصلت شبهات وجود تناوب «غير قانوني» بين بعض الأطر الطبية بالمستشفى الإقليمي محمد السادس بالحسيمة إلى البرلمان، بعدما وجه كريم البوطاهيري، النائب البرلماني عن فريق التجمع الوطني للأحرار، سؤالا كتابيا إلى وزير الصحة والحماية الاجتماعية بشأن هذه الممارسات وانعكاساتها المحتملة على جودة الخدمات الصحية. ظهرت المقالة شبهات تناوب «غير قانوني» بين أطر طبية بمستشفى الحسيمة تصل إلى البرلمان أولاً على مجلة طنجة نيوز .",
+    "categories": [
+      "أخبار جهوية"
+    ],
+    "image": "https://tanjanews.com/wp-content/uploads/2026/12/images-1.jpg",
+    "score": 105,
+    "at": "2026-12-30T07:15:29.141Z"
+  },
+  "64a961": {
+    "feed": "Tanja News",
+    "feedUrl": "https://tanjanews.com/feed",
+    "lang": "fr",
+    "category": "",
+    "pillar": "maroc",
+    "title": "استثمارات جهة طنجة تتجاوز 75 مليار درهم خلال الأشهر الـ11 الأولى من 2026",
+    "link": "https://tanjanews.com/194976.html",
+    "date": "2026-12-29T17:55:07.000Z",
+    "bodyText": "بلغت القيمة الإجمالية للاستثمارات المصادق عليها بجهة طنجة تطوان الحسيمة، إلى غاية نهاية نونبر 2026، ما مجموعه 75,32 مليار درهم، موزعة على 397 مشروعا، يرتقب أن تساهم في إحداث 61 ألفا و677 منصب شغل، وفق معطيات المركز الجهوي للاستثمار. ظهرت المقالة استثمارات جهة طنجة تتجاوز 75 مليار درهم خلال الأشهر الـ11 الأولى من 2026 أولاً على مجلة طنجة نيوز .",
+    "categories": [
+      "أخبار طنجة"
+    ],
+    "image": "https://tanjanews.com/wp-content/uploads/2026/12/9USd9JvIeG2WST2zArupc-gH8fG3AtTMrpSEFGDLz_hGm1_7i2Cno9SHN3yu_6Y6keyfKL5nY2afUYMFNFs0nNCxh1bZxieVfyjMi8JlXKPVeeQcghUcTORPA32R9rGdIOyJR5XLP2Zxk-pXOSrWjhJifQ8c59ziJhSVYTtIVXC5PXvXt6auSBsgheiM7EO7-1024x683.jpg",
+    "score": 105,
+    "at": "2026-12-30T07:15:29.141Z"
+  },
+  "e02fe5": {
+    "feed": "Tanja News",
+    "feedUrl": "https://tanjanews.com/feed",
+    "lang": "fr",
+    "category": "",
+    "pillar": "maroc",
+    "title": "شركة «طنجة المتوسط» تنقل خبرتها في تطوير الموانئ إلى كوت ديفوار ودول إفريقية أخرى",
+    "link": "https://tanjanews.com/194971.html",
+    "date": "2026-12-29T17:51:36.000Z",
+    "bodyText": "تعمل شركة «طنجة المتوسط للهندسة» (TME)، التابعة لمجموعة طنجة المتوسط، على توسيع حضورها في إفريقيا، من خلال نقل خبرتها في مجال التخطيط والهندسة المينائية واللوجستية إلى عدد من الدول، والمساهمة في تطوير بنياتها التحتية وتعزيز تنافسيتها الاقتصادية، حسب ما أوردته صحيفة «أبيدجان» الإيفوارية. ظهرت المقالة شركة «طنجة المتوسط» تنقل خبرتها في تطوير الموانئ إلى كوت ديفوار ودول إفريقية أخرى أولاً على مجلة طنجة نيوز .",
+    "categories": [
+      "أخبار طنجة"
+    ],
+    "image": "https://tanjanews.com/wp-content/uploads/2026/12/Asset-management-cover.jpeg",
+    "score": 105,
+    "at": "2026-12-30T07:15:29.141Z"
+  },
+  "1bab88": {
+    "feed": "Agadir 24",
+    "feedUrl": "https://agadir24.info/feed",
+    "lang": "fr",
+    "category": "",
+    "pillar": "maroc",
+    "title": "الكرة المغربية في خبر كان… حين تتحول شكاوى الأندية إلى ملفات تأديبية بدل أن تتحول إلى أجوبة مقنعة",
+    "link": "https://agadir24.info/%d8%a7%d9%84%d9%83%d8%b1%d8%a9-%d8%a7%d9%84%d9%85%d8%ba%d8%b1%d8%a8%d9%8a%d8%a9-%d9%81%d9%8a-%d8%ae%d8%a8%d8%b1-%d9%83%d8%a7%d9%86-%d8%ad%d9%8a%d9%86-%d8%aa%d8%aa%d8%ad%d9%88%d9%84-%d8%b4.html",
+    "date": "2026-12-29T17:37:37.000Z",
+    "bodyText": "اكادير : اومشيش المصطفى تجد كرة القدم المغربية نفسها مرة أخرى أمام مشهد يطرح أكثر من علامة استفهام حول طريقة تدبير الاحتجاجات المرتبطة بالتحكيم، بعدما أقدمت العصبة الوطنية لكرة القدم الاحترافية على إحالة رئيس نادي حسنية أكادير على لجنة الأخلاقيات، على خلفية البلاغ الاحتجاجي الذي أصدره النادي عقب مواجهته أمام الوداد الرياضي.قرار يفتح الباب أمام [...]",
+    "categories": [
+      "الرياضة"
+    ],
+    "image": "",
+    "score": 104,
     "at": "2026-12-30T07:15:29.141Z"
   },
   "c75899": {
@@ -376,559 +573,282 @@
     "score": 121,
     "at": "2026-12-30T07:00:27.219Z"
   },
-  "4469c5": {
-    "feed": "Telquel",
-    "feedUrl": "https://www.telquel.ma/rss",
+  "4472ee": {
+    "feed": "Oujda City",
+    "feedUrl": "https://oujdacity.net/feed",
     "lang": "fr",
     "category": "",
     "pillar": "maroc",
-    "title": "Défense : le Maroc veut revoir les règles du jeu pour attirer les industriels étrangers",
-    "link": "https://telquel.ma/2026/12/29/defense-le-maroc-veut-revoir-les-regles-du-jeu-pour-attirer-les-industriels-etrangers_2024772",
-    "date": "2026-12-29T14:50:41.000Z",
-    "bodyText": "Deux projets de loi adoptés le 23 décembre en première lecture à la Chambre des représentants reconfigurent le cadre de l’industrie de défense marocaine. La majorité nationale au capital des entreprises ne serait plus systématiquement exigée, tandis que les activités de conception et de recherche entreraient dans le champ des autorisations. Aussi, avec la création...",
+    "title": "Pour une paix sociale durable",
+    "link": "https://www.oujdacity.net/debat-article-169758-fr/pour-une-paix-sociale-durable.html",
+    "date": "2026-12-30T01:13:59.000Z",
+    "bodyText": "Yahya TORBI Enfin, la nouvelle loi de finance a été votée par la majorité parlementaire et entrera en vigueur dès le 1er janvier 2027. Sauf que l’erreur regrettable et impardonnable que commet le gouvernement actuel, à l’instar de ceux qui ont précédé, c’est que cette loi ne contient pas d’articles ... Cet article Pour une paix sociale durable est apparu en premier sur OujdaCity .",
     "categories": [
-      "Défense",
-      "Industrie",
-      "Parlement",
-      "Armée",
-      "Armement",
-      "défense",
-      "DIFAA",
-      "industrie de la défense"
-    ],
-    "image": "https://static.telquel.ma/content/uploads/2026/11/d5dade59e9c3028b261bb7b78c7dad36.jpeg",
-    "score": 105,
-    "at": "2026-12-30T06:45:27.481Z"
-  },
-  "af9dcc": {
-    "feed": "Telquel",
-    "feedUrl": "https://www.telquel.ma/rss",
-    "lang": "fr",
-    "category": "",
-    "pillar": "maroc",
-    "title": "[Tribune] Sharenting : les parents peuvent-ils partager une intimité qui n’est pas la leur ?",
-    "link": "https://telquel.ma/2026/12/29/tribune-sharenting-les-parents-peuvent-ils-partager-une-intimite-qui-nest-pas-la-leur_2025176",
-    "date": "2026-12-29T14:13:18.000Z",
-    "bodyText": "Le sharenting, pratique consistant à exposer la vie de ses enfants sur les réseaux sociaux, soulève des enjeux majeurs en matière de vie privée et de protection des mineurs. Au Maroc, cette tendance interroge les limites de l’autorité parentale face aux droits propres de l’enfant à l’ère numérique. Partager un souvenir de famille sur les...",
-    "categories": [
-      "Opinions",
-      "Société",
-      "Tribune",
-      "autorité parentale",
-      "Droits de l'enfant",
-      "protection numérique",
-      "Sharenting",
-      "tribune",
-      "Vie privée"
-    ],
-    "image": "https://static.telquel.ma/content/uploads/2026/12/717ec45e82dd50a89894c114c020a9ff.jpeg",
-    "score": 104,
-    "at": "2026-12-30T06:45:27.481Z"
-  },
-  "6d38ff": {
-    "feed": "Telquel",
-    "feedUrl": "https://www.telquel.ma/rss",
-    "lang": "fr",
-    "category": "",
-    "pillar": "maroc",
-    "title": "Rééducation et tourisme médical : une société à capitaux franco-irlandais plante son drapeau à Casablanca",
-    "link": "https://telquel.ma/2026/12/29/reeducation-et-tourisme-medical-une-societe-a-capitaux-franco-irlandais-plante-son-drapeau-a-casablanca_2024885",
-    "date": "2026-12-29T14:02:26.000Z",
-    "bodyText": "Une nouvelle société casablancaise affiche l’ambition de créer et d’accompagner des établissements de rééducation. Son tour de table passe par Dublin. L’essentiel en 3 points Un nouvel entrant. Bait Raja, SARL au capital de 100 000 dirhams, a été immatriculée à Casablanca le 2 décembre 2026. Un objet ambitieux. Établissements de rééducation, équipements médicaux, formation,...",
-    "categories": [
-      "TQ Health Brèves",
-      "Bait Raja",
-      "casablanca",
-      "CMPR Limited",
-      "creation d'entreprise",
-      "investissement étranger",
-      "irlande",
-      "médecine physique et de réadaptation",
-      "rééducation",
-      "santé privée",
-      "tourisme médical"
-    ],
-    "image": "https://static.telquel.ma/content/uploads/2015/02/kine.jpg",
-    "score": 104,
-    "at": "2026-12-30T06:45:27.481Z"
-  },
-  "38be33": {
-    "feed": "Telquel",
-    "feedUrl": "https://www.telquel.ma/rss",
-    "lang": "fr",
-    "category": "",
-    "pillar": "maroc",
-    "title": "Le Maroc renforce le contrôle des importations de gobelets et de pots en papier",
-    "link": "https://telquel.ma/instant-t/2026/12/29/le-maroc-renforce-le-controle-des-importations-de-gobelets-et-de-pots-en-papier_2025202/",
-    "date": "2026-12-29T12:56:10.000Z",
-    "bodyText": "À compter du 12 avril 2027, les importations de gobelets et de pots en papier seront soumises à un contrôle de conformité à une norme marocaine rendue obligatoire. Celle-ci prévoit notamment des exigences sanitaires et techniques visant à limiter la migration de substances toxiques vers les aliments et les boissons. Ce qui change Dans une...",
-    "categories": [
-      "Économie & Entreprise",
-      "Instant T",
-      "Maroc",
-      "ADII",
-      "consommation",
-      "contrôle",
-      "gobelets",
-      "gobelets en papier",
-      "hygiène",
-      "importations",
-      "papier",
-      "Santé"
-    ],
-    "image": "https://static.telquel.ma/content/uploads/2026/12/94415d838ab0fe8543d638983e2d9d98.jpg",
-    "score": 103,
-    "at": "2026-12-30T06:45:27.481Z"
-  },
-  "c5f6b5": {
-    "feed": "LNT",
-    "feedUrl": "https://lnt.ma/feed",
-    "lang": "fr",
-    "category": "",
-    "pillar": "maroc",
-    "title": "Elgrandetoto is now facing a judicial investigation",
-    "link": "https://lnt.ma/elgrandetoto-is-now-facing-a-judicial-investigation/",
-    "date": "2026-12-29T13:55:32.000Z",
-    "bodyText": "The controversy surrounding ElGrandeToto’s recent performances has entered a new legal phase. The public prosecutor’s office in Agadir has reportedly opened a judicial investigation following complaints submitted by associations concerning the Moroccan rapper’s alleged behaviour during a concert held on December 19 at the Théâtre de Verdure. The investigation follows the circulation of several videos […] The post Elgrandetoto is now facing a judicial investigation appeared first on La Nouvelle Tribune .",
-    "categories": [
-      "Stache",
-      "Société"
+      "Débats",
+      "International",
+      "National"
     ],
     "image": "",
-    "score": 101,
-    "at": "2026-12-30T06:45:27.481Z"
-  },
-  "8e4009": {
-    "feed": "LNT",
-    "feedUrl": "https://lnt.ma/feed",
-    "lang": "fr",
-    "category": "",
-    "pillar": "maroc",
-    "title": "Morocco wants to prosecute people involved in underage marriages",
-    "link": "https://lnt.ma/morocco-wants-to-prosecute-people-involved-in-underage-marriages/",
-    "date": "2026-12-29T13:55:28.000Z",
-    "bodyText": "Morocco could introduce criminal penalties against individuals involved in facilitating marriages involving minors, marking a potential change in the country’s approach to child marriage. During a parliamentary session on December 28, Justice Minister Abdellatif Ouahbi announced that the upcoming Criminal Code would include provisions targeting those involved in establishing marriage contracts involving minors. The proposed […] The post Morocco wants to prosecute people involved in underage marriages appeared first on La Nouvelle Tribune .",
-    "categories": [
-      "Stache",
-      "Société"
-    ],
-    "image": "",
-    "score": 101,
-    "at": "2026-12-30T06:45:27.481Z"
-  },
-  "031290": {
-    "feed": "Telquel",
-    "feedUrl": "https://www.telquel.ma/rss",
-    "lang": "fr",
-    "category": "",
-    "pillar": "maroc",
-    "title": "“Le public marocain n’intéresse pas Nabil Ayouch” : Loubna Abidar répond à Fatima Ouchay",
-    "link": "https://telquel.ma/instant-t/2026/12/29/le-public-marocain-ninteresse-pas-nabil-ayouch-loubna-abidar-repond-a-fatima-ouchay_2025270/",
-    "date": "2026-12-29T17:07:28.000Z",
-    "bodyText": "Après les critiques formulées au Parlement par la députée du Parti de la justice et développement (PJD) Fatima Ouchay à l’encontre des productions de Nabil Ayouch, Loubna Abidar lui adresse un message vidéo. La comédienne, qui a joué dans Much Loved, reproche à l’élue de remettre sur le devant de la scène un film datant...",
-    "categories": [
-      "Culture",
-      "Instant T",
-      "Maroc",
-      "Politique",
-      "Cinéma",
-      "Cours et sans tristesse",
-      "Fatima Ouchay",
-      "film",
-      "homosexualité",
-      "Loubna Abidar",
-      "Much Loved",
-      "Nabil Ayouch",
-      "polémique",
-      "prostitution"
-    ],
-    "image": "https://static.telquel.ma/content/uploads/2026/12/19aa1f2f4225e57eda0e4947bed16f94.jpg",
-    "score": 77,
-    "at": "2026-12-30T06:45:27.481Z"
-  },
-  "e838cd": {
-    "feed": "Telquel",
-    "feedUrl": "https://www.telquel.ma/rss",
-    "lang": "fr",
-    "category": "",
-    "pillar": "maroc",
-    "title": "Mariage des mineures, chèques sans provision... ce qu’il faut retenir du passage de Ouahbi au Parlement",
-    "link": "https://telquel.ma/instant-t/2026/12/29/mariage-des-mineures-cheques-sans-provision-ce-quil-faut-retenir-du-passage-de-ouahbi-au-parlement_2025257/",
-    "date": "2026-12-29T16:15:34.000Z",
-    "bodyText": "Des autorisations de mariage délivrées sans mentionner le nom de la mineure concernée, des litiges de 500 dirhams portés devant la Cour de cassation et plus de 3,4 milliards de dirhams de chèques régularisés. Au Parlement, Abdellatif Ouahbi a détaillé plusieurs dysfonctionnements de la justice marocaine. Ce qu’il s’est passé Interpellé lundi 28 décembre à...",
-    "categories": [
-      "Instant T",
-      "Maroc",
-      "Politique",
-      "Abdellatif Ouahbi",
-      "Chèques",
-      "code de commerce",
-      "cour de cassation",
-      "litiges",
-      "Mariage",
-      "mineures"
-    ],
-    "image": "https://static.telquel.ma/content/uploads/2026/07/e9a473abd26dd5d09bde7a9d6d02c3a1.jpg",
-    "score": 77,
-    "at": "2026-12-30T06:45:27.481Z"
-  },
-  "5dc1e4": {
-    "feed": "Telquel",
-    "feedUrl": "https://www.telquel.ma/rss",
-    "lang": "fr",
-    "category": "",
-    "pillar": "maroc",
-    "title": "Cuba : réunion du Conseil de sécurité de l'ONU, l'île toujours sous la menace américaine",
-    "link": "https://telquel.ma/instant-t/2026/12/29/cuba-reunion-du-conseil-de-securite-de-lonu-lile-toujours-sous-la-menace-americaine_2025263/",
-    "date": "2026-12-29T15:42:01.000Z",
-    "bodyText": "Le Conseil de sécurité des Nations Unies se réunit en urgence mardi pour débattre du bombardement américain ayant visé le port de La Havane, le président Donald Trump laissant planer la menace de nouvelles frappes contre l&rsquo;île communiste autour de laquelle les avions de l&rsquo;US Air Force continuent de rôder. La réunion du conseil de...",
-    "categories": [
-      "Instant T",
-      "Monde",
-      "Cuba",
-      "donald trump",
-      "Etats-Unis",
-      "frappes américaines",
-      "La Havane",
-      "onu"
-    ],
-    "image": "https://static.telquel.ma/content/uploads/2023/04/83b02551abff0cd801471da333d93996.jpg",
-    "score": 76,
-    "at": "2026-12-30T06:45:27.481Z"
-  },
-  "265c0e": {
-    "feed": "Telquel",
-    "feedUrl": "https://www.telquel.ma/rss",
-    "lang": "fr",
-    "category": "",
-    "pillar": "maroc",
-    "title": "Préscolaire : 500 dirhams de hausse, mais le statut des éducateurs toujours en suspens",
-    "link": "https://telquel.ma/instant-t/2026/12/29/prescolaire-500-dirhams-de-hausse-mais-le-statut-des-educateurs-toujours-en-suspens_2025234/",
-    "date": "2026-12-29T15:10:50.000Z",
-    "bodyText": "Alors que les éducatrices et éducateurs du préscolaire réclament une amélioration de leur situation professionnelle, le ministre délégué chargé du Préscolaire et de la lutte contre le décrochage scolaire, Kamal Hachoumy, a évoqué, lundi 28 décembre à la Chambre des représentants, les difficultés liées à la disparité des diplômes dans le secteur. Il a également...",
-    "categories": [
-      "Éducation",
-      "Instant T",
-      "Maroc",
-      "Politique",
-      "Chambre des représentants",
-      "éducation",
-      "kamal hachoumy",
-      "préscolaire"
-    ],
-    "image": "https://static.telquel.ma/content/uploads/2017/03/H7X1440.jpg",
-    "score": 75,
-    "at": "2026-12-30T06:45:27.481Z"
-  },
-  "602a89": {
-    "feed": "Telquel",
-    "feedUrl": "https://www.telquel.ma/rss",
-    "lang": "fr",
-    "category": "",
-    "pillar": "maroc",
-    "title": "Bouanou VS Bensaid : la polémique autour d'ElGrandeToto s'invite au Parlement",
-    "link": "https://telquel.ma/2026/12/29/bouanou-vs-bensaid-la-polemique-autour-delgrandetoto-sinvite-au-parlement_2025242",
-    "date": "2026-12-29T14:14:45.000Z",
-    "bodyText": "Le 28 décembre au Parlement, Abdellah Bouanou, député du PJD, a interpellé Mohamed Mehdi Bensaïd, ministre de la Jeunesse, de la Culture et de la Communication, au sujet de la polémique autour des images du rappeur ElGrandeToto apparaissant avec de l&rsquo;alcool et un joint.",
-    "categories": [
-      "Vidéos",
-      "Abdallah Bouanou",
-      "Bouanou",
-      "ElGrande Toto",
-      "ministre de la jeunesse",
-      "Mohamed Mehdi Bensaid",
-      "PJD"
-    ],
-    "image": "https://static.telquel.ma/content/uploads/2026/12/998d19c24e31f01c9906020ec6f43e64.jpg",
-    "score": 74,
-    "at": "2026-12-30T06:45:27.481Z"
-  },
-  "fa07fa": {
-    "feed": "Telquel",
-    "feedUrl": "https://www.telquel.ma/rss",
-    "lang": "fr",
-    "category": "",
-    "pillar": "maroc",
-    "title": "Ramadan 2027 : l’ONCF prévoit plus de 513.000 packs de rupture du jeûne",
-    "link": "https://telquel.ma/2026/12/29/ramadan-2027-loncf-prevoit-plus-de-513-000-packs-de-rupture-du-jeune_2025196",
-    "date": "2026-12-29T13:49:08.000Z",
-    "bodyText": "Comme à l’accoutumée, l’Office national des chemins de fer (ONCF) servira le nécessaire pour la rupture du jeûne pendant le prochain Ramadan. Cette opération concernera des centaines de milliers de voyageurs ainsi que le personnel de l’Office. L’ONCF prépare déjà le Ramadan 2027 qui devrait débuter au cours de la deuxième semaine de février. Il...",
-    "categories": [
-      "Économie & Entreprise",
-      "Société",
-      "dattes",
-      "eau minérale",
-      "Gares ferroviaires",
-      "miel",
-      "oncf",
-      "Ramadan 2027"
-    ],
-    "image": "https://static.telquel.ma/content/uploads/2024/10/4398a7b3b45ebd08af6f7da369be9c76.jpg",
-    "score": 74,
-    "at": "2026-12-30T06:45:27.481Z"
-  },
-  "225f64": {
-    "feed": "Telquel",
-    "feedUrl": "https://www.telquel.ma/rss",
-    "lang": "fr",
-    "category": "",
-    "pillar": "maroc",
-    "title": "Automobile : ce qui change pour les conducteurs au 1er janvier 2027",
-    "link": "https://telquel.ma/instant-t/2026/12/29/automobile-ce-qui-change-pour-les-conducteurs-au-1er-janvier-2027_2025189/",
-    "date": "2026-12-29T12:16:56.000Z",
-    "bodyText": "Nouveaux taux à l&rsquo;achat des voitures de plus de 600.000 DH hors TVA, amnistie sur les vieilles vignettes impayées, tarifs annuels inchangés… On fait le point sur les règles qui s&rsquo;appliquent au 1er janvier. La loi de finances 2027 (n° 60-26), publiée au Bulletin officiel du 11 décembre, contient plusieurs mesures pour les automobilistes. Elle...",
-    "categories": [
-      "Économie & Entreprise",
-      "Instant T",
-      "amnistie",
-      "automobile",
-      "Diesel",
-      "essence",
-      "taxe",
-      "Vignette",
-      "voitures"
-    ],
-    "image": "https://static.telquel.ma/content/uploads/2026/01/44f41aa0bcb176e78c7582b484742461.jpeg",
-    "score": 73,
-    "at": "2026-12-30T06:45:27.481Z"
-  },
-  "6ece55": {
-    "feed": "LNT",
-    "feedUrl": "https://lnt.ma/feed",
-    "lang": "fr",
-    "category": "",
-    "pillar": "maroc",
-    "title": "After Diddy, 50 Cent is making a documentary about Floyd Mayweather",
-    "link": "https://lnt.ma/after-diddy-50-cent-is-making-a-documentary-about-floyd-mayweather/",
-    "date": "2026-12-29T13:55:45.000Z",
-    "bodyText": "50 Cent has found the subject of his next documentary, and it happens to be someone who is currently suing him. On December 25, the American rapper and television producer unveiled a teaser for GOAT: The Floyd Mayweather Story, an upcoming documentary exploring the life and career of the undefeated boxing champion. Produced through G-Unit […] The post After Diddy, 50 Cent is making a documentary about Floyd Mayweather appeared first on La Nouvelle Tribune .",
-    "categories": [
-      "Lifestyle",
-      "Stache"
-    ],
-    "image": "",
-    "score": 71,
-    "at": "2026-12-30T06:45:27.481Z"
-  },
-  "ae0984": {
-    "feed": "Tanja News",
-    "feedUrl": "https://tanjanews.com/feed",
-    "lang": "fr",
-    "category": "",
-    "pillar": "maroc",
-    "title": "صحيفة إفريقية تبرز أهمية طنجة المتوسط في التجارة بين الصين والأسواق الإفريقية",
-    "link": "https://tanjanews.com/194992.html",
-    "date": "2026-12-30T01:49:14.000Z",
-    "bodyText": "سلطت منصة «Financial Afrik»، المتخصصة في الشؤون الاقتصادية والمالية الإفريقية، الضوء على دور الموانئ الكبرى، وفي مقدمتها طنجة المتوسط وأبيدجان، في عمليات استيراد المنتجات الصينية وتوزيعها بالأسواق الإفريقية، مبرزة تأثير التكاليف اللوجستية والجمركية على ربحية الشركات المستوردة. ظهرت المقالة صحيفة إفريقية تبرز أهمية طنجة المتوسط في التجارة بين الصين والأسواق الإفريقية أولاً على مجلة طنجة نيوز .",
-    "categories": [
-      "أخبار طنجة"
-    ],
-    "image": "https://tanjanews.com/wp-content/uploads/2026/10/Tanger-Med-1024x576.jpg",
-    "score": 113,
-    "at": "2026-12-30T07:15:29.141Z"
-  },
-  "c0eade": {
-    "feed": "Tanja News",
-    "feedUrl": "https://tanjanews.com/feed",
-    "lang": "fr",
-    "category": "",
-    "pillar": "maroc",
-    "title": "وزير العدل الإسباني ينفي وصوله إلى طنجة على متن طائرة خاصة",
-    "link": "https://tanjanews.com/194989.html",
-    "date": "2026-12-30T01:46:06.000Z",
-    "bodyText": "نفى وزير العدل الإسباني في حكومة تصريف الأعمال، فيليكس بولانيوس، صحة الأخبار التي تحدثت عن وصوله إلى مدينة طنجة على متن طائرة خاصة، مؤكدا أنه سافر على متن رحلة تجارية تابعة لشركة الخطوط الجوية الإسبانية «إيبيريا». ظهرت المقالة وزير العدل الإسباني ينفي وصوله إلى طنجة على متن طائرة خاصة أولاً على مجلة طنجة نيوز .",
-    "categories": [
-      "أخبار طنجة"
-    ],
-    "image": "https://tanjanews.com/wp-content/uploads/2026/12/imagenes-ministro-bolanos-marruecos-tetuan-1024x683.jpg",
-    "score": 113,
-    "at": "2026-12-30T07:15:29.141Z"
-  },
-  "0061f1": {
-    "feed": "Tanja News",
-    "feedUrl": "https://tanjanews.com/feed",
-    "lang": "fr",
-    "category": "",
-    "pillar": "maroc",
-    "title": "إسبانيا تُبقي على مخيمات إيواء المهاجرين بسبتة المحتلة إلى نهاية فبراير المقبل",
-    "link": "https://tanjanews.com/194982.html",
-    "date": "2026-12-30T01:32:05.000Z",
-    "bodyText": "أعلنت السلطات الإسبانية استمرار العمل بمخيمات الإيواء المؤقتة للمهاجرين بمدينة سبتة المحتلة إلى غاية 28 فبراير 2027 على الأقل، رغم انتهاء العمل بآلية القيادة الموحدة التي جرى اعتمادها لمواجهة أزمة الهجرة التي شهدتها المدينة الصيف الماضي. ظهرت المقالة إسبانيا تُبقي على مخيمات إيواء المهاجرين بسبتة المحتلة إلى نهاية فبراير المقبل أولاً على مجلة طنجة نيوز .",
-    "categories": [
-      "أخبار جهوية"
-    ],
-    "image": "https://tanjanews.com/wp-content/uploads/2026/12/policia-asentamiento-inmigrantes-loma-colmenar-5-00022-1024x576.jpg",
     "score": 112,
-    "at": "2026-12-30T07:15:29.141Z"
+    "at": "2026-12-30T07:30:27.271Z"
   },
-  "531a46": {
-    "feed": "Agadir 24",
-    "feedUrl": "https://agadir24.info/feed",
+  "8dfbeb": {
+    "feed": "Oujda City",
+    "feedUrl": "https://oujdacity.net/feed",
     "lang": "fr",
     "category": "",
     "pillar": "maroc",
-    "title": "قرار بإغلاق مقاهي الشيشة في أكادير مؤقتا يثير جدل استمرار فندق معروف في تقديم الخدمة لزبائنه",
-    "link": "https://agadir24.info/%d9%82%d8%b1%d8%a7%d8%b1-%d8%a8%d8%a5%d8%ba%d9%84%d8%a7%d9%82-%d9%85%d9%82%d8%a7%d9%87%d9%8a-%d8%a7%d9%84%d8%b4%d9%8a%d8%b4%d8%a9-%d9%81%d9%8a-%d8%a3%d9%83%d8%a7%d8%af%d9%8a%d8%b1-%d9%85%d8%a4%d9%82.html",
-    "date": "2026-12-30T00:18:35.000Z",
-    "bodyText": "أثارت حملة الإغلاق التي أطلقتها السلطات المحلية في أكادير بحق مقاهي الشيشة موجة نقاش واسعة في الشارع المحلي، بعدما تقرر تعليق نشاط هذه الفضاءات لمدة شهر كامل في خطوة قُدّمت باعتبارها حازمة ومشددة. غير أن المشهد لم يخلُ من مفارقات لافتة، إذ تتداول أوساط محلية أن فندقا معروفا يواصل تقديم الشيشة لرواده كالمعتاد، وكأن الإجراء [...]",
+    "title": "عِمْلَاقُ بِنْسْلِيمَانَ يُقِضُّ مَضَاجِعَ مَدْرِيدَ.. أَصَابَ الْفَزَعُ إِسْبَانْيَا مِنْ صُعُودِ الْمَغْرِبِ دَاخِلَ « فِيفَا »: 115 أَلْفَ مَقْعَدٍ وَتَرْحَابٌ دَوْلِيٌّ…هَكَذَا تَحَوَّلَ مَلْعَبُ بِنْسْلِيمَانَ إِلَى كَابُوسِ الْإِعْلَامِ الْإِسْبَانِيِّ",
+    "link": "https://www.oujdacity.net/debat-article-169756-ar/%d8%b9%d9%90%d9%85%d9%92%d9%84%d9%8e%d8%a7%d9%82%d9%8f-%d8%a8%d9%90%d9%86%d9%92%d8%b3%d9%92%d9%84%d9%90%d9%8a%d9%85%d9%8e%d8%a7%d9%86%d9%8e-%d9%8a%d9%8f%d9%82%d9%90%d8%b6%d9%91%d9%8f-%d9%85%d9%8e.html",
+    "date": "2026-12-30T01:09:22.000Z",
+    "bodyText": "عبدالقادر كتـــرة لم يكن إعلان الاتحاد الدولي لكرة القدم (فيفا) عن استضافة المغرب للملحق العالمي المؤهل لمونديال السيدات 2027 مجرد خبر رياضي عابر في الصحافة الإسبانية؛ بل تحوّل في ساعات قليلة إلى شرارة أيقظت هواجس قديمة وجديدة في مدريد حول مصير « جوهرة التاج »: نهائي كأس العالم 2030، الذي بات مهدداً ... Cet article عِمْلَاقُ بِنْسْلِيمَانَ يُقِضُّ مَضَاجِعَ مَدْرِيدَ.. أَصَابَ الْفَزَعُ إِسْبَانْيَا مِنْ صُعُودِ الْمَغْرِبِ دَاخِلَ « فِيفَا »: 115 أَلْفَ مَقْعَدٍ وَتَرْحَابٌ دَوْلِيٌّ…هَكَذَا تَحَوَّلَ مَلْعَبُ بِنْسْلِيمَانَ إِلَى كَابُوسِ الْإِعْلَامِ الْإِسْبَانِيِّ est apparu en premier sur OujdaCity .",
     "categories": [
-      "مجتمع"
+      "Débats",
+      "International",
+      "National",
+      "Sport"
+    ],
+    "image": "",
+    "score": 112,
+    "at": "2026-12-30T07:30:27.271Z"
+  },
+  "b54180": {
+    "feed": "Oujda City",
+    "feedUrl": "https://oujdacity.net/feed",
+    "lang": "fr",
+    "category": "",
+    "pillar": "maroc",
+    "title": "عَاجِلٌ: بَعْدَ 65 عَاماً مِنْ « خَلِيجِ الْخَنَازِيرِ ».. وَاشِنْطُن تَقْصِفُ مِينَاءَ هَافَانَا وَتَفْتَحُ أَبْوَابَ الْكَارِيبِي عَلَى الْمَجْهُولِ: هَلْ تَنْزَلِقُ وَاشِنْطُن وَكُوبَا إِلَى مُوَاجَهَةٍ مَفْتُوحَةٍ بَعْدَ هَذِهِ الضَّرْبَةِ؟",
+    "link": "https://www.oujdacity.net/national-article-169755-ar/%d8%b9%d9%8e%d8%a7%d8%ac%d9%90%d9%84%d9%8c-%d8%a8%d9%8e%d8%b9%d9%92%d8%af%d9%8e-65-%d8%b9%d9%8e%d8%a7%d9%85%d8%a7%d9%8b-%d9%85%d9%90%d9%86%d9%92-%d8%ae%d9%8e%d9%84%d9%90%d9%8a%d8%ac%d9%90-%d8%a7.html",
+    "date": "2026-12-30T00:50:06.000Z",
+    "bodyText": "عبدالقادر كتـــرة في تطور غير مسبوق منذ أكثر من ستة عقود، استيقظت العاصمة الكوبية هافانا فجر الاثنين 28 دجنبر 2026 على وقع غارة عسكرية أميركية مباشرة استهدفت منشآت بحرية في مينائها. وبينما تصف واشنطن العملية بأنها «ضربة دقيقة ومحدودة» لإزالة تهديد وشيك، تفرض الخطوة واقعاً جديداً تتجاوز تداعياته حدود الجزيرة ... Cet article عَاجِلٌ: بَعْدَ 65 عَاماً مِنْ « خَلِيجِ الْخَنَازِيرِ ».. وَاشِنْطُن تَقْصِفُ مِينَاءَ هَافَانَا وَتَفْتَحُ أَبْوَابَ الْكَارِيبِي عَلَى الْمَجْهُولِ: هَلْ تَنْزَلِقُ وَاشِنْطُن وَكُوبَا إِلَى مُوَاجَهَةٍ مَفْتُوحَةٍ بَعْدَ هَذِهِ الضَّرْبَةِ؟ est apparu en premier sur OujdaCity .",
+    "categories": [
+      "International",
+      "National"
     ],
     "image": "",
     "score": 111,
-    "at": "2026-12-30T07:15:29.141Z"
+    "at": "2026-12-30T07:30:27.271Z"
   },
-  "fc6a49": {
-    "feed": "Agadir 24",
-    "feedUrl": "https://agadir24.info/feed",
+  "95b9ae": {
+    "feed": "Oujda City",
+    "feedUrl": "https://oujdacity.net/feed",
     "lang": "fr",
     "category": "",
     "pillar": "maroc",
-    "title": "إلى الانفصالي: لا تنتظر الإنصاف من وطن ترفض الانتماء إليه",
-    "link": "https://agadir24.info/%d8%a5%d9%84%d9%89-%d8%a7%d9%84%d8%a7%d9%86%d9%81%d8%b5%d8%a7%d9%84%d9%8a-%d9%84%d8%a7-%d8%aa%d9%86%d8%aa%d8%b8%d8%b1-%d8%a7%d9%84%d8%a5%d9%86%d8%b5%d8%a7%d9%81-%d9%85%d9%86-%d9%88%d8%b7%d9%86-%d8%aa.html",
-    "date": "2026-12-29T23:59:00.000Z",
-    "bodyText": "بقلم:أحمد بومهرود باحث في الإعلام والصناعة الثقافية المغرب وطن الإنجازات… والانفصال مشروع خارج منطق المستقبل ليست كل المشاريع السياسية قادرة على الصمود أمام حقائق التاريخ، وليست كل الشعارات التي ترفعها الحركات الانفصالية قادرة على تغيير واقع الدول أو إعادة رسم مصائر الشعوب. فهناك فرق كبير بين خطاب يعيش على استدامة الخصومة، ودولة تبني مستقبلها عبر [...]",
+    "title": "المَغْرِبُ يَكْسِرُ القَاعِدَةَ الأُورُوبِّيَّةَ:الدَّوْلَةُ الوَحِيدَةُ خَارِجَ الاتِّحَادِ الأُورُوبِّيِّ فِي نَادِي المُعَاهَدَاتِ الاسْتِرَاتِيجِيَّةِ مَعَ فَرَنْسَا…. »كْوِيرِينَالٍ مَغْرِبِيٍّ » يُحَصِّنُ الشَّرَاكَةَ مَعَ بَارِيسَ لِمَا بَعْدَ 2027",
+    "link": "https://www.oujdacity.net/national-article-169753-ar/%d8%a7%d9%84%d9%85%d9%8e%d8%ba%d9%92%d8%b1%d9%90%d8%a8%d9%8f-%d9%8a%d9%8e%d9%83%d9%92%d8%b3%d9%90%d8%b1%d9%8f-%d8%a7%d9%84%d9%82%d9%8e%d8%a7%d8%b9%d9%90%d8%af%d9%8e%d8%a9%d9%8e-%d8%a7%d9%84%d8%a3.html",
+    "date": "2026-12-30T00:42:19.000Z",
+    "bodyText": "عبدالقادر كتـــرة في تقاليد الدبلوماسية الفرنسية الحديثة، هناك دائرة ضيقة ومغلقة من المعاهدات الثنائية لا تُمنح إلا للشركاء الأكثر محورية داخل القارة الأوروبية، وعلى رأسهم ألمانيا عبر «معاهدة الإليزيه» التاريخية لعام 1963، ثم إيطاليا عبر «معاهدة الكويرينال» الموقعة عام 2021. واليوم، تستعد الخريطة الدبلوماسية الأورومتوسطية لتسجيل سابقة تاريخية لافتة، مع ... Cet article المَغْرِبُ يَكْسِرُ القَاعِدَةَ الأُورُوبِّيَّةَ:الدَّوْلَةُ الوَحِيدَةُ خَارِجَ الاتِّحَادِ الأُورُوبِّيِّ فِي نَادِي المُعَاهَدَاتِ الاسْتِرَاتِيجِيَّةِ مَعَ فَرَنْسَا…. »كْوِيرِينَالٍ مَغْرِبِيٍّ » يُحَصِّنُ الشَّرَاكَةَ مَعَ بَارِيسَ لِمَا بَعْدَ 2027 est apparu en premier sur OujdaCity .",
     "categories": [
-      "كُتّاب وآراء"
+      "International",
+      "National"
     ],
     "image": "",
     "score": 111,
-    "at": "2026-12-30T07:15:29.141Z"
+    "at": "2026-12-30T07:30:27.271Z"
   },
-  "23c0fa": {
-    "feed": "Agadir 24",
-    "feedUrl": "https://agadir24.info/feed",
+  "73750c": {
+    "feed": "Oujda City",
+    "feedUrl": "https://oujdacity.net/feed",
     "lang": "fr",
     "category": "",
     "pillar": "maroc",
-    "title": "انقطاع الكهرباء بحي الفرح في أكادير بسبب أشغال الصيانة",
-    "link": "https://agadir24.info/%d8%a7%d9%86%d9%82%d8%b7%d8%a7%d8%b9-%d8%a7%d9%84%d9%83%d9%87%d8%b1%d8%a8%d8%a7%d8%a1-%d8%a8%d8%ad%d9%8a-%d8%a7%d9%84%d9%81%d8%b1%d8%ad-%d9%81%d9%8a-%d8%a3%d9%83%d8%a7%d8%af%d9%8a%d8%b1-%d8%a8%d8%b3.html",
-    "date": "2026-12-29T23:38:09.000Z",
-    "bodyText": "أفادت الشركة الجهوية متعددة الخدمات سوس ماسة بأن ساكنة جماعة أكادير، وتحديداً قاطني حي الفرح المرتبطين بالمركز التحويلي رقم 8 الفرح، ستكون على موعد مع انقطاع مؤقت للتيار الكهربائي يوم الأربعاء 30 دجنبر 2026، وذلك بسبب أشغال الصيانة المبرمجة على مستوى عمالة أكادير إداوتنان. وبحسب المعطيات الواردة في الإعلان، تبدأ هذه العملية من الثامنة صباحاً [...]",
+    "title": "مِنْ مَدِينَةٍ مَنْسِيَّةٍ إِلَى عَاصِمَةٍ عَالَمِيَّةٍ: الصَّوِيرَةُ جَعَلَت مِنَ الثَّقَافَةِ قَاطِرَةً لِلتَّنْمِيَةِ… »وَصْفَةُ مُوغَادُورَ »…خَمْسَةُ دُرُوسٍ تَقْتَرِحُهَا الصَّوِيرَةُ عَلَى بَاقِي المُدُنِ المَغْرِبِيَّةِ العَتِيقَةِ",
+    "link": "https://www.oujdacity.net/national-article-169751-ar/%d9%85%d9%90%d9%86%d9%92-%d9%85%d9%8e%d8%af%d9%90%d9%8a%d9%86%d9%8e%d8%a9%d9%8d-%d9%85%d9%8e%d9%86%d9%92%d8%b3%d9%90%d9%8a%d9%91%d9%8e%d8%a9%d9%8d-%d8%a5%d9%90%d9%84%d9%8e%d9%89-%d8%b9%d9%8e%d8%a7.html",
+    "date": "2026-12-30T00:36:21.000Z",
+    "bodyText": "عبدالقادر كتـــرة في زمن لا تزال فيه كثير من المدن التاريخية في الضفة الجنوبية للمتوسط تبحث عن مخرج من ركودها الاقتصادي، وتتعامل مع الثقافة بوصفها بنداً ثانوياً في الميزانيات، اختارت مدينة الصويرة منذ مطلع التسعينيات مساراً معاكساً تماماً. فقد راهنت على رأسمالها الرمزي وتراثها المعماري والموسيقي المتعدد لتحويل العزلة الجغرافية ... Cet article مِنْ مَدِينَةٍ مَنْسِيَّةٍ إِلَى عَاصِمَةٍ عَالَمِيَّةٍ: الصَّوِيرَةُ جَعَلَت مِنَ الثَّقَافَةِ قَاطِرَةً لِلتَّنْمِيَةِ… »وَصْفَةُ مُوغَادُورَ »…خَمْسَةُ دُرُوسٍ تَقْتَرِحُهَا الصَّوِيرَةُ عَلَى بَاقِي المُدُنِ المَغْرِبِيَّةِ العَتِيقَةِ est apparu en premier sur OujdaCity .",
     "categories": [
-      "أكادير والجهات"
+      "International",
+      "National"
     ],
     "image": "",
-    "score": 110,
-    "at": "2026-12-30T07:15:29.141Z"
+    "score": 111,
+    "at": "2026-12-30T07:30:27.271Z"
   },
-  "ff61a7": {
-    "feed": "Agadir 24",
-    "feedUrl": "https://agadir24.info/feed",
+  "60fd24": {
+    "feed": "Oujda City",
+    "feedUrl": "https://oujdacity.net/feed",
     "lang": "fr",
     "category": "",
     "pillar": "maroc",
-    "title": "من جنوب المغرب نحو القارتين.. تحالف أكاديمي واقتصادي يراهن على الذكاء الاصطناعي وريادة الأعمال",
-    "link": "https://agadir24.info/%d9%85%d9%86-%d8%ac%d9%86%d9%88%d8%a8-%d8%a7%d9%84%d9%85%d8%ba%d8%b1%d8%a8-%d9%86%d8%ad%d9%88-%d8%a7%d9%84%d9%82%d8%a7%d8%b1%d8%aa%d9%8a%d9%86-%d8%aa%d8%ad%d8%a7%d9%84%d9%81-%d8%a3%d9%83%d8%a7%d8%af.html",
-    "date": "2026-12-29T23:08:09.000Z",
-    "bodyText": "في مسعى لخلق دينامية جديدة تربط بين البحث العلمي والمبادرة الاقتصادية على الصعيد الدولي، تتجه أنظار الأوساط الأكاديمية والاستثمارية نحو الشراكة الاستراتيجية التي تجمع كلاً من جامعة ابن زهر، و”ديجيتال ماروك سكول” (Digital Maroc School)، و”ديجيتال فرانس سكول” (Digital France School). هذا التحالف الثلاثي، المتوج بمذكرة تفاهم تمتد لثلاث سنوات قابلة للتجديد، يضع جنوب المملكة [...]",
+    "title": "ملامح الوعي التربوي عند العرب :الجزء(3) » عطلة عن الدراسة أم عطلة عن التمدرس » !؟",
+    "link": "https://www.oujdacity.net/national-article-169700-ar/%d9%85%d9%84%d8%a7%d9%85%d8%ad-%d8%a7%d9%84%d9%88%d8%b9%d9%8a-%d8%a7%d9%84%d8%aa%d8%b1%d8%a8%d9%88%d9%8a-%d8%b9%d9%86%d8%af-%d8%a7%d9%84%d8%b9%d8%b1%d8%a8-%d8%a7%d9%84%d8%ac%d8%b2%d8%a13-%d8%b9.html",
+    "date": "2026-12-29T20:54:02.000Z",
+    "bodyText": "ملامح الوعي التربوي عند العرب :الجزء(3) » عطلة عن الدراسة أم عطلة عن التمدرس » !؟ بقلم د: خالد عيادي مهما تبلغ « مهمة التدريس » الدرجات العليا من الجودة أو الحسن، فإنها لا تخرج عن دائرة التكاليف أو المشقات. ولولاها لساد الناس كلهم، ولتجديد الدماء في عروق طلبة العلم، لا مناص من « استراحة مكافح »، ... Cet article ملامح الوعي التربوي عند العرب :الجزء(3) » عطلة عن الدراسة أم عطلة عن التمدرس » !؟ est apparu en premier sur OujdaCity .",
     "categories": [
-      "أكادير والجهات"
-    ],
-    "image": "",
-    "score": 110,
-    "at": "2026-12-30T07:15:29.141Z"
-  },
-  "c8773b": {
-    "feed": "Agadir 24",
-    "feedUrl": "https://agadir24.info/feed",
-    "lang": "fr",
-    "category": "",
-    "pillar": "maroc",
-    "title": "تغييرات كبرى قبل انتخابات 2027.. إلحاق أكادير و5 مدن أخرى بنظام المقاطعات بناءً على إحصاء 2024",
-    "link": "https://agadir24.info/%d8%aa%d8%ba%d9%8a%d9%8a%d8%b1%d8%a7%d8%aa-%d9%83%d8%a8%d8%b1%d9%89-%d9%82%d8%a8%d9%84-%d8%a7%d9%86%d8%aa%d8%ae%d8%a7%d8%a8%d8%a7%d8%aa-2027-%d8%a5%d9%84%d8%ad%d8%a7%d9%82-%d8%a3%d9%83%d8%a7%d8%af.html",
-    "date": "2026-12-29T21:40:05.000Z",
-    "bodyText": "أعلن وزير الداخلية، عبد الوافي لفتيت، اليوم الثلاثاء تحت قبة البرلمان، عن توسيع دائرة الجماعات الترابية الخاضعة لنظام المقاطعات، لتلتحق ست مدن كبرى جديدة بهذا النمط الإداري، وفي مقدمتها مدينة تطوان. وجاء هذا الكشف خلال تقديم الوزير لمشاريع القوانين الانتخابية المرتقبة برسم استحقاقات 2027، حيث أوضح أن القرار شمل جماعات كل من تطوان، ومكناس، والقنيطرة، [...]",
-    "categories": [
-      "أخبار وطنية"
-    ],
-    "image": "",
-    "score": 108,
-    "at": "2026-12-30T07:15:29.141Z"
-  },
-  "159f5a": {
-    "feed": "Agadir 24",
-    "feedUrl": "https://agadir24.info/feed",
-    "lang": "fr",
-    "category": "",
-    "pillar": "maroc",
-    "title": "لقجع يخلف فتاح في اتصالات المغرب.. تغيير يفرضه المنصب",
-    "link": "https://agadir24.info/%d9%84%d9%82%d8%ac%d8%b9-%d9%8a%d8%ae%d9%84%d9%81-%d9%81%d8%aa%d8%a7%d8%ad-%d9%81%d9%8a-%d8%a7%d8%aa%d8%b5%d8%a7%d9%84%d8%a7%d8%aa-%d8%a7%d9%84%d9%85%d8%ba%d8%b1%d8%a8-%d8%aa%d8%ba%d9%8a%d9%8a%d8%b1.html",
-    "date": "2026-12-29T20:02:01.000Z",
-    "bodyText": "أصبح فوزي لقجع، وزير الاقتصاد والمالية والنجاعة العمومية، رئيسا لمجلس إدارة مجموعة اتصالات المغرب، خلفا لنادية فتاح العلوي، وفق التشكيلة المحينة لأجهزة حكامة المجموعة المنشورة على موقعها الرسميولا يتعلق الأمر بتعيين استثنائي بقدر ما هو نتيجة مباشرة لتولي لقجع حقيبة الاقتصاد والمالية في أكتوبر الماضي خلفا لفتاح نفسها، إذ جرت العادة أن تؤول رئاسة مجلس [...]",
-    "categories": [
-      "أخبار وطنية"
+      "Enseignement",
+      "International",
+      "National",
+      "pedagogie"
     ],
     "image": "",
     "score": 107,
-    "at": "2026-12-30T07:15:29.141Z"
+    "at": "2026-12-30T07:30:27.271Z"
   },
-  "41ad54": {
-    "feed": "Tanja News",
-    "feedUrl": "https://tanjanews.com/feed",
+  "5aa829": {
+    "feed": "Oujda City",
+    "feedUrl": "https://oujdacity.net/feed",
     "lang": "fr",
     "category": "",
     "pillar": "maroc",
-    "title": "شبهات تناوب «غير قانوني» بين أطر طبية بمستشفى الحسيمة تصل إلى البرلمان",
-    "link": "https://tanjanews.com/194979.html",
-    "date": "2026-12-29T17:56:57.000Z",
-    "bodyText": "وصلت شبهات وجود تناوب «غير قانوني» بين بعض الأطر الطبية بالمستشفى الإقليمي محمد السادس بالحسيمة إلى البرلمان، بعدما وجه كريم البوطاهيري، النائب البرلماني عن فريق التجمع الوطني للأحرار، سؤالا كتابيا إلى وزير الصحة والحماية الاجتماعية بشأن هذه الممارسات وانعكاساتها المحتملة على جودة الخدمات الصحية. ظهرت المقالة شبهات تناوب «غير قانوني» بين أطر طبية بمستشفى الحسيمة تصل إلى البرلمان أولاً على مجلة طنجة نيوز .",
+    "title": "Après le bac dans l’Oriental : étudier près de chez soi, et s’y préparer dès janvier",
+    "link": "https://www.oujdacity.net/national-article-169729-fr/apres-le-bac-dans-loriental-etudier-pres-de-chez-soi-et-sy-preparer-des-janvier.html",
+    "date": "2026-12-29T19:45:16.000Z",
+    "bodyText": "Chaque été, des bacheliers d’Oujda, de Berkane ou de Nador découvrent une école une fois les inscriptions fermées. Pourtant, la région offre déjà un large choix. Voici les principales pistes publiques et les démarches à préparer. À Oujda ENSA : cycle d’ingénieur, avec par exemple les télécommunications, le génie industriel, ... Cet article Après le bac dans l&rsquo;Oriental : étudier près de chez soi, et s&rsquo;y préparer dès janvier est apparu en premier sur OujdaCity .",
     "categories": [
-      "أخبار جهوية"
-    ],
-    "image": "https://tanjanews.com/wp-content/uploads/2026/12/images-1.jpg",
-    "score": 105,
-    "at": "2026-12-30T07:15:29.141Z"
-  },
-  "64a961": {
-    "feed": "Tanja News",
-    "feedUrl": "https://tanjanews.com/feed",
-    "lang": "fr",
-    "category": "",
-    "pillar": "maroc",
-    "title": "استثمارات جهة طنجة تتجاوز 75 مليار درهم خلال الأشهر الـ11 الأولى من 2026",
-    "link": "https://tanjanews.com/194976.html",
-    "date": "2026-12-29T17:55:07.000Z",
-    "bodyText": "بلغت القيمة الإجمالية للاستثمارات المصادق عليها بجهة طنجة تطوان الحسيمة، إلى غاية نهاية نونبر 2026، ما مجموعه 75,32 مليار درهم، موزعة على 397 مشروعا، يرتقب أن تساهم في إحداث 61 ألفا و677 منصب شغل، وفق معطيات المركز الجهوي للاستثمار. ظهرت المقالة استثمارات جهة طنجة تتجاوز 75 مليار درهم خلال الأشهر الـ11 الأولى من 2026 أولاً على مجلة طنجة نيوز .",
-    "categories": [
-      "أخبار طنجة"
-    ],
-    "image": "https://tanjanews.com/wp-content/uploads/2026/12/9USd9JvIeG2WST2zArupc-gH8fG3AtTMrpSEFGDLz_hGm1_7i2Cno9SHN3yu_6Y6keyfKL5nY2afUYMFNFs0nNCxh1bZxieVfyjMi8JlXKPVeeQcghUcTORPA32R9rGdIOyJR5XLP2Zxk-pXOSrWjhJifQ8c59ziJhSVYTtIVXC5PXvXt6auSBsgheiM7EO7-1024x683.jpg",
-    "score": 105,
-    "at": "2026-12-30T07:15:29.141Z"
-  },
-  "e02fe5": {
-    "feed": "Tanja News",
-    "feedUrl": "https://tanjanews.com/feed",
-    "lang": "fr",
-    "category": "",
-    "pillar": "maroc",
-    "title": "شركة «طنجة المتوسط» تنقل خبرتها في تطوير الموانئ إلى كوت ديفوار ودول إفريقية أخرى",
-    "link": "https://tanjanews.com/194971.html",
-    "date": "2026-12-29T17:51:36.000Z",
-    "bodyText": "تعمل شركة «طنجة المتوسط للهندسة» (TME)، التابعة لمجموعة طنجة المتوسط، على توسيع حضورها في إفريقيا، من خلال نقل خبرتها في مجال التخطيط والهندسة المينائية واللوجستية إلى عدد من الدول، والمساهمة في تطوير بنياتها التحتية وتعزيز تنافسيتها الاقتصادية، حسب ما أوردته صحيفة «أبيدجان» الإيفوارية. ظهرت المقالة شركة «طنجة المتوسط» تنقل خبرتها في تطوير الموانئ إلى كوت ديفوار ودول إفريقية أخرى أولاً على مجلة طنجة نيوز .",
-    "categories": [
-      "أخبار طنجة"
-    ],
-    "image": "https://tanjanews.com/wp-content/uploads/2026/12/Asset-management-cover.jpeg",
-    "score": 105,
-    "at": "2026-12-30T07:15:29.141Z"
-  },
-  "1bab88": {
-    "feed": "Agadir 24",
-    "feedUrl": "https://agadir24.info/feed",
-    "lang": "fr",
-    "category": "",
-    "pillar": "maroc",
-    "title": "الكرة المغربية في خبر كان… حين تتحول شكاوى الأندية إلى ملفات تأديبية بدل أن تتحول إلى أجوبة مقنعة",
-    "link": "https://agadir24.info/%d8%a7%d9%84%d9%83%d8%b1%d8%a9-%d8%a7%d9%84%d9%85%d8%ba%d8%b1%d8%a8%d9%8a%d8%a9-%d9%81%d9%8a-%d8%ae%d8%a8%d8%b1-%d9%83%d8%a7%d9%86-%d8%ad%d9%8a%d9%86-%d8%aa%d8%aa%d8%ad%d9%88%d9%84-%d8%b4.html",
-    "date": "2026-12-29T17:37:37.000Z",
-    "bodyText": "اكادير : اومشيش المصطفى تجد كرة القدم المغربية نفسها مرة أخرى أمام مشهد يطرح أكثر من علامة استفهام حول طريقة تدبير الاحتجاجات المرتبطة بالتحكيم، بعدما أقدمت العصبة الوطنية لكرة القدم الاحترافية على إحالة رئيس نادي حسنية أكادير على لجنة الأخلاقيات، على خلفية البلاغ الاحتجاجي الذي أصدره النادي عقب مواجهته أمام الوداد الرياضي.قرار يفتح الباب أمام [...]",
-    "categories": [
-      "الرياضة"
+      "Enseignement",
+      "International",
+      "National"
     ],
     "image": "",
-    "score": 104,
-    "at": "2026-12-30T07:15:29.141Z"
+    "score": 106,
+    "at": "2026-12-30T07:30:27.271Z"
+  },
+  "4045b5": {
+    "feed": "La Vie Eco",
+    "feedUrl": "https://lavieeco.com/feed",
+    "lang": "fr",
+    "category": "ÉCONOMIE",
+    "pillar": "economie",
+    "title": "Casablanca-Settat : Plus de 16.000 élèves réintégrés dans le système scolaire",
+    "link": "https://www.lavieeco.com/affaires/secteurs/casablanca-settat-plus-de-16-000-eleves-reintegres-dans-le-systeme-scolaire/",
+    "date": "2026-12-29T16:20:38.000Z",
+    "bodyText": "La région concentre 17,7% des réintégrations enregistrées à l'échelle nationale dans le cadre de la caravane de mobilisation contre le décrochage scolaire. Les bénéficiaires sont principalement issus du secondaire collégial et du secondaire qualifiant. L’article Casablanca-Settat : Plus de 16.000 élèves réintégrés dans le système scolaire est apparu en premier sur La Vie éco .",
+    "categories": [
+      "Secteurs",
+      "Casablanca-Settat",
+      "décrochage scolaire",
+      "education",
+      "système scolaire"
+    ],
+    "image": "https://www.lavieeco.com/wp-content/uploads/2026/04/ED-1024x576.jpg",
+    "score": 98,
+    "at": "2026-12-30T07:30:27.271Z"
+  },
+  "9199c9": {
+    "feed": "La Vie Eco",
+    "feedUrl": "https://lavieeco.com/feed",
+    "lang": "fr",
+    "category": "ÉCONOMIE",
+    "pillar": "economie",
+    "title": "Aéroport Mohammed V : Un nouvel espace créé, dédié à l’arrivée des passagers",
+    "link": "https://www.lavieeco.com/comese/aeroport-mohammed-v-un-nouvel-espace-cree-dedie-a-larrivee-des-passagers/",
+    "date": "2026-12-29T14:15:48.000Z",
+    "bodyText": "Airports of Morocco inaugure à l’aéroport Mohammed V de Casablanca un nouvel espace arrivé dédié aux passagers Business de la Royal Air Maroc et des autres compagnies ainsi qu’aux corps diplomatiques. Ce dispositif triple les capacités de contrôle prioritaires et place le confort et la qualité de l’accueil au cœur de l’expérience passager. L’article Aéroport Mohammed V : Un nouvel espace créé, dédié à l’arrivée des passagers est apparu en premier sur La Vie éco .",
+    "categories": [
+      "Com'ese",
+      "aéroport Mohammed V"
+    ],
+    "image": "https://www.lavieeco.com/wp-content/uploads/2026/12/Espace-arrivee-dedie-1-1024x681.jpeg",
+    "score": 96,
+    "at": "2026-12-30T07:30:27.271Z"
+  },
+  "bc232a": {
+    "feed": "La Vie Eco",
+    "feedUrl": "https://lavieeco.com/feed",
+    "lang": "fr",
+    "category": "ÉCONOMIE",
+    "pillar": "economie",
+    "title": "Rétrospective 2026. Portrait : Adel El Fakir, l’homme qui élargit le ciel",
+    "link": "https://www.lavieeco.com/affaires/retrospective-2026-portrait-adel-el-fakir-lhomme-qui-elargit-le-ciel/",
+    "date": "2026-12-29T12:40:29.000Z",
+    "bodyText": "Il a longtemps vendu la lumière du Maroc aux voyageurs. Depuis juin 2024, il prépare les pistes où ils se poseront. En 2026, le directeur général de l’Office national des aéroports a fait passer «Aéroports 2030» du plan de vol au décollage. L’article Rétrospective 2026. Portrait : Adel El Fakir, l’homme qui élargit le ciel <img style=\"width:36px;\" src=\"/../PREMIUM-2.png\" alt=\"Lve Premium\"> est apparu en premier sur La Vie éco .",
+    "categories": [
+      "Affaires",
+      "en-vedette",
+      "Maroc Rétrospective 2026",
+      "Maroc Rétrospective 2026 Adel El Fakir",
+      "Portrait. Adel El Fakir : L’homme qui élargit le ciel",
+      "premium",
+      "Rétrospective 2026"
+    ],
+    "image": "https://www.lavieeco.com/wp-content/uploads/2026/12/Adel-El-Fakir-1024x576.png",
+    "score": 94,
+    "at": "2026-12-30T07:30:27.271Z"
+  },
+  "8848a0": {
+    "feed": "La Vie Eco",
+    "feedUrl": "https://lavieeco.com/feed",
+    "lang": "fr",
+    "category": "ÉCONOMIE",
+    "pillar": "economie",
+    "title": "Rétrospective 2026. Marché à terme : La Bourse apprend à parler au futur",
+    "link": "https://www.lavieeco.com/affaires/retrospective-2026-marche-a-terme-la-bourse-apprend-a-parler-au-futur/",
+    "date": "2026-12-29T11:35:54.000Z",
+    "bodyText": "Le 6 avril 2026, Casablanca a ouvert son marché à terme. Sept ans de préparation, un premier contrat, quelques millions de dirhams échangés : l’événement fut discret, la portée l’est moins. L’article Rétrospective 2026. Marché à terme : La Bourse apprend à parler au futur <img style=\"width:36px;\" src=\"/../PREMIUM-2.png\" alt=\"Lve Premium\"> est apparu en premier sur La Vie éco .",
+    "categories": [
+      "Affaires",
+      "Bourse Casablanca",
+      "en-vedette",
+      "Marché à terme : La Bourse apprend à parler au futur",
+      "Maroc Bourse",
+      "Maroc Rétrospective 2026",
+      "premium",
+      "Rétrospective 2026"
+    ],
+    "image": "https://www.lavieeco.com/wp-content/uploads/2026/12/Bourse-de-Casa-1024x576.png",
+    "score": 93,
+    "at": "2026-12-30T07:30:27.271Z"
+  },
+  "bf263d": {
+    "feed": "Al Maghrib Today",
+    "feedUrl": "https://almaghribtoday.net/home/rss.xml",
+    "lang": "fr",
+    "category": "",
+    "pillar": "maroc",
+    "title": "سوريا تبدي استعدادها لبدء حوار رسمي مباشر مع إسرائيل والتوصل إلى اتفاق أمني",
+    "link": "https://www.almaghribtoday.net/36/184354-%D8%B3%D9%88%D8%B1%D9%8A%D8%A7-%D8%AA%D8%A8%D8%AF%D9%8A-%D8%A7%D8%B3%D8%AA%D8%B9%D8%AF%D8%A7%D8%AF%D9%87%D8%A7-%D9%84%D8%A8%D8%AF%D8%A1-%D8%AD%D9%88%D8%A7%D8%B1-%D8%B1%D8%B3%D9%85%D9%8A-%D9%85%D8%A8%D8%A7%D8%B4%D8%B1-%D9%85%D8%B9-%D8%A5%D8%B3%D8%B1%D8%A7%D8%A6%D9%8A%D9%84-%D9%88%D8%A7%D9%84%D8%AA%D9%88%D8%B5%D9%84-%D8%A5%D9%84%D9%89-%D8%A7%D8%AA%D9%81%D8%A7%D9%82",
+    "date": "2026-12-29T18:43:54.000Z",
+    "bodyText": "أبدت سوريا في رسالة نُقلت إلى إسرائيل، استعدادها لبدء حوار رسمي مباشر والتوصل إلى اتفاق أمني، مؤكدة تفهمها لاحتياجات إسرائيل الأمنية بعد أحداث السابع من أكتوبر. وقال الجانب السوري في رسالة نشرتها القناة 13 الإسرائيلية: \"نحن مستعدون لإقامة منطقة منزوعة السلاح بيننا وبين إسرائيل، تضم قوات دولية، بحيث تكون مقبولة لدى إدارة ترامب وسوريا وإسرائيل\". وأضاف: \"نحن نتفهم الاحتياجات الأمنية لإسرائيل، لا سيما بعد السابع من أكتوبر. ومع ذلك، نرغب في فتح حوار رسمي مع تل أبيب. ورغم أن تحقيق سلام فوري ليس مطروحا، فإن التوصل إلى اتفاق أمني أمر ممكن\". وبحسب مصادر مطلعة على تفاصيل الاتصالات، تحث إدارة الرئيس الأمريكي دونالد ترامب سوريا وإسرائيل على عقد لقاء خلال الشهرين المقبلين وفتح قناة اتصال مباشرة ورسمية بوساطة واشنطن، على غرار قناة التفاوض القائمة بين إسرائيل ولبنان. ويتولى هذه الاتصالات من الجانب الأمريكي جاريد كوشنر، صهر ترامب ومبعوثه الخاص، وتوم باراك، السفير الأمريكي لدى تركيا. كما أفادت هيئة البث الإسرائيلية بأن وزير الخارجية السوري أسعد الشيباني قد يزور واشنطن قريبا، تمهيدا لاستئناف المفاوضات المباشرة بين سوريا وإسرائيل. وأكد الشيباني أن سوريا بعيدة تماما عن الانضمام إلى اتفاقيات أبراهام، موضحا أن المفاوضات تتركز على إحياء اتفاق فصل القوات لعام 1974 والتوصل إلى اتفاق أمني يراعي مصالح الطرفين ومخاوفهما الأمنية. وأفادت صحيفة \"جيروزاليم بوست\" الإسرائيلية في وقت سابق، بأن إدارة الرئيس الأمريكي دونالد ترامب تعمل على استئناف المفاوضات بين دمشق وتل أبيب، التي لا تزال تعتبر التوصل إلى اتفاق سلام شامل أمرا بعيد المنال. وبحسب الصحيفة، يتوقع أن يشكل استمرار الوجود العسكري الإسرائيلي في المنطقة العازلة، التي توغلت فيها القوات الإسرائيلية عقب سقوط حكومة بشار الأسد في ديسمبر 2024، وفي الجانب السوري من جبل الشيخ، أبرز نقاط الخلاف. قد يهمك أيضــــــــــــــا روبيو يؤكد تعثر مفاوضات إيران ويعلن بحث ملفات لبنان وسوريا وغزة في لقاء ترمب وآيزنكوت مجلس الأمن يشدد على التزام سوريا وإسرائيل باتفاق فض الاشتباك ويجدد مهمة &laquo;الأندوف&raquo; حتى يونيو 2027",
+    "categories": [],
+    "image": "https://img.almaghribtoday.net/2021/04/exlarge/arabstoday-Syria.jpg",
+    "score": 75,
+    "at": "2026-12-30T07:30:27.271Z"
+  },
+  "b4a0a8": {
+    "feed": "Al Maghrib Today",
+    "feedUrl": "https://almaghribtoday.net/home/rss.xml",
+    "lang": "fr",
+    "category": "",
+    "pillar": "maroc",
+    "title": "السيسي وملك البحرين يحذران من تداعيات التصعيد الإيراني على أمن المنطقة والتجارة العالمية",
+    "link": "https://www.almaghribtoday.net/36/183741-%D8%A7%D9%84%D8%B3%D9%8A%D8%B3%D9%8A-%D9%88%D9%85%D9%84%D9%83-%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D9%8A%D9%86-%D9%8A%D8%AD%D8%B0%D8%B1%D8%A7%D9%86-%D9%85%D9%86-%D8%AA%D8%AF%D8%A7%D8%B9%D9%8A%D8%A7%D8%AA-%D8%A7%D9%84%D8%AA%D8%B5%D8%B9%D9%8A%D8%AF-%D8%A7%D9%84%D8%A5%D9%8A%D8%B1%D8%A7%D9%86%D9%8A-%D8%B9%D9%84%D9%89-%D8%A3%D9%85%D9%86-%D8%A7%D9%84%D9%85%D9%86%D8%B7%D9%82%D8%A9-%D9%88%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D8%A9",
+    "date": "2026-12-29T18:37:41.000Z",
+    "bodyText": "أكد الرئيس عبد الفتاح السيسي خلال لقائه ملك البحرين حمد بن عيسى في العلمين أهمية التسوية الإيرانية بالوسائل السلمية، محذرا من تداعيات التصعيد على أمن المنطقة والتجارة العالمية. واستقبل السيسي اليوم الاثنين، العاهل البحريني بمدينة العلمين في إطار زيارة خاصة يقوم بها إلى مصر ، حيث بحث الجانبان تطورات الأوضاع الإقليمية والدولية، وسبل تعزيز العلاقات الثنائية والتنسيق المشترك بين البلدين. وقال المتحدث الرسمي باسم الرئاسة المصرية السفير محمد الشناوي، إن اللقاء تناول مستجدات القضايا الإقليمية، وفي مقدمتها الأزمة الإيرانية، حيث شدد السيسي على حرص القاهرة على تعزيز جهودها، بالتنسيق مع مختلف الأطراف الإقليمية، للحفاظ على السلم والاستقرار في الشرق الأوسط. وأكد الرئيس المصري ضرورة تضافر الجهود لدعم المساعي الجارية لتسوية الأزمات بالمنطقة عبر الوسائل السلمية، بما يحول دون انزلاقها إلى مزيد من التوتر، مشيرا إلى أن تداعيات التصعيد لا تقتصر على أمن واستقرار دول المنطقة، بل تمتد أيضا إلى حركة التجارة العالمية. وتكتسب هذه التحذيرات أهمية في ظل الترابط بين أمن الشرق الأوسط واستقرار الممرات التجارية وخطوط الملاحة الدولية، إذ يمكن أن يؤدي اتساع نطاق التوترات الإقليمية إلى اضطراب حركة التجارة وارتفاع كلفة النقل والتأمين، فضلا عن انعكاساته على اقتصادات دول المنطقة. وفي هذا السياق جدد السيسي تأكيد دعم مصر الكامل لأمن واستقرار وسيادة جميع الدول العربية، مشددا على أن الأمن القومي العربي \"وحدة واحدة لا تتجزأ\"، وهو ما حظي بتقدير ملك البحرين، وفقا للمتحدث باسم الرئاسة المصرية. من جانبه أشاد حمد بن عيسى بالتنسيق الوثيق بين القاهرة والمنامة للحفاظ على الاستقرار الإقليمي، مؤكدا أهمية مواصلة التشاور السياسي بين البلدين بشأن تسوية الأزمات التي تشهدها المنطقة. وعلى صعيد العلاقات الثنائية، أكد السيسي عمق الروابط التاريخية بين مصر والبحرين، وأهمية مواصلة العمل للارتقاء بالتعاون في مختلف المجالات، ودفع التنسيق السياسي بشأن الملفات ذات الاهتمام المشترك. بدوره أعرب ملك البحرين عن اعتزازه بزيارة مصر ولقاء الرئيس السيسي، مشيدا بالتقدم الذي تشهده العلاقات بين البلدين، ومؤكدا حرص المنامة على تطوير التعاون مع القاهرة بما يخدم مصالح الشعبين. ويعكس اللقاء استمرار التنسيق المصري البحريني إزاء التطورات الإقليمية، في وقت تواجه فيه المنطقة تحديات أمنية وسياسية متشابكة، تجعل احتواء التصعيد وتغليب الحلول الدبلوماسية من أبرز الأولويات المطروحة على أجندة التحركات العربية. قد يهمك أيضــــــــــــــا الرئيس السيسي ورئيس الكونغو الديمقراطية يعقدان مباحثات ثنائية الرئيس الفلسطيني يصل مصر غدًا في زيارة رسمية تستمر يومين",
+    "categories": [],
+    "image": "https://img.almaghribtoday.net/2021/03/exlarge/President-Abdul-Fatah-Al-Sisi1.jpg",
+    "score": 75,
+    "at": "2026-12-30T07:30:27.271Z"
+  },
+  "ab013b": {
+    "feed": "Al Maghrib Today",
+    "feedUrl": "https://almaghribtoday.net/home/rss.xml",
+    "lang": "fr",
+    "category": "",
+    "pillar": "maroc",
+    "title": "رئيس الوزراء الإسرائيلي يحذر من توريط الشاباك والأجهزة الأمنية في الخلافات الداخلية",
+    "link": "https://www.almaghribtoday.net/36/183114-%D8%B1%D8%A6%D9%8A%D8%B3-%D8%A7%D9%84%D9%88%D8%B2%D8%B1%D8%A7%D8%A1-%D8%A7%D9%84%D8%A5%D8%B3%D8%B1%D8%A7%D8%A6%D9%8A%D9%84%D9%8A-%D9%8A%D8%AD%D8%B0%D8%B1-%D9%85%D9%86-%D8%AA%D9%88%D8%B1%D9%8A%D8%B7-%D8%A7%D9%84%D8%B4%D8%A7%D8%A8%D8%A7%D9%83-%D9%88%D8%A7%D9%84%D8%A3%D8%AC%D9%87%D8%B2%D8%A9-%D8%A7%D9%84%D8%A3%D9%85%D9%86%D9%8A%D8%A9-%D9%81%D9%8A-%D8%A7%D9%84%D8%AE%D9%84%D8%A7%D9%81%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D8%A7%D8%AE%D9%84%D9%8A%D8%A9",
+    "date": "2026-12-29T18:31:14.000Z",
+    "bodyText": "حذر رئيس الوزراء الإسرائيلي غادي إيزنكوت ، خلال زيارة لجهاز الأمن الداخلي \"الشاباك\"، من إقحام الجهاز وسائر الأجهزة الأمنية في الجدل الداخلي الإسرائيلي. وقال إيزنكوت أثناء زيارته لمقر الشاباك: \"إن مواطني إسرائيل يتوقعون من الأجهزة الأمنية أن تعمل بمهنية وأن تلتزم بمؤسسات الدولة، مشيراً إلى أن هذا الالتزام حاسم في قدرة الشاباك على أداء مهامه وكسب ثقة جميع المواطنين\". وأوضح أن مهام الشاباك لا تقتصر على إحباط الإرهاب وضمان الأمن القومي، بل تشمل أيضا حماية نظام الحكم والنظام الديمقراطي بمنع الأنشطة التخريبية. وأضاف أن مواجهة التهديدات الخارجية والداخلية، إلى جانب واقع إسرائيل الداخلي، تضع الجهاز في موقع بالغ الحساسية. وأكد إيزنكوت ثقته برئيس الشاباك وبقدرة الجهاز على إحباط الإرهاب وصون نظام الحكم الديمقراطي، مشيرا إلى أنه يولي الزيارة أهمية كبيرة لأنها تتيح له التعلم والاستماع إلى العاملين في الجهاز. من جهته، رحب رئيس الشاباك دافيد زيني بإيزنكوت، وقال إنه يعرف الجهاز عن قرب ويتابع عمله منذ سنوات طويلة، وإنه شارك في القتال إلى جانب عناصره في ساحات عدة. وقال زيني: \"الشاباك لا يمتلك دبابات، بل يمتلك أشخاصاً. قوتنا تكمن في رجالنا ونسائنا الذين يعملون في الخفاء\". وأضاف أن الجهاز أحبط آلاف الهجمات هذا العام وحده، مشيراً إلى أن ساحات العمل تتغير وأن التهديدات كثيرة ومتنوعة. وأكد أن الشاباك يعد حماية إسرائيل ومواطنيها من جميع التهديدات واجباً، وأنه سيواصل أداء مهامه وفق القانون وبما ينسجم مع التزامه بمؤسسات الدولة. وختم زيني بالقول: \"أمامنا تحديات كثيرة، وسنقلل من الكلام\". قد يهمك أيضــــــــــــــا حزب يشار يعلن التشكيلة النهائية لحكومة غادي آيزنكوت والكنيست يصوت على منحها الثقة اليوم آيزنكوت يستعد لإعلان تشكيل الحكومة ونتنياهو يطلب منصبين و\"التجنيد\" يعقَد المساعي لتشكيل ها",
+    "categories": [],
+    "image": "https://img.almaghribtoday.net/2026/12/exlarge/9881.jpg",
+    "score": 75,
+    "at": "2026-12-30T07:30:27.271Z"
+  },
+  "85083c": {
+    "feed": "Al Maghrib Today",
+    "feedUrl": "https://almaghribtoday.net/home/rss.xml",
+    "lang": "fr",
+    "category": "",
+    "pillar": "maroc",
+    "title": "غوتيريش يدعو الولايات المتحدة وكوبا للعودة إلى القنوات الدبلوماسية وخفض التوتر",
+    "link": "https://www.almaghribtoday.net/603/181854-%D8%BA%D9%88%D8%AA%D9%8A%D8%B1%D9%8A%D8%B4-%D9%8A%D8%AF%D8%B9%D9%88-%D8%A7%D9%84%D9%88%D9%84%D8%A7%D9%8A%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D8%AA%D8%AD%D8%AF%D8%A9-%D9%88%D9%83%D9%88%D8%A8%D8%A7-%D9%84%D9%84%D8%B9%D9%88%D8%AF%D8%A9-%D8%A5%D9%84%D9%89-%D8%A7%D9%84%D9%82%D9%86%D9%88%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D8%A8%D9%84%D9%88%D9%85%D8%A7%D8%B3%D9%8A%D8%A9-%D9%88%D8%AE%D9%81%D8%B6-%D8%A7%D9%84%D8%AA%D9%88%D8%AA%D8%B1",
+    "date": "2026-12-29T18:18:54.000Z",
+    "bodyText": "أدان الأمين العام للأمم المتحدة أنطونيو غوتيريش ، الضربات العسكرية التي شنتها الولايات المتحدة ضد كوبا ، معتبرا إياها انتهاكا للقانون الدولي، ومحذرا من مخاطر سوء التقدير واتساع نطاق المواجهة العسكرية. وقال غوتيريش -خلال جلسة علنية لمجلس الأمن الدولي اليوم الثلاثاء لبحث الضربات العسكرية الأمريكية ضد كوبا التي وقعت أمس- إن التجارب أثبتت مرارا مدى السرعة التي يمكن أن تؤدي بها العمليات العسكرية إلى عواقب لم يقصدها أحد، داعيا جميع الأطراف إلى ممارسة أقصى درجات ضبط النفس وتوخي الحذر الشديد لتجنب سوء التقدير. وشدد الأمين العام على أنه لا ينبغي تحميل الشعب الكوبي تبعات اتساع نطاق المواجهة العسكرية، حاثا حكومتي الولايات المتحدة وكوبا على الاستفادة الكاملة من القنوات الدبلوماسية، والحفاظ على ال اتصال المباشر، واتخاذ خطوات ملموسة لخفض حدة التوترات. وكانت الصين وروسيا قد دعتا إلى عقد اجتماع مجلس الأمن، في أعقاب طلب سابق تقدمت به كوبا لبحث الضربات العسكرية الأمريكية ضدها. وتشمل قائمة مقدمي الإحاطات أمام المجلس مساعد الأمين العام للأمم المتحدة لشؤون الشرق الأوسط وأوروبا والأمريكتين وآسيا والمحيط الهادئ بإدارتي الشؤون السياسية وبناء السلام وعمليات السلام، محمد خالد خياري، والخبير الاقتصادي والأستاذ بجامعة كولومبيا جيفري ساكس، والناشط الحقوقي خوسيه دانييل فيرير. قد يهمك أيضــــــــــــــا الأمم المتحدة تتجه لتعيين كاثرين بولارد أميناً عاماً بالإنابة لمدة شهرين مع تعثر اختيار خليفة غوتيريش أزمة خلافة غوتيريش تضع الأمم المتحدة أمام احتمال تعيين أمين عام مؤقت للمرة الأولى منذ 65 عامًا",
+    "categories": [],
+    "image": "https://img.almaghribtoday.net/2021/08/exlarge/morroco190.jpg",
+    "score": 75,
+    "at": "2026-12-30T07:30:27.271Z"
   }
 }
